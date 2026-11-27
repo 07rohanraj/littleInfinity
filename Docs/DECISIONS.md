@@ -42,6 +42,16 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 **Reason:** Make the choices concrete and reviewable without requiring the owner to choose every technical detail in advance.
 
+### 2026-11-27 — Preserve accumulated knowledge and support new data sources
+
+**Requirement:** Moving or removing verified original imports must preserve previously acquired knowledge without requiring those sources to be imported again. Keep application code, temporary imports, and durable private knowledge separate.
+
+**Requirement:** New data sources should integrate through source adapters and shared record types, with versioned extensions or additive migrations when necessary. Adding a source must preserve existing evidence, record identity, corrections, and review history.
+
+**Implementation status:** These are confirmed product requirements. The retention implementation and technology baseline remain proposed; this clarification is not approval of the complete baseline or permission to delete files.
+
+**Details:** See [the retention design](DATA_AND_RETENTION.md#clarified-requirements-durable-knowledge-and-new-sources) for incremental processing, index rebuilding, portability, and acceptance cases.
+
 ## Pending approval
 
 The [recommended baseline](APPROVAL_PROPOSAL.md) contains proposed decisions P01–P13 and links to their rationale. They are **not yet accepted**. Saving the design documents does not approve implementation, cloud data sharing, spending, or archive deletion.
