@@ -14,6 +14,7 @@
 | --- | --- |
 | [Product blueprint](PRODUCT_BLUEPRINT.md) | All eleven features, release order, screens, interactions, and acceptance questions |
 | [Data and retention](DATA_AND_RETENTION.md) | Source priorities, canonical records, provenance, removable imports, privacy, and deletion |
+| [Connecting scattered information](CONNECTING_SCATTERED_INFORMATION.md) | How statements, searches, activity, and notes become evidence-backed answers |
 | [Architecture and stack](ARCHITECTURE_AND_STACK.md) | Recommended technologies, module boundaries, repository layout, worker, and API contracts |
 | [Research and feasibility](RESEARCH_AND_FEASIBILITY.md) | Existing-project comparison, official sources, costs, support windows, and remaining empirical checks |
 | [Delivery and recovery](DELIVERY_AND_RECOVERY.md) | Build stages, verification gates, backups, restoration, and dependency replacement |
