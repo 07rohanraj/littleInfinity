@@ -1,0 +1,164 @@
+# Data, Provenance, and Retention Design
+
+Date: 2026-11-27  
+Status: Recommended design awaiting approval. All example values are synthetic.
+
+## Storage boundary
+
+Application code, Docs, and synthetic fixtures belong in the Git repository. Personal data lives outside its working tree.
+
+| Configurable location | Purpose | Lifetime |
+| --- | --- | --- |
+| LI_INBOX_DIR | User-supplied archive parts and exports, read-only during ingestion | Removable after import and retention checks |
+| LI_VAULT_DIR/db | PostgreSQL data, including approved evidence text and canonical records | Durable personal knowledge |
+| LI_VAULT_DIR/media | Copies of explicitly selected media, addressed by content hash | Retained until deleted |
+| LI_VAULT_DIR/tmp | Bounded extraction, quarantine, and backup staging | Cleaned after jobs; eligible for prompt manual removal |
+| LI_VAULT_DIR/models | Pinned local embedding model and tokenizer files | Replaceable, normally not personal data |
+| LI_VAULT_DIR/logs | Redacted diagnostic codes, opaque IDs, timings, and counts | Proposed 14 days; no raw text or personal filenames |
+| LI_BACKUP_DIR | Encrypted restic repository containing consistent dumps, selected media, configuration manifests, and deletion records | Proposed maximum snapshot age 30 days, subject to cleanup actually running |
+| External secrets location | App/database credentials, backup recovery secret, and any provider key | Owner-controlled; never committed |
+
+These are logical paths to select during setup, preferably on an encrypted filesystem. They are not directories created by this documentation change. The app must reject an inbox/vault/backup path inside the repository, including symlink resolutions.
+
+The vault is not “data-free”: structured records and source text are personal information regardless of file extension or storage engine. Clearing all of it removes the application's personal knowledge. An encrypted disk protects data when locked; an unlocked application still needs access controls.
+
+## Expected source adapters
+
+Actual layouts are unverified. These are adapter targets, not assertions that every export will contain every field.
+
+| Priority | Source | Formats to detect | Canonical representation | Critical handling |
+| --- | --- | --- | --- | --- |
+| 1 | ChatGPT | Export archive; structured conversation files where present, otherwise inspect HTML | Conversation entities; message records/events; separately derived assertions | Preserve speaker roles, message IDs, branches/edits, and missing times; assistant text is context, not user belief |
+| 2 | Notion / notes | Markdown + CSV preferred; HTML supported after sample inspection | Documents, database rows, hierarchy, explicit statements | Do not turn export/file modification time into a life event; CSV rows are not automatically actions |
+| 3 | Google Search / YouTube | Takeout manifests and service-specific JSON/HTML/CSV where present | Search/watch events; video and URL entities; list snapshots | Separate watch events, subscriptions, likes, and searches; infer neither watch duration nor endorsement from an event alone |
+| 4 | Android usage | Authorized dumpsys text snapshot | Aggregate observations and intervals with declared windows | Version-specific parsing; overlapping windows must not be summed; no claim of app content visibility |
+| 5 | Photos | Media metadata, EXIF, optional JSON sidecars | Media entities; capture events only with supported time | Metadata first, GPS excluded until approved; never pair sidecars by basename alone |
+| Later | Browser and selected communications | Inspected export types | Visits/messages with source attribution | Additional category permission and privacy review before import |
+
+Public export documentation confirms the availability of export mechanisms, not a stable schema for this user's files:
+- [Google export help](https://support.google.com/accounts/answer/3024190?hl=en)
+- [Notion export formats](https://www.notion.com/help/export-your-content)
+- [ChatGPT export help](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
+
+## Canonical units
+
+Preserve the earlier Event / Entity / Assertion concept, with explicit support for source observations and measurements so snapshots are not misrepresented as discrete actions.
+
+| Unit | Responsibility |
+| --- | --- |
+| Source/account | Provider, private account alias, allowed categories and uses |
+| Import batch / file manifest | Export identity, archive parts, checksums, parser version, status, reconciliation |
+| Source record / evidence | Approved source text/fields, attribution, original selector and checksum, retained evidence copy |
+| Event | A supported occurrence, with time precision and actor |
+| Entity | Conversation, document, video, person, topic, project, place, or media identity |
+| Observation / measurement | Aggregate or snapshot with a time window, units, and source; explicitly distinct from inferred assertion |
+| Assertion | Attributed statement or proposed inference, modality, evidence, validity dates, and review state |
+| Relationship | Typed link, support, method, confidence description, and reversible resolution history |
+| Retrieval chunk / embedding | Search artifact linked to retained evidence, model revision, chunker revision, and privacy policy |
+| Insight / metric | Computed observation or interpretation with evidence, coverage, algorithm/model version, and review history |
+
+The v1 schema should support these concepts through versioned types and related tables. Add advanced feature tables when needed; avoid one giant unvalidated JSON object or prematurely creating every future table.
+
+## Core record envelope
+
+The following is a proposed contract, not a real source fixture:
+
+```json
+{
+  "schema_version": 1,
+  "record_id": "rec_synthetic_001",
+  "record_kind": "event",
+  "event_type": "message_sent",
+  "source_id": "src_demo_chat",
+  "source_record_id": "message_demo_42",
+  "import_batch_id": "batch_demo_1",
+  "actor_id": "self",
+  "author_role": "user",
+  "occurred_at": "2026-01-10T10:00:00Z",
+  "original_time": "2026-01-10T15:30:00+05:30",
+  "time_precision": "second",
+  "timezone_status": "explicit_offset",
+  "recorded_at": null,
+  "imported_at": "2026-11-27T03:00:00Z",
+  "language": "en",
+  "title": "Synthetic note about learning",
+  "content": "I want to learn watercolor painting.",
+  "evidence_ids": ["ev_demo_42"],
+  "privacy": {
+    "local_search": true,
+    "local_analysis": true,
+    "external_ai": false
+  },
+  "metadata": {
+    "conversation_id": "conv_demo_1",
+    "branch_id": "branch_demo_a"
+  }
+}
+```
+
+Null and unknown are valid where the source lacks information. Date-only records need a local date and precision without fabricated midnight UTC. Unknown offsets remain unresolved. Store event time, record time, import time, and inference time separately. Source-specific metadata uses adapter-specific validation.
+
+## Identity, overlap, and attribution rules
+
+Use provider IDs scoped to source and account where available. Otherwise use a versioned fingerprint of meaningful identity fields with collision checks; ambiguous matches remain separate or reviewable. An occurrence index may distinguish genuinely separate identical-looking records. Text similarity alone is never an event-deduplication rule.
+
+One content entity may have many real events and multiple evidence references. Reimporting a file or overlapping export must not inflate counts. Edited content gets an explicit revision; new exports do not silently overwrite historical evidence.
+
+Message text, quoted content, assistant replies, and other speakers have distinct attribution. Assertions distinguish statement, question, quotation, hypothetical, and model inference. Self-description and user corrections outrank an unreviewed model interpretation.
+
+Missing periods do not become zeros. Each measure carries the observed window, source coverage, denominator, units, and relevant exclusions.
+
+## Import contract and reconciliation
+
+Discovery is local and does not call an AI model. Adapters expose detection, preview, streaming record extraction, and diagnostics. The pipeline then validates, applies exclusions, normalizes, deduplicates, persists evidence, and schedules indexing.
+
+Track both file-level discovery and record-level reconciliation. For each enumerated input item:
+
+**enumerated = newly imported + matched/updated existing + intentionally skipped + failed.**
+
+Also record files that could not be enumerated; a record-count equality cannot hide an entirely unreadable file. Cancelled or incomplete archives remain partial. Each batch must preserve enough state to retry without duplicate effects.
+
+Approved evidence is copied into the durable store; never leave runtime citations pointing solely at an inbox file. Excluded fields, secrets, and disallowed categories are removed before persistence/indexing. Unparsed failures remain visible and block claims that the complete archive is safe to discard.
+
+Extraction enforces path containment, file-count/size limits, available-space checks, and safe parsing. Imported content is data: no embedded scripts, commands, or instructions are executed.
+
+## Choosing what survives inbox removal
+
+Recommended default: retain approved record text and relevant source fields, not merely summaries. Keep source IDs, attribution, time precision, provenance, parser version, and sufficient exact content to support quotations and future reindexing. Retain original media bytes only when explicitly selected.
+
+Summaries and vectors are derived search/analysis aids, not the sole surviving evidence. A new embedding model can be evaluated and indexed from retained text. A future feature needing a discarded field or an unretained image requires another source copy; the app must state this limit.
+
+Inbox cleanup is offered only for verified batches, after:
+1. Counts and failed/unreadable items have been reviewed.
+2. Evidence links work with the inbox disconnected.
+3. Selected media checksums and availability have been checked.
+4. A backup has been created and a restore check has passed.
+5. The owner sees what information is retained and what will become unrecoverable.
+
+The importer never automatically deletes source files. This proposal does not authorize deletion now.
+
+## Exclusion, correction, and erasure
+
+- **Hide:** affects presentation; does not claim to remove the underlying data.
+- **Exclude:** prevents retrieval and analysis in the selected scope; invalidates relevant cached answers/insights and blocks future enrichment.
+- **Correct:** changes interpretation or canonical metadata with an audit trail, preserving original evidence unless it is deleted.
+- **Delete:** makes scoped data unavailable immediately, cancels related work, then removes source evidence, chunks, vectors, copied media where no remaining record references them, assertions, cached answers, and dependent insights.
+- **Erase vault:** deletes the complete personal store; identify backups and recovery material separately.
+
+Policy checks apply before retrieval, during relationship expansion, before generation, and again before returning results if permissions changed while a request was running. New jobs carry the policy revision and cannot resurrect deleted content.
+
+Keep a minimal deletion journal using opaque IDs/keys, not deleted text, to suppress accidental reimport and replay deletions after restore. Back up the latest journal independently of older snapshots. Restoring without a current journal enters quarantine and requires review before search is enabled.
+
+Backups may retain deleted content until affected snapshots are expired and storage pruning finishes. The proposed 30-day maximum is an operational target, not a promise while the app or backup drive is offline. Show actual pending cleanup. For immediate removal, enumerate affected snapshots and offer an explicit purge; do not silently destroy the only recovery copy.
+
+Application-level deletion is not a guarantee of forensic erasure from SSDs or all third-party systems. Cloud requests cannot be recalled by deleting local rows.
+
+## External AI boundary
+
+Default is disabled. Enabling a provider requires an explicit user action, a key stored outside Git, a budget, and allowed source/category scopes. Preview the relevant excerpts for a request and allow the owner to keep the request local. No entire-archive upload, hosted vector store, remote tool execution, or automatic provider fallback.
+
+Use foreground Responses requests with application-state storage disabled where supported. This does not imply zero retention: [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data) describe separate abuse-monitoring and other retention rules. Recheck those terms before real data use.
+
+## Validation that waits for real samples
+
+Actual format detection, branch semantics, photo-sidecar matching, timestamp reliability, usage-statistics windows, and retained-field coverage must be validated on small approved samples. The proposed boundaries and contracts are ready to implement; claiming complete compatibility now would be premature.

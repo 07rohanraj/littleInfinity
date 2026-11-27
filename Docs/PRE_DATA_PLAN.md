@@ -1,7 +1,7 @@
 # Preparation Before Personal Data Arrives
 
 Date: 2026-11-27  
-Status: Proposed sequence for discussion, one step at a time. No stack or implementation is approved by this plan.
+Status: Historical preparation sequence. The owner subsequently requested a consolidated recommendation; see [the approval proposal](APPROVAL_PROPOSAL.md) and its supporting documents. Approval and implementation are pending.
 
 ## Basis and objective
 
@@ -91,4 +91,4 @@ Do not remove real source files merely because processing returned success. Firs
 
 ## How we proceed
 
-For each step: explain the problem, compare options where needed, recommend an approach with evidence, discuss the trade-offs, and record the agreed decision. Proposed designs stay labeled as proposed until chosen. Document what would require revisiting a choice. Current next step: the product blueprint.
+For each step: explain the problem, compare options where needed, recommend an approach with evidence, discuss the trade-offs, and record the agreed decision. Proposed designs stay labeled as proposed until chosen. Document what would require revisiting a choice. Current next step: owner review of the consolidated approval proposal. The recommendations cover the planning steps; synthetic setup and real-data validation have not yet been performed.

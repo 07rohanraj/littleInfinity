@@ -1,18 +1,28 @@
-# Documentation
+# littleInfinity Documentation
 
-This folder contains the project’s working documentation and the decisions we make as the project develops.
+## Start here
 
-## Documents
+[Recommended baseline for approval](APPROVAL_PROPOSAL.md) is the entry point. It summarizes the choices, assumptions, and approval scope. **Owner approval is pending; the application has not yet been implemented.**
 
-- [Preparation before data arrives](PRE_DATA_PLAN.md) — proposed sequence for product decisions, research, design, and eventual setup using synthetic data.
+## Design package
 
-- [Project exploration charter](PROJECT_CHARTER.md) — goals, working rules, personal-data lifecycle requirement, and planning deliverables for the exploration phase.
-- [Decision log](DECISIONS.md) — durable record of confirmed decisions, with dates and brief rationale.
-- Add focused documents here when a topic grows beyond a short decision entry (for example, product scope, data sources, architecture, privacy, or implementation plans).
+| Document | Contents |
+| --- | --- |
+| [Product blueprint](PRODUCT_BLUEPRINT.md) | All eleven features, release order, screens, interactions, and acceptance questions |
+| [Data and retention](DATA_AND_RETENTION.md) | Source priorities, canonical records, provenance, removable imports, privacy, and deletion |
+| [Architecture and stack](ARCHITECTURE_AND_STACK.md) | Recommended technologies, module boundaries, repository layout, worker, and API contracts |
+| [Research and feasibility](RESEARCH_AND_FEASIBILITY.md) | Existing-project comparison, official sources, costs, support windows, and remaining empirical checks |
+| [Delivery and recovery](DELIVERY_AND_RECOVERY.md) | Build stages, verification gates, backups, restoration, and dependency replacement |
+
+## Project records
+
+- [Decision log](DECISIONS.md) — confirmed instructions and pending baseline approval.
+- [Project exploration charter](PROJECT_CHARTER.md) — agreed goals and working rules.
+- [Preparation plan](PRE_DATA_PLAN.md) — the original exploration sequence, now addressed by the approval package.
+- [Original product and data specification](../Digital_Self_Product_and_Data_Specification.docx) — planning baseline from 2026-11-26; some repository/status details are historical.
 
 ## Documentation practice
 
-- Record a decision after we agree on it; distinguish confirmed decisions from open questions.
-- Keep rationale and consequences concise.
-- Update an existing document when a decision changes, and note the change in the decision log.
-- Do not treat brainstorms or options as decisions until they are explicitly chosen.
+Record confirmed decisions separately from recommendations and assumptions. Link important choices to evidence, record what would trigger reconsideration, and update status after approval. Preserve historical context without presenting old proposals as current accepted decisions.
+
+The documents in the design package are recommendations dated 2026-11-27, not measurements, test reports, or evidence of deployment.

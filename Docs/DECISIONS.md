@@ -36,12 +36,22 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 **Reason:** Compare accuracy, source traceability, update and deletion behavior, privacy, cost, complexity, and maintainability before selecting an approach.
 
-## Open questions
+### 2026-11-27 — Prepare a consolidated recommendation for owner approval
 
-- What is the product’s first concrete goal and initial scope?
-- Which personal data sources should the first version support?
-- What common representation or combination of representations best fits the requirements?
-- What should “processed” and “no longer dependent on the source files” mean technically?
-- What privacy, storage, access, and deletion requirements should shape the design?
-- Which technologies and project structure offer the best balance of cost, longevity, portability, and maintainability?
-- Which existing projects and tools are relevant references?
+**Decision:** The owner delegated preparation of the remaining product, research, and technical recommendations as a complete proposal to review and approve.
+
+**Reason:** Make the choices concrete and reviewable without requiring the owner to choose every technical detail in advance.
+
+## Pending approval
+
+The [recommended baseline](APPROVAL_PROPOSAL.md) contains proposed decisions P01–P13 and links to their rationale. They are **not yet accepted**. Saving the design documents does not approve implementation, cloud data sharing, spending, or archive deletion.
+
+## Remaining questions and checks
+
+- Owner approval or amendments to the recommended scope, stack, retention agreement, and operating defaults.
+- Actual export availability, formats, coverage, and volume.
+- Target-machine capacity and installed dependency compatibility.
+- Measured multilingual retrieval, evidence quality, latency, and resource use.
+- Explicit source/category permissions and provider enablement before real-data processing.
+
+Scope, source priority, canonical design, related projects, repository structure, and longevity now have concrete recommendations in the proposal; sample-dependent claims remain unverified.
