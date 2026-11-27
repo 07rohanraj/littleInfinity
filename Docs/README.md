@@ -4,6 +4,7 @@ This folder contains the project’s working documentation and the decisions we 
 
 ## Documents
 
+- [Project exploration charter](PROJECT_CHARTER.md) — goals, working rules, personal-data lifecycle requirement, and planning deliverables for the exploration phase.
 - [Decision log](DECISIONS.md) — durable record of confirmed decisions, with dates and brief rationale.
 - Add focused documents here when a topic grows beyond a short decision entry (for example, product scope, data sources, architecture, privacy, or implementation plans).
 
