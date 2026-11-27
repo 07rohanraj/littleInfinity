@@ -47,7 +47,7 @@ React's documentation notes the additional routing/data-fetching responsibilitie
 
 | Alternative | Benefit | Reason to defer |
 | --- | --- | --- |
-| SQLite | Very simple deployment and excellent fit for many local apps | We prefer one established PostgreSQL path for relational, text, and vector queries and concurrent API/worker access; SQLite remains a valid fallback if measured resource overhead is unacceptable |
+| SQLite | Simple local deployment; WAL supports concurrent readers and a writer | PostgreSQL remains preferred for the selected integrated relational/text/vector path; an API and one worker alone do not rule out SQLite. Revisit only if operating requirements or measured overhead justify a change |
 | Node API plus Python service | Uses existing Node experience | Duplicates backend contracts, runtime management, and error handling; Python covers the data-heavy core directly |
 | Separate graph database | Rich graph traversal | Current neighborhood exploration fits typed SQL edges; introduce it only for measured unsupported query needs |
 | Dedicated vector server | Independent vector scaling | Adds another sensitive store to migrate, back up, filter, and delete |
@@ -71,6 +71,12 @@ Parsing, dates, identity rules, numerical aggregation, and reconciliation use de
 7. Validate citation IDs, permissions, and time scope; render direct evidence separately from interpretation.
 
 Do not execute SQL or arbitrary tools proposed by a model. Unsupported questions receive an evidence limitation. No general autonomous agent is needed.
+
+## Separate corpus analysis from evidence retrieval
+
+A top-k retrieval result is a relevance sample, not a census of a life. Questions about totals, long-term trends, or changing interests use a declared analysis scope and deterministic aggregation over eligible records. Where topic classification or extraction is partial, expose analyzed/eligible counts, source coverage, exclusions, and the method version. Retrieved examples illustrate a result; they do not by themselves establish its completeness or statistical meaning.
+
+Keep source-origin evidence, owner corrections, generated claims, and quoted/copied material distinguishable. Store dependencies from each derived object to its inputs. Never promote generated output or repeated copies into independent corroboration. New evidence or a policy change invalidates affected outputs; preserve corrections and review history.
 
 ## Embedding and search defaults
 

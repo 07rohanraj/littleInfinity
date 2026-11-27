@@ -29,6 +29,10 @@ The feature IDs match the existing specification. Examples below are illustrativ
 
 A first useful engineering slice precedes R1: one synthetic source → canonical record → evidence search → timeline. R1 then supports the initial source set and a small set of useful discoveries. Later feature pages appear only when implemented, rather than presenting nonfunctional controls.
 
+## R1a and R1b: revised first-release scope
+
+Following the [design review](DESIGN_REVIEW.md), R1a is a smaller proof: two contrasting sources, import reconciliation, evidence search, timeline, one narrow descriptive insight, correction/exclusion/deletion, and backup/restore. Semantic retrieval is evaluated on this small scope. R1b adds broader source coverage, resurfacing, richer interests, and optional generated chat. The feature table's R1 entries describe the combined outcome, not a promise that every R1 feature ships in R1a.
+
 ## R1: a useful personal history workspace
 
 R1 should let the owner:

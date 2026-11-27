@@ -15,7 +15,7 @@ Application code, Docs, and synthetic fixtures belong in the Git repository. Per
 | LI_VAULT_DIR/tmp | Bounded extraction, quarantine, and backup staging | Cleaned after jobs; eligible for prompt manual removal |
 | LI_VAULT_DIR/models | Pinned local embedding model and tokenizer files | Replaceable, normally not personal data |
 | LI_VAULT_DIR/logs | Redacted diagnostic codes, opaque IDs, timings, and counts | Proposed 14 days; no raw text or personal filenames |
-| LI_BACKUP_DIR | Encrypted restic repository containing consistent dumps, selected media, configuration manifests, and deletion records | Proposed maximum snapshot age 30 days, subject to cleanup actually running |
+| LI_BACKUP_DIR | Encrypted restic repository containing consistent dumps, selected media, configuration manifests, and deletion records | Newest three verified recovery snapshots; scoped deletion has separate expiry/pruning |
 | External secrets location | App/database credentials, backup recovery secret, and any provider key | Owner-controlled; never committed |
 
 These are logical paths to select during setup, preferably on an encrypted filesystem. They are not directories created by this documentation change. The app must reject an inbox/vault/backup path inside the repository, including symlink resolutions.
@@ -165,7 +165,7 @@ Recommended default: retain approved record text and relevant source fields, not
 Summaries and vectors are derived search/analysis aids, not the sole surviving evidence. A new embedding model can be evaluated and indexed from retained text. A future feature needing a discarded field or an unretained image requires another source copy; the app must state this limit.
 
 Inbox cleanup is offered only for verified batches, after:
-1. Counts and failed/unreadable items have been reviewed.
+1. Counts and failed/unreadable items have been reviewed, and field-level comparisons confirm representative retained text, attribution, timestamps, and relevant metadata. A restorable backup alone cannot detect a parser that omitted useful fields.
 2. Evidence links work with the inbox disconnected.
 3. Selected media checksums and availability have been checked.
 4. A backup has been created and a restore check has passed.
@@ -185,7 +185,7 @@ Policy checks apply before retrieval, during relationship expansion, before gene
 
 Keep a minimal deletion journal using opaque IDs/keys, not deleted text, to suppress accidental reimport and replay deletions after restore. Back up the latest journal independently of older snapshots. Restoring without a current journal enters quarantine and requires review before search is enabled.
 
-Backups may retain deleted content until affected snapshots are expired and storage pruning finishes. The proposed 30-day maximum is an operational target, not a promise while the app or backup drive is offline. Show actual pending cleanup. For immediate removal, enumerate affected snapshots and offer an explicit purge; do not silently destroy the only recovery copy.
+Normal recovery retention keeps the newest three verified snapshots until a replacement is verified; age alone must not remove the last known-good copy. Deleted personal content requires a separate scoped cleanup: identify affected snapshots, create a clean replacement where feasible, then expire and prune the affected copies. The proposed 30-day deletion-cleanup target applies while the app and media are available; report delays explicitly. If clean recovery and erasure conflict, surface the choice. An explicit full-erasure request may intentionally delete every recovery snapshot. See the [design review](DESIGN_REVIEW.md) for the rationale.
 
 Application-level deletion is not a guarantee of forensic erasure from SSDs or all third-party systems. Cloud requests cannot be recalled by deleting local rows.
 

@@ -17,7 +17,8 @@ Pending: owner approval; actual development environment and dependency installat
 | 1. Reproducible scaffold | UI/API/worker/database startup, locked dependencies, migrations, configuration examples, local login, synthetic-only CI | Fresh environment starts with no personal files or external AI calls; secrets/data paths outside repo |
 | 2. Synthetic vertical slice | One synthetic adapter, canonical evidence, repeated-import handling, lexical search, timeline | Correct counts, exact evidence after inbox removal, interruption recovery, deletion, and backup restore |
 | 3. Sample validation | Inspect small approved ChatGPT/Notion/Google samples; implement source mappings and streaming | Every enumerated item reconciles; unreadable files visible; attribution/time cases checked |
-| 4. R1 | Initial sources, local semantic search, text memories, topic trends, descriptive insights, optional cited chat | Reference questions pass; exclusions propagate; resource profile measured |
+| 4a. R1a | Two contrasting sources, local search, timeline, one descriptive discovery, and data controls | Evidence quality, field-level import checks, deletion/restore, and resource profile validated |
+| 4b. R1b | Broader sources, resurfacing, richer interests, optional cited chat | Expanded reference questions pass; corpus coverage and generated-evidence lineage checked |
 | 5. R2 | Graph, behavioral patterns, belief evolution, richer interests and insights | Typed links, coverage-aware metrics, user corrections, and reviewed language interpretation |
 | 6. R3 | Goals and decision analysis | Unknown outcomes preserved; user confirmation outranks inference; historical reasoning distinguished from hindsight |
 | 7. R4 | Experimental historical Twin | Personal evidence cutoff enforced, hypothetical label, reference examples, explicit limitations |
@@ -73,7 +74,7 @@ Use a consistent PostgreSQL logical dump and a manifest of copied media/evidence
 
 Encrypt dumps/manifests/media with restic. Temporary dump staging stays within the encrypted vault and is removed after successful backup. Store recovery credentials separately from the encrypted backup and test them.
 
-Create a backup after a verified import and before schema upgrades or destructive maintenance. Offer a daily backup while the app is running and the target is connected. Maintain a proposed rolling maximum of 30 days for snapshots, with actual expiration/pruning status shown; offline media may require later cleanup. Use a second device/location for protection against loss of the primary disk.
+Create a backup after a verified import and before schema upgrades or destructive maintenance. Offer a daily backup while the app is running and the target is connected. Keep the newest three verified successful recovery snapshots until replacements are verified; age alone must not delete the last known-good copy after inactivity. Treat personal-data deletion separately: create a clean verified recovery snapshot where feasible, then expire and prune affected older snapshots, with a proposed 30-day cleanup target while the app and backup media are available. Show delays and any recovery-versus-erasure conflict explicitly. An explicit full-erasure request may remove all recovery copies. Use a second device/location for protection against loss of the primary disk.
 
 A snapshot deletion is not the same as removing its stored data; follow the backup tool's prune procedure and verify repository health afterward. A restore test must precede offering source-archive cleanup.
 

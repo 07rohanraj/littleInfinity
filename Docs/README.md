@@ -4,6 +4,10 @@
 
 [Recommended baseline for approval](APPROVAL_PROPOSAL.md) is the entry point. It summarizes the choices, assumptions, and approval scope. **Owner approval is pending; the application has not yet been implemented.**
 
+## Design review
+
+[Design review and proposed amendments](DESIGN_REVIEW.md) records identified gaps, corrections to the proposed backup policy, a narrower first release, and three questions that affect the final architecture.
+
 ## Design package
 
 | Document | Contents |

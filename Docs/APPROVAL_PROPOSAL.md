@@ -4,6 +4,10 @@ Date: 2026-11-27
 Status: **Recommended; awaiting Rohan's approval.**  
 Scope of this change: documentation and research. This is not a report of an implemented or tested application.
 
+## Review amendments
+
+The [design review](DESIGN_REVIEW.md) recommends a narrower R1a/R1b delivery split, separate corpus-analysis and evidence-retrieval paths, explicit generated-evidence lineage, and a corrected backup policy. These amendments are incorporated below and in the supporting documents. Three owner questions about raw-data cleanup, device access, and cloud generation remain open; no baseline approval is recorded.
+
 ## Recommendation
 
 Build a private, local personal intelligence application that preserves approved historical evidence, makes it searchable, and develops reviewable insights over time. Keep personal knowledge in an owned data store. Use replaceable AI models to retrieve and interpret that knowledge.
@@ -15,7 +19,7 @@ All eleven previously selected capabilities remain in the vision. Deliver them i
 | ID | Recommended choice | Why |
 | --- | --- | --- |
 | P01 | One owner; local desktop web application; manual historical imports first | Useful without a hosted service or continuous account integration |
-| P02 | First useful slice: import, evidence search, timeline; first release adds text memories, basic interest trends, and limited evidence-backed insights/chat | Establishes usefulness and self-discovery early |
+| P02 | R1a: two contrasting sources, evidence search, timeline, one descriptive discovery, and data controls; R1b: broader imports, resurfacing, interests, and optional chat | Proves usefulness and retention before broadening the feature set |
 | P03 | React 19 + TypeScript + Vite 8 frontend; Python 3.13 + FastAPI backend | A familiar frontend and one backend language for ingestion, analytics, and AI |
 | P04 | PostgreSQL 18 + pgvector; SQLAlchemy 2.1 + Alembic | Records, relationships, lexical search, vectors, and transactions in one database |
 | P05 | One separate Python worker sharing the backend package; PostgreSQL job table | Durable imports and enrichment without an additional broker service |

@@ -56,7 +56,15 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 The [recommended baseline](APPROVAL_PROPOSAL.md) contains proposed decisions P01–P13 and links to their rationale. They are **not yet accepted**. Saving the design documents does not approve implementation, cloud data sharing, spending, or archive deletion.
 
+## Review amendments awaiting approval
+
+The [design review](DESIGN_REVIEW.md) recommends R1a/R1b staging, corpus-analysis coverage, generated-evidence lineage, and backup retention that preserves a recovery copy across inactivity while handling scoped erasure separately. Supporting proposals were revised for consistency; these are recommendations, not newly accepted owner decisions.
+
 ## Remaining questions and checks
+
+- Purpose of raw-file removal: storage, privacy, or repository separation.
+- Device/access expectations: laptop-only versus phone/remote use while the laptop is off.
+- Whether selected cloud processing is acceptable or all generative answers must be offline.
 
 - Owner approval or amendments to the recommended scope, stack, retention agreement, and operating defaults.
 - Actual export availability, formats, coverage, and volume.
