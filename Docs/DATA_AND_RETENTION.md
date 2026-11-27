@@ -22,6 +22,42 @@ These are logical paths to select during setup, preferably on an encrypted files
 
 The vault is not “data-free”: structured records and source text are personal information regardless of file extension or storage engine. Clearing all of it removes the application's personal knowledge. An encrypted disk protects data when locked; an unlocked application still needs access controls.
 
+## Clarified requirements: durable knowledge and new sources
+
+The owner clarified that removing or moving original imports must not make previously acquired knowledge disappear or require reimporting the old data. Application code, temporary input files, and durable private knowledge must have separate lifecycles. The owner also requires new kinds of data to integrate without routinely redesigning the whole application.
+
+These requirements are confirmed; the proposed database and implementation choices remain subject to baseline approval.
+
+### Knowledge accumulates independently of imports
+
+After successful persistence and verification, queries read the vault, not the original import folder. New imports add records and evidence, link to existing entities, and refresh affected interpretations. They do not reset the store. Reimporting overlapping records must remain idempotent.
+
+Stable record IDs, portable versioned exports, and database migrations preserve continuity when the code changes. A UI/backend reinstall must not initialize over an existing vault. Reset, inbox cleanup, index rebuild, and full personal-data erasure must be distinct operations with clearly different effects.
+
+Retained evidence and normalized records are the durable foundation. Semantic indexes and model-produced interpretations are versioned derivatives. Rebuilding a semantic index may require computation, but it must not require original exports when the necessary text is already retained. Upgrading the application should reuse a compatible existing index. A model change requiring reindexing builds a separate version and switches only after validation.
+
+### Fit new source types into shared knowledge
+
+Add a source adapter that recognizes the new format and maps its records into the common types: events, entities, observations, assertions, and relationships, each with attribution, time precision, privacy, and evidence. Preserve source-specific fields in validated, versioned extensions.
+
+For example, an added reading-highlights source can create a book entity, attributed highlighted passages, and only supported reading/highlight events. Those records can link to topics already present from notes and searches without rebuilding the old history. An import must not invent reading dates if the export provides none.
+
+Some genuinely new concepts will need an additive schema migration or a new view. Extensibility means containing that change and preserving existing knowledge, not claiming that arbitrary new formats can be understood automatically. Unknown formats go to discovery/review, not silent reinterpretation.
+
+Recompute affected indexes, relationships, and insights incrementally. Preserve evidence, user corrections, and rejected interpretations; a new source should not silently overwrite them or reactivate excluded/deleted material.
+
+### What can be exported or reconstructed
+
+The vault can export its retained records, evidence, relationships, and review history in a documented portable format. That is a knowledge export; it is not necessarily a byte-for-byte recreation of the original Google/ChatGPT/Notion archive. Discarded fields, original file formatting, or media bytes not retained cannot be reconstructed reliably.
+
+### Added acceptance cases
+
+- Move or disconnect the import folder: retained search results, evidence, and knowledge remain available.
+- Add a new source adapter and sample: new records link to existing knowledge without resetting old data.
+- Reinstall the application against the same vault: record IDs, corrections, and review states survive.
+- Rebuild derived indexes using only the vault: supported retrieval returns without requesting old source exports.
+- Apply an additive schema migration and restore/export round trip: retained records and their provenance remain intact.
+
 ## Expected source adapters
 
 Actual layouts are unverified. These are adapter targets, not assertions that every export will contain every field.
