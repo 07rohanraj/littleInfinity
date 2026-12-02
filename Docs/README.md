@@ -21,6 +21,7 @@
 
 ## Project records
 
+- [Data discovery: first five actions](DATA_DISCOVERY.md) — inventory status, sample selection, draft mappings, schema checks, and reconciliation gate.
 - [Decision log](DECISIONS.md) — confirmed instructions and pending baseline approval.
 - [Project exploration charter](PROJECT_CHARTER.md) — agreed goals and working rules.
 - [Preparation plan](PRE_DATA_PLAN.md) — the original exploration sequence, now addressed by the approval package.
