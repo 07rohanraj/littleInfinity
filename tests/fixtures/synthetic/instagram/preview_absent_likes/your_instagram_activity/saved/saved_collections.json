@@ -1,0 +1,25 @@
+[
+  {
+    "label_values": [
+      {"label": "Name", "value": "Fixture Board"},
+      {"label": "Type", "value": "saved_posts"},
+      {"label": "Privacy", "value": "private"},
+      {"label": "Update time", "timestamp_value": 1708000500},
+      {
+        "title": "Media",
+        "dict": [
+          {
+            "dict": [
+              {"label": "URL", "value": "https://www.instagram.com/p/AAAAAAAAAAA/"}
+            ]
+          },
+          {
+            "dict": [
+              {"label": "URL", "value": "https://example.invalid/p/EEEEEEEEEEE/"}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

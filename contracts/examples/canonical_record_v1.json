@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "evidence_id": "ev_synth_user_001",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_001",
+      "retained_text": "I want to learn watercolor painting.",
+      "source_selector": "conversation[demo]/message[3]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-user-evidence"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    }
+  ],
+  "records": [
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_user_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_001",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-10T10:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-10T10:00:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-01-10T10:05:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-10T10:05:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic note about learning",
+      "content": "I want to learn watercolor painting.",
+      "evidence_ids": ["ev_synth_user_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "timestamp": 1708000000,
+    "label_values": [
+      {"label": "URL", "value": "https://www.instagram.com/p/AAAAAAAAAAA/"},
+      {"label": "Caption", "value": "Synthetic creator caption â\u0082¬ beta."},
+      {"label": "Title", "value": "Synthetic title"},
+      {
+        "title": "Owner",
+        "dict": [
+          {
+            "dict": [
+              {"label": "Username", "value": "Creator Alpha"}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "timestamp": 1708000100,
+    "label_values": [
+      {"label": "URL", "value": "https://instagram.com/reel/BBBBBBBBBBB/"},
+      {"label": "Caption", "value": "Synthetic creator caption Bravo."},
+      {
+        "title": "Owner",
+        "dict": [
+          {
+            "dict": [
+              {"label": "Username", "value": "Creator Bravo"}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "timestamp": 1708000200,
+    "label_values": [
+      {"label": "URL", "value": "not-a-url"}
+    ]
+  }
+]

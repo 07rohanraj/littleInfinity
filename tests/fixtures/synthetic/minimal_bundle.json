@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "evidence": [
+    {
+      "evidence_id": "ev_synth_user_001",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_001",
+      "retained_text": "I want to learn watercolor painting.",
+      "source_selector": "conversation[demo]/message[3]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-user-evidence-001"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_date_only",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_003",
+      "retained_text": "Synthetic date-only note about painting.",
+      "source_selector": "conversation[demo]/message[5]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-date-only-evidence-003"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_unknown_zone",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_004",
+      "retained_text": "Synthetic note with an unknown timezone.",
+      "source_selector": "conversation[demo]/message[6]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-unknown-zone-evidence-004"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_unknown_time",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_005",
+      "retained_text": "Synthetic note whose occurrence time is unknown.",
+      "source_selector": "conversation[demo]/message[7]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-unknown-time-evidence-005"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_assistant_001",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_002",
+      "retained_text": "Here is a summary of watercolor supplies.",
+      "source_selector": "conversation[demo]/message[4]",
+      "provenance": {
+        "parser": "synthetic_conversation",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-assistant-evidence-002"
+      },
+      "source_extension": {
+        "li.synthetic.chat.branch": "branch_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_note_001",
+      "source_id": "src_synth_note",
+      "source_record_id": "note_synth_001",
+      "retained_text": "Synthetic note about watercolor paper.",
+      "source_selector": "note[demo]/paragraph[1]",
+      "provenance": {
+        "parser": "synthetic_note",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-note-evidence-001"
+      },
+      "source_extension": {
+        "li.synthetic.note.section": "section_demo_a"
+      }
+    },
+    {
+      "evidence_id": "ev_synth_excluded_001",
+      "source_id": "src_synth_note",
+      "source_record_id": "note_synth_002",
+      "retained_text": "Synthetic excluded phrase should never appear.",
+      "source_selector": "note[demo]/paragraph[2]",
+      "provenance": {
+        "parser": "synthetic_note",
+        "parser_version": "1.0.0",
+        "source_checksum": "sha256:synthetic-demo-note-evidence-002"
+      },
+      "source_extension": {
+        "li.synthetic.note.section": "section_demo_a"
+      }
+    }
+  ],
+  "records": [
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_user_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_001",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-10T10:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-10T10:00:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-01-10T10:05:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-10T10:05:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic note about learning",
+      "content": "I want to learn watercolor painting.",
+      "evidence_ids": ["ev_synth_user_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_date_only",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_003",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-12",
+        "precision": "day",
+        "timezone_status": "date_only",
+        "original": "2026-01-12"
+      },
+      "recorded_at": {
+        "value": "2026-01-12T12:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-12T12:00:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic date-only note",
+      "content": "Synthetic date-only note about painting.",
+      "evidence_ids": ["ev_synth_date_only"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_unknown_zone",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_004",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-13T09:15:00",
+        "precision": "second",
+        "timezone_status": "unknown",
+        "original": "2026-01-13T09:15:00"
+      },
+      "recorded_at": {
+        "value": "2026-01-13T10:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-13T10:00:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic local-time note",
+      "content": "Synthetic note with an unknown timezone.",
+      "evidence_ids": ["ev_synth_unknown_zone"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_unknown_time",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_005",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": null,
+        "precision": "unknown",
+        "timezone_status": "absent",
+        "original": null
+      },
+      "recorded_at": {
+        "value": null,
+        "precision": "unknown",
+        "timezone_status": "absent",
+        "original": null
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic note without occurrence or recording time",
+      "content": "Synthetic note whose occurrence time is unknown.",
+      "evidence_ids": ["ev_synth_unknown_time"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_assistant_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_chat",
+      "source_record_id": "msg_synth_002",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "agent_synth",
+      "author_role": "assistant",
+      "occurred_at": {
+        "value": "2026-01-14T11:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-14T11:00:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-01-14T11:01:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-14T11:01:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic assistant reply",
+      "content": "Here is a summary of watercolor supplies.",
+      "evidence_ids": ["ev_synth_assistant_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "conversation_id": "conv_synth_001",
+        "branch_id": "branch_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_note_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_note",
+      "source_record_id": "note_synth_001",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-16T04:30:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-15T23:30:00-05:00"
+      },
+      "recorded_at": {
+        "value": "2026-01-15T23:35:00-05:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-15T23:35:00-05:00"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic note about watercolor paper",
+      "content": "Synthetic note about watercolor paper.",
+      "evidence_ids": ["ev_synth_note_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "note_id": "note_synth_001",
+        "section_id": "section_demo_a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "record_id": "rec_synth_excluded_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_synth_note",
+      "source_record_id": "note_synth_002",
+      "import_batch_id": "batch_synth_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-01-16T10:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-16T10:00:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-01-16T10:05:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-01-16T10:05:00Z"
+      },
+      "imported_at": {
+        "value": "2026-11-27T03:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-11-27T03:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic excluded note",
+      "content": "Synthetic excluded phrase should never appear.",
+      "evidence_ids": ["ev_synth_excluded_001"],
+      "privacy": {
+        "local_search": false,
+        "local_analysis": false,
+        "external_ai": false
+      },
+      "metadata": {
+        "note_id": "note_synth_002",
+        "section_id": "section_demo_a"
+      }
+    }
+  ]
+}

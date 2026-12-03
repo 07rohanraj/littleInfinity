@@ -1,0 +1,21 @@
+[
+  {
+    "timestamp": 1709000100,
+    "label_values": [
+      {"label": "URL", "value": "https://www.instagram.com/p/AAAAAAAAAAA/"},
+      {"label": "Caption", "value": "Synthetic creator caption Alpha."}
+    ]
+  },
+  {
+    "timestamp": 1709000200,
+    "label_values": [
+      {"label": "URL", "value": "https://instagram.com/reel/BBBBBBBBBBB/"}
+    ]
+  },
+  {
+    "timestamp": 1709000300,
+    "label_values": [
+      {"label": "URL", "value": "https://example.invalid/p/CCCCCCCCCCC/"}
+    ]
+  }
+]

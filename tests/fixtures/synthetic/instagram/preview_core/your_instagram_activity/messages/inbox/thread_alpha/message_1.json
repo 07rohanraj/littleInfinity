@@ -1,0 +1,20 @@
+{
+  "messages": [
+    {
+      "sender_name": "Fixture Owner",
+      "timestamp_ms": 1710000000123,
+      "content": "Synthetic owner note with a long enough sentence for the thirty character check."
+    },
+    {
+      "sender_name": "Other Person",
+      "timestamp_ms": 1710000000000,
+      "content": "Synthetic incoming context for attribution review."
+    },
+    {
+      "sender_name": "Fixture Owner",
+      "timestamp_ms": 1709999999000,
+      "content": "price â\u0082¬10",
+      "share": {"link": "https://example.invalid/shared-post"}
+    }
+  ]
+}

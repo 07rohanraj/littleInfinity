@@ -1,0 +1,20 @@
+[
+  {
+    "string_map_data": {
+      "Comment": {"value": "Synthetic owner comment with enough text for review."},
+      "Time": {"timestamp": 1707000000}
+    }
+  },
+  {
+    "string_map_data": {
+      "Comment": {"value": ""},
+      "Time": {"timestamp": 1707000100}
+    }
+  },
+  {
+    "string_map_data": {
+      "Comment": {"value": "Synthetic comment with an invalid time type."},
+      "Time": {"timestamp": "1707000200"}
+    }
+  }
+]

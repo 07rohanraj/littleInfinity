@@ -1,0 +1,18 @@
+{
+  "messages": [
+    {
+      "sender_name": "Fixture Owner",
+      "timestamp_ms": 1710000001000,
+      "content": "Synthetic message with local and remote media references.",
+      "photos": [
+        {"uri": "your_instagram_activity/media/photos/local_photo.jpg"}
+      ],
+      "videos": [
+        {"uri": "https://example.invalid/video.mp4"}
+      ],
+      "files": [
+        {"uri": "your_instagram_activity/media/files/missing_file.jpg"}
+      ]
+    }
+  ]
+}

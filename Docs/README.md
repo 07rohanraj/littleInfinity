@@ -2,7 +2,13 @@
 
 ## Start here
 
-[Recommended baseline for approval](APPROVAL_PROPOSAL.md) is the entry point. It summarizes the choices, assumptions, and approval scope. **Owner approval is pending; the application has not yet been implemented.**
+[Where we are](WHERE_WE_ARE.md) is the plain-language progress report. It explains what has been built, what is still an example, and what comes next.
+
+[Recommended baseline for approval](APPROVAL_PROPOSAL.md) summarizes the proposed choices, assumptions, and approval scope. **Owner approval is pending; there is prototype code but no working personal-data application yet.**
+
+## Developer prototype
+
+The [synthetic read demo](../scripts/demo_synthetic_read.py) is a developer prototype, not an implemented R1a product. It loads the checked-in synthetic fixture, prints exact-search hits with evidence excerpts, and shows timeline groups as JSON. Run `python scripts/demo_synthetic_read.py watercolor` from the repository root; optional filters are `--source`, `--date`, and `--author`.
 
 ## Design review
 
@@ -24,7 +30,7 @@
 - [Decision log](DECISIONS.md) — confirmed instructions and pending baseline approval.
 - [Project exploration charter](PROJECT_CHARTER.md) — agreed goals and working rules.
 - [Preparation plan](PRE_DATA_PLAN.md) — the original exploration sequence, now addressed by the approval package.
-- [Original product and data specification](../Digital_Self_Product_and_Data_Specification.docx) — planning baseline from 2026-11-26; some repository/status details are historical.
+- [Original product and data specification](Digital_Self_Product_and_Data_Specification.docx) — planning baseline from 2026-11-26; some repository/status details are historical.
 
 ## Documentation practice
 

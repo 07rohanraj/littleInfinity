@@ -1,0 +1,12 @@
+{
+  "task_id": "IG-MEDIA-021",
+  "status": "working",
+  "changed_paths": [
+    "opencode/HANDOFF.json"
+  ],
+  "checks": [
+    "IG-MSG-020 was handed off ready_for_review and work log named IG-MEDIA-021 as the next unblocked task.",
+    "Set HANDOFF to IG-MEDIA-021 / working before implementation."
+  ],
+  "blockers": []
+}

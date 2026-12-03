@@ -1,0 +1,28 @@
+{
+  "messages": [
+    {
+      "sender_name": "Fixture Owner",
+      "timestamp": 1709000000,
+      "content": "Synthetic seconds-only owner note that also clears the thirty character threshold."
+    },
+    {
+      "sender_name": "Fixture Owner",
+      "timestamp": 1709000000,
+      "content": "Synthetic seconds-only owner note that also clears the thirty character threshold."
+    },
+    {
+      "sender_name": "Fixture Owner Alias",
+      "timestamp": 1708999990,
+      "content": "Synthetic lookalike display name that must remain unconfirmed."
+    },
+    {
+      "sender_name": "fixture owner",
+      "timestamp": 1708999980,
+      "content": "Synthetic lower-case owner alias that should casefold to the candidate."
+    },
+    {
+      "sender_name": 123,
+      "content": "Malformed sender synthetic record."
+    }
+  ]
+}

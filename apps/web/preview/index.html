@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>littleInfinity — R1a screen preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f1e9;
+      --paper-deep: #ece5d8;
+      --surface: #fffdf8;
+      --ink: #1d3031;
+      --muted: #60706e;
+      --line: #d9d1c3;
+      --teal: #256e68;
+      --teal-dark: #174d49;
+      --teal-soft: #dcece7;
+      --coral: #b85d43;
+      --coral-soft: #f5e2da;
+      --gold: #a77b35;
+      --gold-soft: #f4ead2;
+      --shadow: 0 18px 45px rgba(36, 52, 48, 0.09);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(37, 110, 104, 0.08), transparent 26rem),
+        radial-gradient(circle at 94% 92%, rgba(184, 93, 67, 0.07), transparent 30rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 16px;
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: white;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 26px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--teal-dark), var(--teal));
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.3);
+      color: white;
+      font-size: 14px;
+      letter-spacing: -0.06em;
+    }
+
+    .brand span:last-child {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .pill-sample {
+      border-color: rgba(37, 110, 104, 0.25);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .pill-warn {
+      border-color: rgba(167, 123, 53, 0.28);
+      background: var(--gold-soft);
+      color: #75531e;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr) 340px;
+      gap: 22px;
+      width: min(1520px, 100%);
+      margin: 0 auto;
+      padding: 22px 26px 34px;
+    }
+
+    .sidebar,
+    .evidence-panel {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 18px 14px;
+    }
+
+    .sidebar-kicker,
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-kicker {
+      padding: 0 10px;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav-button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .nav-button:hover {
+      background: var(--paper-deep);
+    }
+
+    .nav-button[aria-current="page"] {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-weight: 720;
+    }
+
+    .nav-index {
+      width: 24px;
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .nav-button[aria-current="page"] .nav-index {
+      color: var(--teal);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      margin: 18px 10px;
+      background: var(--line);
+    }
+
+    .sidebar-note {
+      margin: 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .sidebar-note strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .view {
+      display: grid;
+      gap: 16px;
+      animation: rise 220ms ease both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sample-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 11px 15px;
+      border: 1px solid rgba(167, 123, 53, 0.25);
+      border-radius: 13px;
+      background: var(--gold-soft);
+      color: #6d4e1e;
+      font-size: 13px;
+    }
+
+    .sample-banner strong {
+      font-weight: 750;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.75fr);
+      gap: 22px;
+      overflow: hidden;
+      padding: 28px 30px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 620px;
+      margin-bottom: 12px;
+      font-size: clamp(30px, 3.2vw, 45px);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+
+    h3 {
+      margin-bottom: 6px;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .lead {
+      max-width: 610px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .primary,
+    .secondary,
+    .ghost-button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+
+    .primary {
+      border: 1px solid var(--teal-dark);
+      background: var(--teal-dark);
+      box-shadow: 0 7px 16px rgba(23, 77, 73, 0.18);
+      color: white;
+    }
+
+    .primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(23, 77, 73, 0.24);
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .secondary:hover {
+      background: var(--paper);
+    }
+
+    .ghost-button {
+      min-height: 34px;
+      padding: 6px 11px;
+      border: 1px solid rgba(37, 110, 104, 0.25);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: 12px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .action-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 230px;
+      overflow: hidden;
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 30% 30%, rgba(37, 110, 104, 0.32), transparent 44%),
+        radial-gradient(ellipse at 72% 36%, rgba(184, 93, 67, 0.24), transparent 42%),
+        radial-gradient(ellipse at 58% 75%, rgba(167, 123, 53, 0.26), transparent 46%),
+        #f3ede2;
+    }
+
+    .hero-art::before,
+    .hero-art::after {
+      position: absolute;
+      content: "";
+      border: 2px solid rgba(255, 255, 255, 0.66);
+      border-radius: 48% 52% 42% 58%;
+      transform: rotate(-18deg);
+    }
+
+    .hero-art::before {
+      inset: 38px 34px 62px 28px;
+    }
+
+    .hero-art::after {
+      inset: 68px 26px 34px 72px;
+      transform: rotate(14deg);
+    }
+
+    .hero-art-label {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      left: 18px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 10px;
+      background: rgba(255, 253, 248, 0.76);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .import-preview {
+      padding: 20px 22px;
+    }
+
+    .import-preview h2 {
+      font-size: 17px;
+    }
+
+    .import-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .import-item {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+
+    .import-item strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .import-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 2px -4px;
+    }
+
+    .section-heading h2 {
+      margin-bottom: 0;
+    }
+
+    .section-heading p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-card {
+      padding: 18px 19px;
+    }
+
+    .summary-card .source-type {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .source-type h3 {
+      margin-bottom: 0;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 13px;
+    }
+
+    .stat-row span {
+      color: var(--muted);
+    }
+
+    .stat-row strong {
+      color: var(--ink);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .discovery {
+      padding: 22px 24px;
+      border-left: 4px solid var(--teal);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-teal {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .tag-coral {
+      background: var(--coral-soft);
+      color: #8e3f29;
+    }
+
+    .tag-gold {
+      background: var(--gold-soft);
+      color: #75531e;
+    }
+
+    .tag-neutral {
+      background: var(--paper-deep);
+      color: var(--muted);
+    }
+
+    .discovery h2 {
+      max-width: 720px;
+      font-size: 22px;
+    }
+
+    .discovery p {
+      max-width: 760px;
+      color: var(--muted);
+    }
+
+    .evidence-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 12px;
+    }
+
+    .limit-note {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--paper);
+      font-size: 12px;
+    }
+
+    .view-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 0;
+    }
+
+    .view-heading h1 {
+      margin-bottom: 4px;
+      font-size: clamp(27px, 2.6vw, 36px);
+    }
+
+    .view-heading p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .search-controls {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.5fr) minmax(140px, 0.8fr) minmax(140px, 0.8fr) auto auto;
+      align-items: end;
+      gap: 12px;
+      padding: 18px 20px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .result-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .result-toolbar p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ai-disabled {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border: 1px dashed rgba(167, 123, 53, 0.4);
+      border-radius: 13px;
+      background: var(--gold-soft);
+    }
+
+    .ai-disabled strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .ai-disabled span {
+      color: #6d4e1e;
+      font-size: 12px;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-card {
+      display: grid;
+      width: 100%;
+      gap: 9px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 8px 22px rgba(36, 52, 48, 0.05);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .result-card:hover {
+      border-color: rgba(37, 110, 104, 0.45);
+      background: #fdfffc;
+    }
+
+    .result-topline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .result-card h3 {
+      margin-bottom: 0;
+    }
+
+    .excerpt {
+      margin-bottom: 0;
+      padding: 11px 13px;
+      border-left: 3px solid var(--teal);
+      border-radius: 0 9px 9px 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 18px;
+    }
+
+    .meta-grid span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .meta-grid strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .empty-state {
+      padding: 28px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .interpretation-note {
+      padding: 18px 20px;
+      border-left: 4px solid var(--coral);
+    }
+
+    .interpretation-note h2 {
+      font-size: 17px;
+    }
+
+    .interpretation-note p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .timeline-card {
+      padding: 22px 24px;
+    }
+
+    .timeline-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .timeline-intro p {
+      max-width: 650px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .month-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .month-label h2 {
+      margin-bottom: 0;
+    }
+
+    .month-label span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .timeline-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-group {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .day-label {
+      padding-top: 13px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .timeline-entry {
+      display: grid;
+      width: 100%;
+      gap: 8px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .timeline-entry:hover {
+      border-color: rgba(37, 110, 104, 0.45);
+      background: #fbfdf9;
+    }
+
+    .timeline-entry p {
+      margin-bottom: 0;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .unknown-section {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px dashed rgba(167, 123, 53, 0.45);
+      border-radius: 14px;
+      background: var(--gold-soft);
+    }
+
+    .unknown-section h2 {
+      font-size: 17px;
+    }
+
+    .unknown-section p {
+      color: #6d4e1e;
+      font-size: 12px;
+    }
+
+    .coverage-note {
+      padding: 18px 20px;
+      background: var(--teal-soft);
+      border-color: rgba(37, 110, 104, 0.22);
+    }
+
+    .coverage-note h2 {
+      color: var(--teal-dark);
+      font-size: 17px;
+    }
+
+    .coverage-note p,
+    .coverage-note li {
+      color: #315b56;
+      font-size: 12px;
+    }
+
+    .coverage-note ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .evidence-panel {
+      padding: 20px;
+    }
+
+    .evidence-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .evidence-head .eyebrow {
+      margin-bottom: 4px;
+    }
+
+    .evidence-head h2 {
+      margin-bottom: 0;
+      font-size: 18px;
+    }
+
+    .evidence-kicker {
+      margin: 16px 0 7px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    blockquote {
+      margin: 0;
+      padding: 14px 15px;
+      border-left: 3px solid var(--teal);
+      border-radius: 0 11px 11px 0;
+      background: var(--paper);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .evidence-list {
+      display: grid;
+      gap: 0;
+      margin: 14px 0 0;
+    }
+
+    .evidence-list div {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .evidence-list dt {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .evidence-list dd {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 620;
+      overflow-wrap: anywhere;
+    }
+
+    .evidence-interpretation {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--coral-soft);
+    }
+
+    .evidence-interpretation p {
+      margin: 8px 0 0;
+      color: #713a2b;
+      font-size: 12px;
+    }
+
+    .provider-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .provider-status strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 1240px) {
+      .shell {
+        grid-template-columns: 190px minmax(0, 1fr) 300px;
+        gap: 16px;
+        padding-inline: 18px;
+      }
+
+      .search-controls {
+        grid-template-columns: minmax(150px, 1.4fr) minmax(130px, 0.8fr) minmax(130px, 0.8fr);
+      }
+
+      .search-controls .primary,
+      .search-controls .secondary {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .shell {
+        grid-template-columns: 180px minmax(0, 1fr);
+      }
+
+      .evidence-panel {
+        position: static;
+        grid-column: 2;
+        max-height: none;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero-art {
+        min-height: 170px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        padding: 12px 16px;
+      }
+
+      .topbar-meta .pill:last-child {
+        display: none;
+      }
+
+      .shell {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 14px 14px 28px;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+        padding: 10px;
+      }
+
+      .sidebar-kicker,
+      .sidebar-divider,
+      .sidebar-note {
+        display: none;
+      }
+
+      .nav-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .nav-button {
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 6px;
+        font-size: 13px;
+      }
+
+      .nav-index {
+        display: none;
+      }
+
+      .hero,
+      .card,
+      .search-controls {
+        padding: 18px;
+      }
+
+      .summary-grid,
+      .import-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .search-controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .search-controls .primary,
+      .search-controls .secondary {
+        width: 100%;
+      }
+
+      .timeline-group {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+      }
+
+      .day-label {
+        padding-top: 0;
+      }
+
+      .evidence-panel {
+        width: 100%;
+      }
+
+      .result-toolbar,
+      .view-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">li</span>
+      <div>
+        littleInfinity
+        <span>Private history workspace</span>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill pill-sample">R1a design preview</span>
+      <span class="pill">No archive processed</span>
+      <span class="pill pill-warn">Synthetic sample only</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Preview navigation">
+      <p class="sidebar-kicker">R1a preview</p>
+      <nav class="nav-list" aria-label="Screens">
+        <button type="button" class="nav-button" data-view="home" aria-current="page">
+          <span class="nav-index">01</span>
+          Home
+        </button>
+        <button type="button" class="nav-button" data-view="search">
+          <span class="nav-index">02</span>
+          Search
+        </button>
+        <button type="button" class="nav-button" data-view="timeline">
+          <span class="nav-index">03</span>
+          Timeline
+        </button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <p class="sidebar-note">
+        <strong>Visible read path only</strong>
+        This preview shows synthetic records, retained excerpts, and coverage. Import, semantic search, insights, and providers are not running.
+      </p>
+    </aside>
+
+    <main id="workspace" class="workspace" tabindex="-1">
+      <section id="view-home" class="view" data-view-panel="home" aria-labelledby="home-title">
+        <div class="sample-banner">
+          <strong>Sample data only.</strong>
+          <span>Nothing here came from a personal archive. The counts and excerpts are illustrative.</span>
+        </div>
+
+        <section class="card hero" aria-labelledby="home-title">
+          <div>
+            <p class="eyebrow">First useful journey</p>
+            <h1 id="home-title">See what your records actually say.</h1>
+            <p class="lead">
+              Begin with two synthetic exports: a conversation and a note. Preview what would be retained, then inspect exact excerpts with their source and time precision.
+            </p>
+            <button type="button" id="import-action" class="primary" aria-expanded="false" aria-controls="import-preview">Preview import</button>
+            <p class="action-note">Illustrative only — no files are read or imported in this preview.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="hero-art-label">Synthetic watercolor study · CSS illustration</span>
+          </div>
+        </section>
+
+        <section id="import-preview" class="card import-preview" aria-labelledby="import-preview-title" hidden>
+          <h2 id="import-preview-title">Sample import preview</h2>
+          <p class="lead">A future import would pause here for approval. These two stand-ins show the intended reconciliation summary.</p>
+          <div class="import-grid">
+            <div class="import-item">
+              <strong>Synthetic conversation</strong>
+              <span>5 included sample records · 10–14 Jan 2026 · assistant reply labelled separately</span>
+            </div>
+            <div class="import-item">
+              <strong>Synthetic notes</strong>
+              <span>1 included sample record · 15 Jan 2026 · 1 excluded sample record not searched</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-heading">
+          <h2>Recent sources and coverage</h2>
+          <p>Demonstration scope · 2 synthetic sources</p>
+        </div>
+
+        <div class="summary-grid">
+          <section class="card summary-card" aria-labelledby="source-conversation-title">
+            <div class="source-type">
+              <h3 id="source-conversation-title">Synthetic conversation</h3>
+              <span class="tag tag-teal">Conversation</span>
+            </div>
+            <div class="stat-row">
+              <span><strong>5</strong> retained excerpts</span>
+              <span><strong>10–14 Jan</strong> sample dates</span>
+              <span><strong>1</strong> assistant reply</span>
+            </div>
+          </section>
+          <section class="card summary-card" aria-labelledby="source-note-title">
+            <div class="source-type">
+              <h3 id="source-note-title">Synthetic notes</h3>
+              <span class="tag tag-gold">Note</span>
+            </div>
+            <div class="stat-row">
+              <span><strong>1</strong> retained excerpt</span>
+              <span><strong>15 Jan</strong> sample date</span>
+              <span><strong>1</strong> excluded</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="card discovery" aria-labelledby="discovery-title">
+          <div class="tag-row">
+            <span class="tag tag-teal">Descriptive observation</span>
+            <span class="tag tag-neutral">Method v1</span>
+            <span class="tag tag-gold">Sample data</span>
+          </div>
+          <h2 id="discovery-title">“watercolor” appears in 2 user-authored sample records.</h2>
+          <p>
+            Counted across 2 synthetic sources: the conversation and the notes. The denominator is 6 eligible sample records; 1 assistant reply and 1 excluded record were not counted as owner statements.
+          </p>
+          <div class="evidence-links">
+            <button type="button" class="ghost-button" data-evidence="ev_synth_user_001">Open evidence 1</button>
+            <button type="button" class="ghost-button" data-evidence="ev_synth_note_001">Open evidence 2</button>
+          </div>
+          <p class="limit-note">Limit: this is an exact-text count, not a claim about motivation, preference, or behavior.</p>
+        </section>
+      </section>
+
+      <section id="view-search" class="view" data-view-panel="search" aria-labelledby="search-title" hidden>
+        <div class="sample-banner">
+          <strong>Sample data only.</strong>
+          <span>Exact search below runs over synthetic excerpts in this page; it does not query an archive or a service.</span>
+        </div>
+
+        <div class="view-heading">
+          <div>
+            <h1 id="search-title">Search retained evidence</h1>
+            <p>Find exact retained text, then open its source and interpretation details.</p>
+          </div>
+          <span class="pill pill-sample">Keyword search · semantic unavailable</span>
+        </div>
+
+        <form id="search-form" class="card search-controls" role="search">
+          <div class="field">
+            <label for="query">Exact phrase</label>
+            <input id="query" name="query" type="search" value="watercolor" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="source-filter">Source</label>
+            <select id="source-filter" name="source">
+              <option value="all">All sample sources</option>
+              <option value="chat">Synthetic conversation</option>
+              <option value="note">Synthetic notes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="date-filter">Declared date</label>
+            <select id="date-filter" name="date">
+              <option value="all">Any sample date</option>
+              <option value="2026-01-10">10 Jan 2026</option>
+              <option value="2026-01-12">12 Jan 2026</option>
+              <option value="2026-01-13">13 Jan 2026</option>
+              <option value="2026-01-14">14 Jan 2026</option>
+              <option value="2026-01-15">15 Jan 2026</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <button type="submit" class="primary">Search sample records</button>
+          <button type="button" id="reset-filters" class="secondary">Reset</button>
+        </form>
+
+        <div class="result-toolbar">
+          <p id="result-summary" aria-live="polite">Showing sample evidence.</p>
+          <span class="tag tag-gold">Source evidence</span>
+        </div>
+
+        <div class="ai-disabled">
+          <div>
+            <strong>Narrative AI answer unavailable</strong>
+            <span>Generation is disabled in this preview. Results below are retained excerpts, not an answer or a conclusion.</span>
+          </div>
+          <button type="button" disabled>Generate answer</button>
+        </div>
+
+        <div id="results" class="results">
+          <button type="button" class="result-card" data-evidence="ev_synth_user_001" data-source="chat" data-date="2026-01-10" data-search-text="i want to learn watercolor painting user statement synthetic conversation">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-neutral">Second · explicit offset</span>
+            </span>
+            <h3>User statement</h3>
+            <p class="excerpt">“I want to learn watercolor painting.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic conversation</span>
+              <span><strong>Author</strong> user (self)</span>
+              <span><strong>Time</strong> 10 Jan 2026, 10:00 UTC</span>
+              <span><strong>Evidence</strong> ev_synth_user_001</span>
+            </span>
+          </button>
+
+          <button type="button" class="result-card" data-evidence="ev_synth_assistant_001" data-source="chat" data-date="2026-01-14" data-search-text="here is a summary of watercolor supplies synthetic assistant reply conversation">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-coral">Assistant-authored</span>
+            </span>
+            <h3>Assistant reply</h3>
+            <p class="excerpt">“Here is a summary of watercolor supplies.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic conversation</span>
+              <span><strong>Author</strong> assistant</span>
+              <span><strong>Time</strong> 14 Jan 2026, 11:00 UTC</span>
+              <span><strong>Evidence</strong> ev_synth_assistant_001</span>
+            </span>
+          </button>
+
+          <button type="button" class="result-card" data-evidence="ev_synth_note_001" data-source="note" data-date="2026-01-15" data-search-text="synthetic note about watercolor paper note synthetic notes">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-neutral">Second · explicit offset</span>
+            </span>
+            <h3>User-authored note</h3>
+            <p class="excerpt">“Synthetic note about watercolor paper.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic notes</span>
+              <span><strong>Author</strong> user (self)</span>
+              <span><strong>Time</strong> 15 Jan 2026, 23:30 −05:00</span>
+              <span><strong>Evidence</strong> ev_synth_note_001</span>
+            </span>
+          </button>
+
+          <button type="button" class="result-card" data-evidence="ev_synth_date_only" data-source="chat" data-date="2026-01-12" data-search-text="synthetic date only note about painting synthetic conversation">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-gold">Date only</span>
+            </span>
+            <h3>Date-only note</h3>
+            <p class="excerpt">“Synthetic date-only note about painting.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic conversation</span>
+              <span><strong>Author</strong> user (self)</span>
+              <span><strong>Time</strong> 12 Jan 2026 · no time inferred</span>
+              <span><strong>Evidence</strong> ev_synth_date_only</span>
+            </span>
+          </button>
+
+          <button type="button" class="result-card" data-evidence="ev_synth_unknown_zone" data-source="chat" data-date="2026-01-13" data-search-text="synthetic note with an unknown timezone synthetic conversation">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-gold">Unknown offset</span>
+            </span>
+            <h3>Local-time note</h3>
+            <p class="excerpt">“Synthetic note with an unknown timezone.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic conversation</span>
+              <span><strong>Author</strong> user (self)</span>
+              <span><strong>Time</strong> 13 Jan 2026, 09:15 · zone unknown</span>
+              <span><strong>Evidence</strong> ev_synth_unknown_zone</span>
+            </span>
+          </button>
+
+          <button type="button" class="result-card" data-evidence="ev_synth_unknown_time" data-source="chat" data-date="unknown" data-search-text="synthetic note whose occurrence time is unknown synthetic conversation">
+            <span class="result-topline">
+              <span class="tag tag-teal">Source evidence</span>
+              <span class="tag tag-coral">Unknown occurrence</span>
+            </span>
+            <h3>Undated note</h3>
+            <p class="excerpt">“Synthetic note whose occurrence time is unknown.”</p>
+            <span class="meta-grid">
+              <span><strong>Source</strong> Synthetic conversation</span>
+              <span><strong>Author</strong> user (self)</span>
+              <span><strong>Time</strong> Unknown · no date inferred</span>
+              <span><strong>Evidence</strong> ev_synth_unknown_time</span>
+            </span>
+          </button>
+        </div>
+
+        <p id="empty-results" class="empty-state" hidden>No evidence in scope for this sample filter. Try a broader phrase or another source.</p>
+
+        <section class="card interpretation-note" aria-labelledby="interpretation-title">
+          <div class="tag-row">
+            <span class="tag tag-coral">Interpretation</span>
+            <span class="tag tag-neutral">Not generated</span>
+          </div>
+          <h2 id="interpretation-title">A descriptive observation is not an answer.</h2>
+          <p>
+            The count on the Home view reports exact phrase matches in eligible sample records. It stays separate from source excerpts and never becomes independent corroboration.
+          </p>
+        </section>
+      </section>
+
+      <section id="view-timeline" class="view" data-view-panel="timeline" aria-labelledby="timeline-title" hidden>
+        <div class="sample-banner">
+          <strong>Sample data only.</strong>
+          <span>Timeline groups use declared sample dates. Unknown periods are shown as unknown coverage, not zero activity.</span>
+        </div>
+
+        <div class="view-heading">
+          <div>
+            <h1 id="timeline-title">Timeline</h1>
+            <p>Dated records, source badges, and a separate place for unknown occurrence times.</p>
+          </div>
+          <button type="button" id="jump-unknown" class="primary">Jump to unknown date</button>
+        </div>
+
+        <section class="card timeline-card" aria-labelledby="january-title">
+          <div class="timeline-intro">
+            <p>Sample scope: 2 synthetic sources · 5 dated records · 1 record with unknown occurrence time.</p>
+            <span class="tag tag-teal">January 2026</span>
+          </div>
+
+          <div class="month-label">
+            <h2 id="january-title">January 2026</h2>
+            <span>Sample coverage: 10–15 Jan · gaps are unknown</span>
+          </div>
+
+          <div class="timeline-list">
+            <div class="timeline-group">
+              <div class="day-label">10 Jan<br>Saturday</div>
+              <button type="button" class="timeline-entry" data-evidence="ev_synth_user_001">
+                <span class="tag-row">
+                  <span class="tag tag-teal">Conversation</span>
+                  <span class="tag tag-neutral">10:00 UTC · second</span>
+                </span>
+                <p>“I want to learn watercolor painting.”</p>
+              </button>
+            </div>
+
+            <div class="timeline-group">
+              <div class="day-label">12 Jan<br>Monday</div>
+              <button type="button" class="timeline-entry" data-evidence="ev_synth_date_only">
+                <span class="tag-row">
+                  <span class="tag tag-teal">Conversation</span>
+                  <span class="tag tag-gold">Date only · no time inferred</span>
+                </span>
+                <p>“Synthetic date-only note about painting.”</p>
+              </button>
+            </div>
+
+            <div class="timeline-group">
+              <div class="day-label">13 Jan<br>Tuesday</div>
+              <button type="button" class="timeline-entry" data-evidence="ev_synth_unknown_zone">
+                <span class="tag-row">
+                  <span class="tag tag-teal">Conversation</span>
+                  <span class="tag tag-gold">09:15 · zone unknown</span>
+                </span>
+                <p>“Synthetic note with an unknown timezone.”</p>
+              </button>
+            </div>
+
+            <div class="timeline-group">
+              <div class="day-label">14 Jan<br>Wednesday</div>
+              <button type="button" class="timeline-entry" data-evidence="ev_synth_assistant_001">
+                <span class="tag-row">
+                  <span class="tag tag-teal">Conversation</span>
+                  <span class="tag tag-coral">Assistant-authored</span>
+                </span>
+                <p>“Here is a summary of watercolor supplies.”</p>
+              </button>
+            </div>
+
+            <div class="timeline-group">
+              <div class="day-label">15 Jan<br>Thursday</div>
+              <button type="button" class="timeline-entry" data-evidence="ev_synth_note_001">
+                <span class="tag-row">
+                  <span class="tag tag-gold">Note</span>
+                  <span class="tag tag-neutral">23:30 −05:00 · second</span>
+                </span>
+                <p>“Synthetic note about watercolor paper.”</p>
+              </button>
+            </div>
+          </div>
+
+          <section id="unknown-date" class="unknown-section" aria-labelledby="unknown-title">
+            <h2 id="unknown-title">Unknown occurrence date</h2>
+            <p>Kept separate. No midnight, month, or year is inferred for this record.</p>
+            <button type="button" class="timeline-entry" data-evidence="ev_synth_unknown_time">
+              <span class="tag-row">
+                <span class="tag tag-teal">Conversation</span>
+                <span class="tag tag-coral">Time unknown</span>
+              </span>
+              <p>“Synthetic note whose occurrence time is unknown.”</p>
+            </button>
+          </section>
+        </section>
+
+        <section class="card coverage-note" aria-labelledby="coverage-title">
+          <h2 id="coverage-title">Coverage limits</h2>
+          <p>This is a synthetic demonstration, not a complete history.</p>
+          <ul>
+            <li>11 Jan and 16–31 Jan are not shown as zero activity; their coverage is unknown.</li>
+            <li>Date-only, unknown-offset, and unknown-time records keep their declared precision.</li>
+            <li>One excluded synthetic record is not searched or shown.</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+
+    <aside id="evidence-panel" class="evidence-panel" aria-labelledby="evidence-title">
+      <div class="evidence-head">
+        <div>
+          <p class="eyebrow">Contextual evidence</p>
+          <h2 id="evidence-title">Source evidence</h2>
+        </div>
+        <span class="pill pill-sample">Synthetic</span>
+      </div>
+
+      <p class="evidence-kicker">Selected retained excerpt</p>
+      <blockquote id="evidence-quote">“I want to learn watercolor painting.”</blockquote>
+
+      <dl class="evidence-list">
+        <div>
+          <dt>Evidence ID</dt>
+          <dd id="evidence-id">ev_synth_user_001</dd>
+        </div>
+        <div>
+          <dt>Record ID</dt>
+          <dd id="record-id">rec_synth_user_001</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd id="evidence-source">Synthetic conversation</dd>
+        </div>
+        <div>
+          <dt>Author</dt>
+          <dd id="evidence-author">user (self)</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd id="evidence-time">10 Jan 2026, 10:00 UTC</dd>
+        </div>
+        <div>
+          <dt>Precision</dt>
+          <dd id="evidence-precision">Second · explicit offset</dd>
+        </div>
+        <div>
+          <dt>Parser</dt>
+          <dd id="evidence-parser">synthetic_conversation 1.0.0</dd>
+        </div>
+      </dl>
+
+      <section class="evidence-interpretation" aria-labelledby="evidence-interpretation-title">
+        <span class="tag tag-coral">Interpretation · not generated</span>
+        <h3 id="evidence-interpretation-title">Separate from source evidence</h3>
+        <p id="evidence-observation">Exact phrase “watercolor” in a user-authored sample record. This is a reviewable observation, not a claim about motivation.</p>
+      </section>
+
+      <div class="provider-status">
+        <span>Generation provider</span>
+        <strong>Disabled</strong>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const viewButtons = Array.from(document.querySelectorAll("[data-view]"));
+    const viewPanels = Array.from(document.querySelectorAll("[data-view-panel]"));
+    const workspace = document.getElementById("workspace");
+    const evidencePanel = document.getElementById("evidence-panel");
+
+    const evidence = {
+      ev_synth_user_001: {
+        quote: "“I want to learn watercolor painting.”",
+        id: "ev_synth_user_001",
+        record: "rec_synth_user_001",
+        source: "Synthetic conversation",
+        author: "user (self)",
+        time: "10 Jan 2026, 10:00 UTC",
+        precision: "Second · explicit offset",
+        parser: "synthetic_conversation 1.0.0",
+        observation: "Exact phrase “watercolor” in a user-authored sample record. This is a reviewable observation, not a claim about motivation."
+      },
+      ev_synth_assistant_001: {
+        quote: "“Here is a summary of watercolor supplies.”",
+        id: "ev_synth_assistant_001",
+        record: "rec_synth_assistant_001",
+        source: "Synthetic conversation",
+        author: "assistant",
+        time: "14 Jan 2026, 11:00 UTC",
+        precision: "Second · explicit offset",
+        parser: "synthetic_conversation 1.0.0",
+        observation: "Assistant-authored source evidence. It is shown for attribution and is not counted as an owner statement."
+      },
+      ev_synth_note_001: {
+        quote: "“Synthetic note about watercolor paper.”",
+        id: "ev_synth_note_001",
+        record: "rec_synth_note_001",
+        source: "Synthetic notes",
+        author: "user (self)",
+        time: "15 Jan 2026, 23:30 −05:00",
+        precision: "Second · explicit offset",
+        parser: "synthetic_note 1.0.0",
+        observation: "Exact phrase “watercolor” in a user-authored sample note. The offset is retained from the synthetic source."
+      },
+      ev_synth_date_only: {
+        quote: "“Synthetic date-only note about painting.”",
+        id: "ev_synth_date_only",
+        record: "rec_synth_date_only",
+        source: "Synthetic conversation",
+        author: "user (self)",
+        time: "12 Jan 2026 · no time inferred",
+        precision: "Day · date only",
+        parser: "synthetic_conversation 1.0.0",
+        observation: "This record supports a date-only observation. No midnight or timezone has been invented."
+      },
+      ev_synth_unknown_zone: {
+        quote: "“Synthetic note with an unknown timezone.”",
+        id: "ev_synth_unknown_zone",
+        record: "rec_synth_unknown_zone",
+        source: "Synthetic conversation",
+        author: "user (self)",
+        time: "13 Jan 2026, 09:15 · zone unknown",
+        precision: "Second · unknown offset",
+        parser: "synthetic_conversation 1.0.0",
+        observation: "The local clock time is retained, but the timezone remains unknown and is not silently inferred."
+      },
+      ev_synth_unknown_time: {
+        quote: "“Synthetic note whose occurrence time is unknown.”",
+        id: "ev_synth_unknown_time",
+        record: "rec_synth_unknown_time",
+        source: "Synthetic conversation",
+        author: "user (self)",
+        time: "Occurrence time unknown",
+        precision: "Unknown · no date inferred",
+        parser: "synthetic_conversation 1.0.0",
+        observation: "This record stays in the unknown-date section. Its import time is not presented as an occurrence time."
+      }
+    };
+
+    function setView(view) {
+      viewButtons.forEach((button) => {
+        if (button.dataset.view === view) {
+          button.setAttribute("aria-current", "page");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
+
+      viewPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.viewPanel !== view;
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    viewButtons.forEach((button) => {
+      button.addEventListener("click", () => setView(button.dataset.view));
+    });
+
+    function selectEvidence(id, scrollToPanel = true) {
+      const item = evidence[id];
+      if (!item) {
+        return;
+      }
+
+      document.getElementById("evidence-quote").textContent = item.quote;
+      document.getElementById("evidence-id").textContent = item.id;
+      document.getElementById("record-id").textContent = item.record;
+      document.getElementById("evidence-source").textContent = item.source;
+      document.getElementById("evidence-author").textContent = item.author;
+      document.getElementById("evidence-time").textContent = item.time;
+      document.getElementById("evidence-precision").textContent = item.precision;
+      document.getElementById("evidence-parser").textContent = item.parser;
+      document.getElementById("evidence-observation").textContent = item.observation;
+
+      if (scrollToPanel && window.matchMedia("(max-width: 1020px)").matches) {
+        evidencePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.querySelectorAll("[data-evidence]").forEach((button) => {
+      button.addEventListener("click", () => selectEvidence(button.dataset.evidence));
+    });
+
+    const importAction = document.getElementById("import-action");
+    const importPreview = document.getElementById("import-preview");
+
+    importAction.addEventListener("click", () => {
+      const willShow = importPreview.hidden;
+      importPreview.hidden = !willShow;
+      importAction.setAttribute("aria-expanded", String(willShow));
+      importAction.textContent = willShow ? "Hide sample import preview" : "Preview import";
+    });
+
+    const searchForm = document.getElementById("search-form");
+    const queryInput = document.getElementById("query");
+    const sourceFilter = document.getElementById("source-filter");
+    const dateFilter = document.getElementById("date-filter");
+    const resultCards = Array.from(document.querySelectorAll(".result-card"));
+    const resultSummary = document.getElementById("result-summary");
+    const emptyResults = document.getElementById("empty-results");
+
+    function applySearch() {
+      const query = queryInput.value.trim().toLocaleLowerCase();
+      const source = sourceFilter.value;
+      const date = dateFilter.value;
+      let visible = 0;
+
+      resultCards.forEach((card) => {
+        const matchesQuery = !query || card.dataset.searchText.toLocaleLowerCase().includes(query);
+        const matchesSource = source === "all" || card.dataset.source === source;
+        const matchesDate = date === "all" || card.dataset.date === date;
+        card.hidden = !(matchesQuery && matchesSource && matchesDate);
+        if (!card.hidden) {
+          visible += 1;
+        }
+      });
+
+      resultSummary.textContent = query
+        ? `${visible} of ${resultCards.length} sample excerpts match “${queryInput.value.trim()}”.`
+        : `${visible} of ${resultCards.length} sample excerpts are in scope.`;
+      emptyResults.hidden = visible !== 0;
+    }
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      applySearch();
+    });
+
+    document.getElementById("reset-filters").addEventListener("click", () => {
+      queryInput.value = "watercolor";
+      sourceFilter.value = "all";
+      dateFilter.value = "all";
+      applySearch();
+    });
+
+    document.getElementById("jump-unknown").addEventListener("click", () => {
+      selectEvidence("ev_synth_unknown_time", false);
+      document.getElementById("unknown-date").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    applySearch();
+  </script>
+</body>
+</html>

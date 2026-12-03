@@ -134,6 +134,18 @@ The following is a proposed contract, not a real source fixture:
 
 Null and unknown are valid where the source lacks information. Date-only records need a local date and precision without fabricated midnight UTC. Unknown offsets remain unresolved. Store event time, record time, import time, and inference time separately. Source-specific metadata uses adapter-specific validation.
 
+### S0 technical choice — v1 contract prototype (2026-11-29)
+
+Status: implementation choice for the S0 synthetic prototype only. It is **not** approval of the full product baseline, a confirmed product decision, or permission to process real data.
+
+The prototype uses one `TemporalValue` object per semantic time field (`occurred_at`, `recorded_at`, `imported_at`) instead of the flat `occurred_at` / `original_time` / `time_precision` / `timezone_status` fields in the proposal above. Each object carries `value`, `precision` (`day`, `second`, `unknown`), `timezone_status` (`date_only`, `unknown`, `explicit_offset`, `absent`), and the exact `original` input. A null value is valid only with precision `unknown` and status `absent`. An explicit offset may be normalized in `value`, but the original input is retained. `occurred_at` and `recorded_at` may be unknown/absent when the source lacks that information. `imported_at` must be a known timestamp with an explicit offset because the importer controls it.
+
+S0 accepts `record_kind` `event`, `event_type` `message_sent`, and author roles `user`, `assistant`, and `other` only. Unknown JSON fields are rejected with an error naming the field rather than silently dropped. Source-specific fields must use the explicit `source_extension` object with namespaced keys; no generic plugin system is added. An assistant-authored record must not use the owner actor `self`.
+
+The v1 evidence-link invariant for a source-origin event is that every referenced evidence item must match the event's `source_id` and `source_record_id`. Bundle validation rejects mismatches with an error naming the record, evidence ID, field, expected value, and actual value. A legitimate cross-record reference needs an explicit separate relationship; this prototype does not weaken the invariant to infer one.
+
+These choices narrow the proposed envelope for the prototype. Broader event types, media evidence, and schema evolution remain open for later slices and require Codex/owner direction.
+
 ## Identity, overlap, and attribution rules
 
 Use provider IDs scoped to source and account where available. Otherwise use a versioned fingerprint of meaningful identity fields with collision checks; ambiguous matches remain separate or reviewable. An occurrence index may distinguish genuinely separate identical-looking records. Text similarity alone is never an event-deduplication rule.

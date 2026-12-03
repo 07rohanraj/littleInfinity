@@ -1,0 +1,21 @@
+# Current work order for OpenCode
+
+**Task ID:** `IG-ROW-011`  
+**Status:** Implemented; focused tests passed. Codex review found a ledger-independence correction assigned as `IG-ROW-012`.
+
+## Direction
+
+Read `Codex/INSTAGRAM_IMPORT_PLAN.md`, especially its reconciliation decisions, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current preview adapter/CLI, and the synthetic fixtures. This is a read-only **preview** slice for `liked_posts`, `saved_posts`, and `saved_collections`, including nested collection media references. Keep all real personal data under `Data/` untouched; do not inspect or enumerate it.
+
+## Contract and implementation
+
+1. Add a private `outcomes.jsonl` with one redacted outcome for every visited liked/saved/collection top-level row and every visited nested collection media row. Include a file-level unavailable outcome when any of those three selected files is absent, unreadable, wrong-shape, or otherwise cannot be counted. Each outcome needs category, ledger (`top_level` or `nested_media_refs`), export-root-relative file path, JSON pointer/source selector, batch-local source-row key, terminal disposition (`eligible`, `intentionally_skipped`, `failed`, or null for unavailable files), and a reason code for failures/unavailability. Do not include raw URL, caption, username, name, message text, or other source values in outcomes or CLI stdout. Reference the manifest file checksum by file ID where available. Do not claim batch-stable or durable IDs.
+2. Add private `reconciliation.json` with explicit `phase: action_rows_only`, covered categories, not-yet-evaluated selected categories, per-category **separate** top-level and nested counts, preview candidate counts, and equation checks: `attempted = eligible + intentionally_skipped + failed`. Use `null` for unknown row counts of unavailable files. Keep overall status `partial` or `incomplete`; it cannot be `reconciled` in this slice. Keep `manifest.json` explicitly inventory-only. Do not add a `COMPLETE.json` yet.
+3. A structurally valid liked/saved row with a valid Instagram post key is eligible even if its action timestamp is missing/invalid; record an `unknown_time` warning and no invented normalized date. It may produce a preview-only like/save event candidate with unknown time. Preserve the existing saved-library row and clearly distinguish unknown dates there if needed. Invalid post URL or malformed row is failed, with no action candidate. A valid collection parent and its members have separate outcomes: the core fixture parent can be eligible while its invalid-URL member fails. Do not silently deduplicate repeated rows or invent an intentional-skip policy; zero skips is valid. Collection membership has no fabricated timestamp.
+4. Preserve existing aggregate preview counts, private saved-library/overlap outputs, redacted CLI behavior, bounded reads, file inventory policy, and no-network behavior. Refactor within the existing adapter area if needed; do not create a new app or vault schema. The scoped report must never imply that messages, comments, or profile rows were reconciled.
+
+## Focused verification and handoff
+
+Use synthetic fixtures only. Add a small expected-outcome fixture or focused tests for this **data-integrity** contract. On `preview_core`, assert liked `3 = 2 eligible + 0 skipped + 1 failed`, saved `3 = 2 + 0 + 1`, collection parents `1 = 1 + 0 + 0`, and nested media `2 = 1 + 0 + 1`; assert both ledgers stay distinct. Check absent-likes and wrong-shape-likes roots report an unavailable file with `null` liked-row counts. Add one focused synthetic case for a valid post URL with invalid action time and verify `unknown_time` without a fabricated date. Verify private outputs using a temporary directory outside the repository or an ignored synthetic-only location; never write synthetic private output into Git. Run only those focused checks. No `Data/`, dependencies, DB migrations, network, UI, full suite, formatter, or unrelated changes.
+
+Update `opencode/WORK_LOG.md` with exact checks and limits, then set `opencode/HANDOFF.json` to `IG-ROW-011` / `ready_for_review` last. Report any policy conflict as a blocker instead of making an unapproved architecture change.

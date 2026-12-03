@@ -1,0 +1,10 @@
+{
+  "comments_reels_comments": [
+    {
+      "string_map_data": {
+        "Comment": {"value": "Synthetic reel comment."},
+        "Time": {"timestamp": 1707000200}
+      }
+    }
+  ]
+}
