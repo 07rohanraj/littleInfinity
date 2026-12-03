@@ -1,8 +1,19 @@
-/Data
-/.local-tools/
-**/.venv/
-**/node_modules/
-**/__pycache__/
-**/.pytest_cache/
-**/dist/
-**/.env
+# Personal archives, imported records, and local stores must stay outside Git.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.mbox
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.jsonl
+inbox/
+vault/
+backups/
+data/
+.env
+.env.*
+!.env.example
