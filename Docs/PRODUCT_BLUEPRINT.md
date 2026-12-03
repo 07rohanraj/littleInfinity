@@ -36,7 +36,7 @@ Following the [design review](DESIGN_REVIEW.md), R1a is a smaller proof: two con
 ## R1: a useful personal history workspace
 
 R1 should let the owner:
-1. Discover and preview local exports, choose allowed sources/categories, and import with a reconciliation report.
+1. Upload a supported export or select a local export folder; review the detected source, preview, choose allowed categories, and import with a reconciliation report. ZIP is the first supported upload container, not a source-specific flow.
 2. Search by exact terms, meaning, source, author, and date; inspect the retained evidence without the original archive.
 3. Explore a cross-source timeline and identify missing or uncertain coverage.
 4. Review basic topic activity and resurface older text records.

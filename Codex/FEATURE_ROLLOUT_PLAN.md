@@ -1,6 +1,6 @@
 # Feature rollout and execution plan
 
-**Prepared:** 2026-12-01. **Owner:** Codex. **Status:** Technical plan for review and synthetic implementation. It records no approval for real vault import, archive deletion, external AI, spending, or deployment. OpenCode may read this plan and take unblocked synthetic work under `Codex/COORDINATION.md`.
+**Prepared:** 2026-12-01; updated 2026-12-03. **Owner:** Codex. **Status:** Technical rollout companion to `Docs/PROJECT_MASTER_PLAN.md` and `Docs/SDLC_PLAYBOOK.md`. It records no approval for real vault import, archive deletion, external AI, spending, or deployment. OpenCode may read this plan and take unblocked synthetic work under `Codex/COORDINATION.md`.
 
 ## 1. What exists, what is missing, and what the product should become
 
@@ -25,13 +25,13 @@ The local export measurements already recorded in `INSTAGRAM_IMPORT_PLAN.md` exp
 | I. Usable screens (`IG-UI-034` to `IG-UI-036`) | Import review, saved library, scoped text search, timeline, evidence drawer. Connect to versioned APIs; no fake live controls. | Synthetic walk-through finds captioned and captionless saved posts, distinguishes creator text from Rohan's words, shows unknown dates and partial coverage, and survives API failures. | Keep the static preview labeled illustrative. |
 | J. Recovery and release quality (`IG-QA-037` plus explicit missing slices) | Implement access protection, safe jobs, exclusion/correction/deletion, backup/restore, release packaging, and a second source before calling the product R1a. | Isolated restore with inbox disconnected, privacy and deletion replay, import cancellation/retry, reference queries, resource measurements, and honest failure reporting. | Do not suggest archive cleanup or announce R1a. |
 
-Tasks 1–20 in `TASK_BACKLOG.md` are a sequence of deliverables, **not** proof that every cross-cutting feature above is covered. Before work on gates E or J, Codex or OpenCode should split runtime, job, privacy, and backup gaps into bounded task IDs with their own acceptance checks. Do not squeeze all of those into `IG-QA-037` or allow a UI to imply they exist when they do not.
+The original 20 task IDs in `TASK_BACKLOG.md` now sit within 29 foundation/R1a packages, followed by 27 planned R1b–R4 packages. Runtime, security, job, source-neutral intake, privacy, backup, second-source, insight, and release gaps have their own bounded IDs and acceptance checks. Later packages still require their stated readiness and owner gates; the list does not authorize real-data or cloud work. Do not squeeze foundation work into `IG-QA-037` or allow a UI to imply it exists when it does not.
 
 ## 3. How the first user workflows should actually work
 
 ### Import and reconciliation
 
-The user chooses a local export and categories. A worker inventories it, validates size/path/format limits, generates a private preview bundle, and shows selected/excluded categories, failed files, row outcomes, identity uncertainty, and a field-retention proposal. A separate explicit choice starts the vault import. Import writes source account, batch, file, row/evidence, event/entity, and collection records in bounded transactions. The UI distinguishes `previewed`, `importing`, `partial`, `verified`, and `failed`. `Verified` requires checked counts and retained-field spot checks, not just a process exit code or marker. A preview marker proves the preview output set is self-consistent; it does not prove the original export was complete or the import retained the right fields.
+The user uploads a supported export or chooses a read-only local folder and categories. Shared intake privately stages uploads, validates size/path/format limits, detects the source from structure, and dispatches to one source adapter; ZIP is the first upload container and is not Instagram-specific. A worker inventories the input, generates a private preview bundle, and shows selected/excluded categories, failed files, row outcomes, identity uncertainty, and a field-retention proposal. A separate explicit choice starts the vault import. Import writes source account, batch, file, row/evidence, event/entity, and collection records in bounded transactions. The UI distinguishes `staged`, `previewed`, `importing`, `partial`, `verified`, and `failed`. `Verified` requires checked counts and retained-field spot checks, not just a process exit code or marker. A preview marker proves the preview output set is self-consistent; it does not prove the original export was complete or the import retained the right fields.
 
 ### Saved-post library
 

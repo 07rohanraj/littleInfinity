@@ -1,13 +1,13 @@
 # Data discovery: first five actions
 
 Date: 2026-12-02
-Status: Prepared for real-export validation. No personal export was supplied or inspected in this repository.
+Status: Prepared for validation of the non-Instagram source families listed below. The authorized Instagram export was inspected separately for `Codex/INSTAGRAM_IMPORT_PLAN.md`; no other personal export was inspected for this document.
 
 This work follows the six immediate actions in the original specification. The first five are addressed below. Existing proposals in [Data and retention](DATA_AND_RETENTION.md) remain proposals; this document does not approve a stack, ingest personal records, or authorize archive deletion.
 
 ## 1. Catalog authorized exports
 
-Workspace check: the project tree contains the specification and design documents, but no ChatGPT, Google Takeout, Notion, photo, WhatsApp, or Android usage export. Accordingly, actual file counts, bytes, checksums, formats, date coverage, and completeness are **unknown**. An absent file is not evidence that a source contains no history.
+Workspace check for the source families below: no ChatGPT, Google Takeout, Notion, photo, WhatsApp, or Android usage export was identified for this planning pass. Accordingly, their actual file counts, bytes, checksums, formats, date coverage, and completeness are **unknown**. An absent file is not evidence that a source contains no history.
 
 Use one row per export batch and account alias. Keep the inventory and original archives in the private data area outside Git; a redacted summary may be copied here. Do not place real filenames, account identifiers, or record text in issues or commits.
 

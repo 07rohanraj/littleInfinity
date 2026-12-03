@@ -1,7 +1,7 @@
 # Architecture, Stack, and Interfaces
 
-Date: 2026-11-27  
-Status: Recommended baseline awaiting approval; compatibility and performance tests have not run.
+Date: 2026-11-27; technical direction confirmed by Codex on 2026-12-03  
+Status: Selected technical baseline for synthetic development under Rohan's delegated architecture direction. Owner-dependent privacy, access, spending and real-import choices remain open. Stack compatibility and performance have not been verified on the target runtime. See [the master plan](PROJECT_MASTER_PLAN.md) for implementation boundaries and gates.
 
 ## Application shape
 
@@ -40,6 +40,8 @@ The UI talks only to the API. The provider receives only explicitly permitted ev
 | R2 graph display | Cytoscape.js behind a view adapter | Bounded graph presentation; graph data remains ordinary relational records |
 
 Version families reflect the researched baseline. Freeze exact compatible patches, package hashes, image digests, model revision, and tokenizer revision in the scaffold. No floating latest tags in a released setup. The source references and lifecycle checks are in [research](RESEARCH_AND_FEASIBILITY.md).
+
+The [reference code standard](REFERENCE_CODE_STANDARD.md) selects the FastAPI Full Stack Template for compatible scaffold and quality patterns, plus HPI for source-adapter organization. It records the exact conventions to adapt and the template features that do not fit this local privacy model. Do not generate or copy the entire upstream template over this repository.
 
 React's documentation notes the additional routing/data-fetching responsibilities of a Vite application. We accept them for this local app; no server-rendered public website is required.
 
@@ -105,6 +107,7 @@ PostgreSQL documents SKIP LOCKED for queue-like access. This is an implementatio
 | backend/src/littleinfinity/api/ | Routes, auth, validation, response boundaries |
 | backend/src/littleinfinity/domain/ | Canonical types, identity, time, attribution, and policy rules |
 | backend/src/littleinfinity/ingestion/adapters/ | Source detection and parsing |
+| backend/src/littleinfinity/ingestion/intake/ | Shared bounded export/folder intake, archive-member validation, private staging, source detection and adapter dispatch |
 | backend/src/littleinfinity/ingestion/pipeline/ | Validation, reconciliation, and checkpoints |
 | backend/src/littleinfinity/storage/ | Database mappings, repositories, evidence, and file references |
 | backend/src/littleinfinity/retrieval/ | Lexical/vector queries and ranking |
@@ -125,16 +128,34 @@ Do not create placeholders for every advanced feature before its phase. Keep one
 
 | Interface | Contract |
 | --- | --- |
+| Intake | Authenticated generic export upload or selected read-only folder → bounded private staging/manifest → structural source detection → exactly one adapter or reviewable unsupported/ambiguous result; ZIP is the first upload container, not a source-specific API |
 | Adapter | detect → preview → stream source records + diagnostics; no UI/provider dependency |
 | Canonical schema | Versioned discriminated types with source IDs, time precision, evidence IDs, and privacy metadata |
 | Retrieval | Query + filters + permission revision → ranked evidence, coverage, and retrieval status |
 | Generation | Question + permitted evidence + computed metrics + budget → claims with references, usage, and provider metadata |
-| Import API | /api/v1/imports; preview before run; progress, cancellation, retry, and reconciliation |
+| Import API | /api/v1/imports; upload supported export/choose folder, detect source, preview before run, progress, cancellation, retry, and reconciliation |
 | Evidence API | /api/v1/records and /api/v1/evidence; retained material served under current policy |
 | Exploration API | /api/v1/search, /timeline, /insights, and /chat; cursor pagination and bounded results |
 | Control API | /api/v1/sources, /settings, /deletions, /backups; explicit affected-scope previews |
 
 App configuration contains placeholders only. Secrets stay outside Git. Use one local owner login, an Argon2id-hashed passphrase, same-origin session cookies and CSRF protection, loopback binding, and no database port published by default. Configure TanStack Query for in-memory state only and clear it on logout or permission changes. Do not persist personal responses in browser localStorage or diagnostics; sensitive responses use no-store caching.
+
+The intake module owns transport and dispatch only. `instagram_json.py` (or a later Instagram-specific package) owns Instagram layout and mapping; future Google and Notion adapters own their respective layouts. All adapters emit the same versioned canonical candidates for the shared pipeline and PostgreSQL vault. A browser-selected source is a hint to verify against export structure, never a parser switch that bypasses detection. The first upload container is ZIP; add standalone files or other containers only through an explicit intake rule, without changing source adapter boundaries. Keep uploaded copies in private bounded staging outside Git and exclude them from backup; do not run an import during the upload request. Preserve the existing read-only folder path for large exports and repeat imports.
+
+### Source-neutral import module boundaries
+
+These are planned responsibilities within the existing package; create a module only when its task needs it. Keep each adapter small enough to split by source category when actual implementation warrants it.
+
+| Module boundary | Responsibility | Source-specific knowledge allowed? |
+| --- | --- | --- |
+| `api/imports.py` | Authenticate, enforce CSRF/request limits, accept upload or selected local-folder request, return opaque intake/job IDs and redacted status | No |
+| `ingestion/intake/` | Stream to private staging, validate container and member paths/resources, create a structural manifest, detect and dispatch through a fixed adapter registry, clean staging | Only registry IDs and adapter detection results; no Instagram field mappings |
+| `ingestion/adapters/instagram_json.py` | Recognize supported Instagram JSON export layout and map its rows into versioned canonical candidates with source selectors and diagnostics | Yes, Instagram only |
+| `ingestion/adapters/<source>.py` | One reviewed Google, Notion, or other source format family at a time; category-specific helpers may stay under that adapter | Yes, its own source only |
+| `ingestion/pipeline/` | Apply shared scope/policy, validate candidates, reconcile file/row outcomes, persist idempotently, checkpoint and report | No source JSON paths or UI logic |
+| `domain/`, `storage/` | Define canonical types, PostgreSQL persistence, provenance, privacy and relationship invariants | Namespaced source extensions only, under a validated contract |
+
+The adapter contract is `detect(manifest) → supported format/version or no match`, `preview(source_reader, scope) → bounded redacted counts/outcomes`, and `stream_candidates(source_reader, scope) → versioned canonical candidates plus diagnostics`. Intake supplies a read-only bounded source reader for either ZIP members or folder files, so the adapter does not care how the user supplied the export. A detection tie or unknown version produces an explicit review state; the user may narrow scope, but a dropdown cannot force an incompatible parser. The shared pipeline alone performs durable writes. The same synthetic Instagram content supplied as a folder and as a ZIP must yield equivalent candidate identities, counts and evidence; a second source must use the same API, pipeline and vault without changing Instagram parsing. Archive-member checks also apply while streaming, because a header's declared size is not proof of actual expanded bytes.
 
 ## Deployment and resource gate
 

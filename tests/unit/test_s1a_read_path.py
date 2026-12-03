@@ -140,6 +140,27 @@ class SyntheticReadPathTests(unittest.TestCase):
         self.assertEqual(entry.timezone_status, "absent")
         self.assertEqual(entry.evidence_ids, ("ev_synth_unknown_time",))
 
+    def test_v2_bundle_read_path_ignores_non_event_records(self) -> None:
+        path = (
+            ROOT
+            / "tests"
+            / "fixtures"
+            / "synthetic"
+            / "canonical_bundle_v2.json"
+        )
+        bundle = Bundle.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        hits = search_exact(bundle, "Synthetic message with millisecond time.")
+        self.assertEqual(
+            tuple(hit.record_id for hit in hits),
+            ("rec_v2_msg_001", "rec_v2_msg_002"),
+        )
+        group = self.group_by_key(bundle, "2026-02-01")
+        record_ids = {entry.record_id for entry in group.entries}
+        self.assertIn("rec_v2_msg_001", record_ids)
+        self.assertIn("rec_v2_comment_001", record_ids)
+        self.assertNotIn("rec_v2_collection_snapshot_001", record_ids)
+        self.assertNotIn("rec_v2_collection_member_001", record_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

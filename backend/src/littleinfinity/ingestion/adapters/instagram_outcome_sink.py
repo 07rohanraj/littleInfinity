@@ -6,10 +6,15 @@ from typing import Any, TextIO
 
 DEFAULT_MAX_MESSAGE_ROWS_PER_PART = 25_000
 DEFAULT_MAX_SELECTED_ROWS = 250_000
+DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE = 1_000
 
 
 class RowLimitExceeded(ValueError):
     code = "row_limit_reached"
+
+
+class MediaReferenceLimitExceeded(RowLimitExceeded):
+    code = "media_ref_limit_reached"
 
 
 class OutcomeSink:

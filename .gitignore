@@ -17,3 +17,16 @@ data/
 .env
 .env.*
 !.env.example
+
+# Generated code and local tool state are never source files.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/

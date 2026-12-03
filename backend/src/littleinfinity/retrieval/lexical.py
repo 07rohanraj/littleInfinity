@@ -79,7 +79,7 @@ def search_exact(
     declared_date = _normalize_date(date)
     evidence_by_id = {item.evidence_id: item for item in bundle.evidence}
     hits: list[SearchHit] = []
-    for record in bundle.records:
+    for record in bundle.events:
         if not record.privacy.local_search:
             continue
         if source_id is not None and record.source_id != source_id:

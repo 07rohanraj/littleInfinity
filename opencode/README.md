@@ -24,8 +24,8 @@ Agent-owned working notes written by the `opencode` agent for the owner and Code
 
 ## Current status
 
-- Repository stage: delegated architecture plus an in-progress read-only Instagram preview adapter and focused synthetic tests.
-- Current work order: `IG-MSG-019-FIX` is `ready_for_review`; the next unblocked backlog task is `IG-MSG-020`.
-- Product baseline (`APPROVAL_PROPOSAL.md`, P01–P13): proposals remain unresolved; no owner-confirmed identity or retention decision is assumed.
+- Repository stage: delegated architecture plus a read-only Instagram preview adapter, an independent preview verifier, versioned preview bundles, and a v2 synthetic canonical-record contract.
+- Current work order: `IG-MSG-019-FIX`, `IG-MSG-020`, `IG-MEDIA-021`, `IG-REC-022`, `IG-BUNDLE-023`, and `IG-CONTRACT-024` are `ready_for_review`; no implementation task is active.
+- Product baseline (`APPROVAL_PROPOSAL.md`, P01-P13): proposals remain unresolved; no owner-confirmed identity or retention decision is assumed.
 - Cloud generation, spending, public deployment, real-data ingestion, and archive deletion: **not authorized**.
-- Last updated: 2026-12-01.
+- Last updated: 2026-12-03.

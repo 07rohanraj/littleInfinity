@@ -20,6 +20,7 @@ _TIME_MARKER = "T"
 class TimePrecision(str, Enum):
     DAY = "day"
     SECOND = "second"
+    MILLISECOND = "millisecond"
     UNKNOWN = "unknown"
 
 
@@ -28,6 +29,20 @@ class TimezoneStatus(str, Enum):
     UNKNOWN = "unknown"
     EXPLICIT_OFFSET = "explicit_offset"
     ABSENT = "absent"
+
+
+def _validate_fractional_precision(
+    parsed: datetime, precision: TimePrecision, *, field: str
+) -> None:
+    if precision is TimePrecision.SECOND and parsed.microsecond != 0:
+        raise ValueError(
+            f"{field}.value has fractional seconds but precision is 'second'"
+        )
+    if precision is TimePrecision.MILLISECOND and parsed.microsecond % 1000 != 0:
+        raise ValueError(
+            f"{field}.value has sub-millisecond precision; use 'millisecond' "
+            "only for exact millisecond values"
+        )
 
 
 @dataclass(frozen=True)
@@ -109,7 +124,10 @@ class TemporalValue:
         if _TIME_MARKER not in value:
             raise ValueError(f"{field}.value must include a time component after 'T'")
 
-        if precision is TimePrecision.SECOND and status is TimezoneStatus.UNKNOWN:
+        if precision in (
+            TimePrecision.SECOND,
+            TimePrecision.MILLISECOND,
+        ) and status is TimezoneStatus.UNKNOWN:
             try:
                 parsed = datetime.fromisoformat(value)
             except ValueError as exc:
@@ -118,13 +136,17 @@ class TemporalValue:
                 raise ValueError(
                     f"{field}.value with timezone_status 'unknown' must not contain an offset"
                 )
+            _validate_fractional_precision(parsed, precision, field=field)
             if original is not None and original != value:
                 raise ValueError(
                     f"{field}.original must equal value when timezone_status is 'unknown'"
                 )
             return cls(value, precision, status, value)
 
-        if precision is TimePrecision.SECOND and status is TimezoneStatus.EXPLICIT_OFFSET:
+        if precision in (
+            TimePrecision.SECOND,
+            TimePrecision.MILLISECOND,
+        ) and status is TimezoneStatus.EXPLICIT_OFFSET:
             parse_text = value[:-1] + "+00:00" if value.endswith("Z") else value
             try:
                 parsed = datetime.fromisoformat(parse_text)
@@ -134,7 +156,18 @@ class TemporalValue:
                 raise ValueError(
                     f"{field}.value with timezone_status 'explicit_offset' must contain an offset"
                 )
-            return cls(parsed.isoformat(), precision, status, original or value)
+            _validate_fractional_precision(parsed, precision, field=field)
+            timespec = (
+                "milliseconds"
+                if precision is TimePrecision.MILLISECOND
+                else "seconds"
+            )
+            return cls(
+                parsed.isoformat(timespec=timespec),
+                precision,
+                status,
+                original or value,
+            )
 
         raise ValueError(
             f"{field}: unsupported precision/timezone_status pair "

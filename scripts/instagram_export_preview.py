@@ -14,31 +14,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from littleinfinity.ingestion.adapters.instagram_json import preview_export  # noqa: E402
 from littleinfinity.ingestion.adapters.instagram_outcome_sink import (  # noqa: E402
+    DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE,
     DEFAULT_MAX_MESSAGE_ROWS_PER_PART,
     DEFAULT_MAX_SELECTED_ROWS,
     DiscardOutcomeSink,
     FileOutcomeSink,
     RowLimitExceeded,
 )
-
-PRIVATE_FILENAMES = (
-    "preview.json",
-    "manifest.json",
-    "outcomes.jsonl",
-    "reconciliation.json",
-    "both_liked_saved.json",
-    "saved_post_library.json",
-    "saved_collections.json",
+from littleinfinity.ingestion.instagram_preview_bundle import (  # noqa: E402
+    BUNDLE_ARTIFACTS,
+    PreviewBundleError,
+    validate_private_destination,
+    write_preview_bundle,
 )
+
+PRIVATE_FILENAMES = BUNDLE_ARTIFACTS
 
 
 def _validate_destination(destination: Path) -> Path:
-    repository = Path(__file__).resolve().parents[1]
-    private_workspace = repository / "Data"
-    resolved = destination.resolve()
-    if resolved.is_relative_to(repository) and not resolved.is_relative_to(private_workspace):
-        raise ValueError("private_output_location_not_allowed")
-    return resolved
+    return validate_private_destination(destination)
 
 
 def _write_private(
@@ -74,6 +68,7 @@ def write_preview_outputs(
     *,
     max_message_rows_per_part: int = DEFAULT_MAX_MESSAGE_ROWS_PER_PART,
     max_selected_rows: int = DEFAULT_MAX_SELECTED_ROWS,
+    max_media_refs_per_message: int = DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE,
     fail_after_stage: bool = False,
 ) -> dict[str, Any]:
     destination = _validate_destination(destination)
@@ -93,7 +88,11 @@ def write_preview_outputs(
             (
                 summary, overlap, saved_library, collection_rows, manifest,
                 _, reconciliation,
-            ) = preview_export(export_root, outcome_sink=sink)
+            ) = preview_export(
+                export_root,
+                outcome_sink=sink,
+                max_media_refs_per_message=max_media_refs_per_message,
+            )
             sink.finish()
         _write_private(
             destination,
@@ -121,23 +120,26 @@ def main() -> None:
     parser.add_argument(
         "--private-output-dir", type=Path,
         help=(
-            "Write preview.json, manifest.json, outcomes.jsonl, reconciliation.json, "
-            "and private preview records here; keep this directory out of Git."
+            "Publish a versioned, checksum-marked preview generation under this "
+            "private directory; keep this directory out of Git."
         ),
     )
     args = parser.parse_args()
     try:
         if args.private_output_dir:
-            summary = write_preview_outputs(args.export_root, args.private_output_dir)
+            summary = write_preview_bundle(args.export_root, args.private_output_dir)
         else:
             (
                 summary, _, _, _, _, _, _
             ) = preview_export(args.export_root, outcome_sink=DiscardOutcomeSink())
-    except RowLimitExceeded:
+    except RowLimitExceeded as exc:
         print(
-            json.dumps({"status": "error", "code": RowLimitExceeded.code}),
+            json.dumps({"status": "error", "code": exc.code}),
             file=sys.stderr,
         )
+        raise SystemExit(2) from None
+    except PreviewBundleError as exc:
+        print(json.dumps({"status": "error", "code": exc.code}), file=sys.stderr)
         raise SystemExit(2) from None
     except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "error", "code": type(exc).__name__}), file=sys.stderr)

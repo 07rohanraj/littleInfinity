@@ -20,9 +20,11 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from littleinfinity.ingestion.adapters.instagram_outcome_sink import (
+    DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE,
     DEFAULT_MAX_MESSAGE_ROWS_PER_PART,
     DEFAULT_MAX_SELECTED_ROWS,
     ListOutcomeSink,
+    MediaReferenceLimitExceeded,
     OutcomeSink,
 )
 
@@ -248,7 +250,10 @@ def _media_ref_status(root: Path, uri: Any) -> str:
     if not isinstance(uri, str) or not uri.strip():
         return "unsafe"
     value = uri.strip()
-    parsed = urlsplit(value)
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return "unsafe"
     if parsed.scheme in {"http", "https"}:
         return "web_only"
     if (
@@ -261,19 +266,24 @@ def _media_ref_status(root: Path, uri: Any) -> str:
     if candidate.is_absolute() or ".." in candidate.parts:
         return "unsafe"
     path = root.joinpath(*candidate.parts)
-    if not path.resolve().is_relative_to(root.resolve()):
-        return "unsafe"
-    if path.is_symlink():
-        return "unsafe"
-    for parent in path.parents:
-        if parent == root:
-            break
-        if parent.is_symlink():
+    try:
+        if not path.resolve().is_relative_to(root.resolve()):
             return "unsafe"
+        if path.is_symlink():
+            return "unsafe"
+        for parent in path.parents:
+            if parent == root:
+                break
+            if parent.is_symlink():
+                return "unsafe"
+    except (OSError, RuntimeError, ValueError):
+        return "unsafe"
     try:
         source_stat = path.lstat()
-    except OSError:
+    except FileNotFoundError:
         return "missing"
+    except OSError:
+        return "unsafe"
     return "local" if stat.S_ISREG(source_stat.st_mode) else "unsafe"
 
 
@@ -544,6 +554,7 @@ def preview_export(
     outcome_sink: OutcomeSink | None = None,
     max_message_rows_per_part: int = DEFAULT_MAX_MESSAGE_ROWS_PER_PART,
     max_selected_rows: int = DEFAULT_MAX_SELECTED_ROWS,
+    max_media_refs_per_message: int = DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE,
 ) -> tuple[
     dict[str, Any],
     list[dict[str, Any]],
@@ -844,11 +855,15 @@ def preview_export(
                 payload_roles.append("shared_content")
             media_availability: list[str] = []
             media_ref_selectors: list[str] = []
+            message_media_refs = 0
             for field in ("photos", "videos", "files", "audio_files"):
                 entries = item.get(field)
                 if not isinstance(entries, list):
                     continue
                 for ref_index, ref in enumerate(entries):
+                    message_media_refs += 1
+                    if message_media_refs > max_media_refs_per_message:
+                        raise MediaReferenceLimitExceeded()
                     uri = ref.get("uri") if isinstance(ref, dict) else None
                     status = _media_ref_status(root, uri)
                     media_availability.append(status)

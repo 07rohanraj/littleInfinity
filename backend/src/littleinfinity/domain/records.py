@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Mapping
 
@@ -18,8 +18,14 @@ from .validation import (
     require_string_map,
 )
 
-SCHEMA_VERSION = 1
-EVENT_TYPES = frozenset({"message_sent"})
+SCHEMA_VERSION = 2
+SUPPORTED_SCHEMA_VERSIONS = frozenset({1, 2})
+LEGACY_SCHEMA_VERSION = 1
+EVENT_TYPES_V1 = frozenset({"message_sent"})
+EVENT_TYPES_V2 = frozenset(
+    {"message_sent", "comment_posted", "post_liked", "post_saved"}
+)
+EVENT_TYPES = EVENT_TYPES_V2
 OWNER_ACTOR = "self"
 NAMESPACE_RE = re.compile(r"^[a-z0-9]+(?:\.[a-z0-9_-]+)+$")
 SOURCE_ORIGIN_EVIDENCE_INVARIANT = (
@@ -30,12 +36,47 @@ SOURCE_ORIGIN_EVIDENCE_INVARIANT = (
 
 class RecordKind(str, Enum):
     EVENT = "event"
+    COLLECTION_SNAPSHOT = "collection_snapshot"
+    COLLECTION_MEMBERSHIP = "collection_membership"
 
 
 class AuthorRole(str, Enum):
     USER = "user"
     ASSISTANT = "assistant"
     OTHER = "other"
+
+
+class TextRole(str, Enum):
+    OWNER_CANDIDATE = "owner_candidate"
+    OWNER_CONFIRMED = "owner_confirmed"
+    OTHER_MESSAGE = "other_message"
+    SHARED_CONTENT = "shared_content"
+    CREATOR_CAPTION = "creator_caption"
+    SOURCE_METADATA = "source_metadata"
+    EMPTY = "empty"
+
+
+class SourceTimeUnit(str, Enum):
+    SECOND = "second"
+    MILLISECOND = "millisecond"
+    ISO8601 = "iso8601"
+    DATE = "date"
+    UNKNOWN = "unknown"
+
+
+class MediaType(str, Enum):
+    IMAGE = "image"
+    VIDEO = "video"
+    AUDIO = "audio"
+    UNKNOWN = "unknown"
+
+
+class MediaAvailability(str, Enum):
+    LOCAL = "local"
+    WEB_ONLY = "web_only"
+    MISSING = "missing"
+    UNSAFE = "unsafe"
+    UNKNOWN = "unknown"
 
 
 def _parse_enum(enum_type: type[Enum], raw: Any, *, field: str) -> Enum:
@@ -72,6 +113,19 @@ def _parse_extension(raw: Any, *, field: str) -> dict[str, Any]:
         _validate_json_value(item, field=f"{field}.{name}")
         result[name] = item
     return result
+
+
+def _parse_id_list(raw: Any, *, field: str) -> tuple[str, ...]:
+    raw_ids = require_list(raw, field=field)
+    if not raw_ids:
+        raise ValueError(f"{field} must not be empty")
+    ids = tuple(
+        require_id(item, field=f"{field}[{index}]")
+        for index, item in enumerate(raw_ids)
+    )
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{field} must not contain duplicates")
+    return ids
 
 
 @dataclass(frozen=True)
@@ -146,6 +200,165 @@ class Privacy:
             "local_search": self.local_search,
             "local_analysis": self.local_analysis,
             "external_ai": self.external_ai,
+        }
+
+
+@dataclass(frozen=True)
+class SourceTime:
+    value: int | str | None
+    unit: SourceTimeUnit
+    field: str
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str) -> "SourceTime":
+        source = require_mapping(raw, field=field)
+        reject_unknown_fields(
+            source,
+            {"value", "unit", "field"},
+            field=field,
+        )
+        unit = _parse_enum(
+            SourceTimeUnit,
+            require_present(source, "unit", field=field),
+            field=f"{field}.unit",
+        )
+        value = require_present(source, "value", field=field)
+        if unit in (SourceTimeUnit.SECOND, SourceTimeUnit.MILLISECOND):
+            raw_value = require_int(value, field=f"{field}.value")
+            if raw_value < 0:
+                raise ValueError(f"{field}.value must not be negative")
+            parsed_value: int | str | None = raw_value
+        elif unit in (SourceTimeUnit.ISO8601, SourceTimeUnit.DATE):
+            parsed_value = require_string(value, field=f"{field}.value")
+        else:
+            if isinstance(value, bool) or not (
+                value is None or isinstance(value, (int, str))
+            ):
+                raise ValueError(
+                    f"{field}.value with unit 'unknown' must be null, an integer, or a string"
+                )
+            parsed_value = value
+        return cls(
+            parsed_value,
+            unit,
+            require_string(
+                require_present(source, "field", field=field),
+                field=f"{field}.field",
+            ),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "value": self.value,
+            "unit": self.unit.value,
+            "field": self.field,
+        }
+
+
+@dataclass(frozen=True)
+class PostReference:
+    entity_kind: str
+    key: str
+    canonical_url: str
+    shortcode: str | None
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str) -> "PostReference":
+        source = require_mapping(raw, field=field)
+        reject_unknown_fields(
+            source,
+            {"entity_kind", "key", "canonical_url", "shortcode"},
+            field=field,
+        )
+        entity_kind = require_string(
+            require_present(source, "entity_kind", field=field),
+            field=f"{field}.entity_kind",
+        )
+        if entity_kind != "post":
+            raise ValueError(f"{field}.entity_kind must be 'post'")
+        shortcode_raw = require_present(source, "shortcode", field=field)
+        shortcode = None
+        if shortcode_raw is not None:
+            shortcode = require_string(
+                shortcode_raw,
+                field=f"{field}.shortcode",
+            )
+        return cls(
+            entity_kind,
+            require_id(
+                require_present(source, "key", field=field),
+                field=f"{field}.key",
+            ),
+            require_string(
+                require_present(source, "canonical_url", field=field),
+                field=f"{field}.canonical_url",
+            ),
+            shortcode,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "entity_kind": self.entity_kind,
+            "key": self.key,
+            "canonical_url": self.canonical_url,
+            "shortcode": self.shortcode,
+        }
+
+
+@dataclass(frozen=True)
+class MediaReference:
+    media_id: str
+    media_type: MediaType
+    source_selector: str
+    availability: MediaAvailability
+    retained: bool
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str) -> "MediaReference":
+        source = require_mapping(raw, field=field)
+        reject_unknown_fields(
+            source,
+            {
+                "media_id",
+                "media_type",
+                "source_selector",
+                "availability",
+                "retained",
+            },
+            field=field,
+        )
+        return cls(
+            require_id(
+                require_present(source, "media_id", field=field),
+                field=f"{field}.media_id",
+            ),
+            _parse_enum(
+                MediaType,
+                require_present(source, "media_type", field=field),
+                field=f"{field}.media_type",
+            ),
+            require_string(
+                require_present(source, "source_selector", field=field),
+                field=f"{field}.source_selector",
+            ),
+            _parse_enum(
+                MediaAvailability,
+                require_present(source, "availability", field=field),
+                field=f"{field}.availability",
+            ),
+            require_bool(
+                require_present(source, "retained", field=field),
+                field=f"{field}.retained",
+            ),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "media_id": self.media_id,
+            "media_type": self.media_type.value,
+            "source_selector": self.source_selector,
+            "availability": self.availability.value,
+            "retained": self.retained,
         }
 
 
@@ -238,43 +451,63 @@ class EventRecord:
     evidence_ids: tuple[str, ...]
     privacy: Privacy
     metadata: dict[str, str]
+    text_role: TextRole | None = None
+    source_time: SourceTime | None = None
+    post: PostReference | None = None
+    media: tuple[MediaReference, ...] = ()
+    occurrence_index: int | None = None
+    source_extension: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, raw: Any, *, field: str) -> "EventRecord":
+    def from_dict(
+        cls, raw: Any, *, field: str, version: int | None = None
+    ) -> "EventRecord":
         source = require_mapping(raw, field=field)
-        reject_unknown_fields(
-            source,
-            {
-                "schema_version",
-                "record_id",
-                "record_kind",
-                "event_type",
-                "source_id",
-                "source_record_id",
-                "import_batch_id",
-                "actor_id",
-                "author_role",
-                "occurred_at",
-                "recorded_at",
-                "imported_at",
-                "language",
-                "title",
-                "content",
-                "evidence_ids",
-                "privacy",
-                "metadata",
-            },
-            field=field,
-        )
-
-        version = require_int(
+        record_version = require_int(
             require_present(source, "schema_version", field=field),
             field=f"{field}.schema_version",
         )
-        if version != SCHEMA_VERSION:
+        if version is not None and record_version != version:
             raise ValueError(
-                f"{field}.schema_version must be {SCHEMA_VERSION}; got {version}"
+                f"{field}.schema_version must match bundle schema_version {version}; "
+                f"got {record_version}"
             )
+        if record_version not in SUPPORTED_SCHEMA_VERSIONS:
+            raise ValueError(
+                f"{field}.schema_version must be one of "
+                f"{sorted(SUPPORTED_SCHEMA_VERSIONS)}; got {record_version}"
+            )
+        version = record_version
+        allowed_fields = {
+            "schema_version",
+            "record_id",
+            "record_kind",
+            "event_type",
+            "source_id",
+            "source_record_id",
+            "import_batch_id",
+            "actor_id",
+            "author_role",
+            "occurred_at",
+            "recorded_at",
+            "imported_at",
+            "language",
+            "title",
+            "content",
+            "evidence_ids",
+            "privacy",
+            "metadata",
+        }
+        if version >= 2:
+            allowed_fields |= {
+                "text_role",
+                "source_time",
+                "post",
+                "media",
+                "occurrence_index",
+                "source_extension",
+            }
+        reject_unknown_fields(source, allowed_fields, field=field)
 
         kind = _parse_enum(
             RecordKind,
@@ -288,9 +521,11 @@ class EventRecord:
             require_present(source, "event_type", field=field),
             field=f"{field}.event_type",
         )
-        if event_type not in EVENT_TYPES:
+        allowed_event_types = EVENT_TYPES_V1 if version == 1 else EVENT_TYPES_V2
+        if event_type not in allowed_event_types:
             raise ValueError(
-                f"{field}.event_type must be one of {sorted(EVENT_TYPES)}; got {event_type!r}"
+                f"{field}.event_type must be one of "
+                f"{sorted(allowed_event_types)}; got {event_type!r}"
             )
 
         actor_id = require_id(
@@ -327,18 +562,94 @@ class EventRecord:
                 f"{field}.imported_at must be a known timestamp with an explicit offset"
             )
 
-        raw_ids = require_list(
+        evidence_ids = _parse_id_list(
             require_present(source, "evidence_ids", field=field),
             field=f"{field}.evidence_ids",
         )
-        if not raw_ids:
-            raise ValueError(f"{field}.evidence_ids must not be empty")
-        evidence_ids = tuple(
-            require_id(item, field=f"{field}.evidence_ids[{index}]")
-            for index, item in enumerate(raw_ids)
-        )
-        if len(set(evidence_ids)) != len(evidence_ids):
-            raise ValueError(f"{field}.evidence_ids must not contain duplicates")
+
+        text_role: TextRole | None = None
+        source_time: SourceTime | None = None
+        post: PostReference | None = None
+        media: tuple[MediaReference, ...] = ()
+        occurrence_index: int | None = None
+        source_extension: dict[str, Any] = {}
+
+        if version >= 2:
+            source_time = SourceTime.from_dict(
+                require_present(source, "source_time", field=field),
+                field=f"{field}.source_time",
+            )
+            text_role_raw = source.get("text_role")
+            if text_role_raw is not None:
+                text_role = _parse_enum(
+                    TextRole,
+                    text_role_raw,
+                    field=f"{field}.text_role",
+                )
+            post_raw = source.get("post")
+            if post_raw is not None:
+                post = PostReference.from_dict(post_raw, field=f"{field}.post")
+            media_raw = source.get("media", [])
+            raw_media = require_list(media_raw, field=f"{field}.media")
+            media = tuple(
+                MediaReference.from_dict(item, field=f"{field}.media[{index}]")
+                for index, item in enumerate(raw_media)
+            )
+            occurrence_index_raw = source.get("occurrence_index")
+            if occurrence_index_raw is not None:
+                occurrence_index = require_int(
+                    occurrence_index_raw,
+                    field=f"{field}.occurrence_index",
+                )
+                if occurrence_index < 1:
+                    raise ValueError(f"{field}.occurrence_index must be >= 1")
+            extension_raw = source.get("source_extension")
+            if extension_raw is not None:
+                source_extension = _parse_extension(
+                    extension_raw,
+                    field=f"{field}.source_extension",
+                )
+
+            if event_type == "message_sent":
+                if text_role is None:
+                    raise ValueError(
+                        f"{field}.text_role is required for message_sent"
+                    )
+                if text_role in (
+                    TextRole.CREATOR_CAPTION,
+                    TextRole.SOURCE_METADATA,
+                ):
+                    raise ValueError(
+                        f"{field}.text_role {text_role.value!r} is not valid "
+                        "for message_sent"
+                    )
+                if post is not None:
+                    raise ValueError(f"{field}.post is not valid for message_sent")
+            elif event_type == "comment_posted":
+                if text_role is None:
+                    raise ValueError(
+                        f"{field}.text_role is required for comment_posted"
+                    )
+                if text_role in (
+                    TextRole.SHARED_CONTENT,
+                    TextRole.CREATOR_CAPTION,
+                    TextRole.SOURCE_METADATA,
+                ):
+                    raise ValueError(
+                        f"{field}.text_role {text_role.value!r} is not valid "
+                        "for comment_posted"
+                    )
+                if post is None:
+                    raise ValueError(
+                        f"{field}.post is required for comment_posted"
+                    )
+            else:
+                if text_role is not None:
+                    raise ValueError(
+                        f"{field}.text_role is not valid for {event_type}"
+                    )
+                if post is None:
+                    raise ValueError(f"{field}.post is required for {event_type}")
 
         return cls(
             version,
@@ -372,10 +683,12 @@ class EventRecord:
             require_string(
                 require_present(source, "title", field=field),
                 field=f"{field}.title",
+                allow_empty=version >= 2,
             ),
             require_string(
                 require_present(source, "content", field=field),
                 field=f"{field}.content",
+                allow_empty=version >= 2,
             ),
             evidence_ids,
             Privacy.from_dict(
@@ -386,10 +699,16 @@ class EventRecord:
                 require_present(source, "metadata", field=field),
                 field=f"{field}.metadata",
             ),
+            text_role,
+            source_time,
+            post,
+            media,
+            occurrence_index,
+            source_extension,
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "schema_version": self.schema_version,
             "record_id": self.record_id,
             "record_kind": self.record_kind.value,
@@ -409,26 +728,336 @@ class EventRecord:
             "privacy": self.privacy.to_dict(),
             "metadata": dict(self.metadata),
         }
+        if self.schema_version >= 2:
+            result.update(
+                {
+                    "text_role": (
+                        self.text_role.value if self.text_role is not None else None
+                    ),
+                    "source_time": (
+                        self.source_time.to_dict()
+                        if self.source_time is not None
+                        else None
+                    ),
+                    "post": self.post.to_dict() if self.post is not None else None,
+                    "media": [item.to_dict() for item in self.media],
+                    "occurrence_index": self.occurrence_index,
+                    "source_extension": dict(self.source_extension),
+                }
+            )
+        return result
+
+
+@dataclass(frozen=True)
+class CollectionSnapshotRecord:
+    schema_version: int
+    record_id: str
+    record_kind: RecordKind
+    source_id: str
+    source_record_id: str
+    import_batch_id: str
+    collection_key: str
+    name: str
+    collection_type: str
+    privacy_label: str
+    updated_at: TemporalValue
+    member_count: int
+    evidence_ids: tuple[str, ...]
+    privacy: Privacy
+    source_extension: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(
+        cls, raw: Any, *, field: str, version: int | None = None
+    ) -> "CollectionSnapshotRecord":
+        source = require_mapping(raw, field=field)
+        record_version = require_int(
+            require_present(source, "schema_version", field=field),
+            field=f"{field}.schema_version",
+        )
+        if version is not None and record_version != version:
+            raise ValueError(
+                f"{field}.schema_version must match bundle schema_version {version}; "
+                f"got {record_version}"
+            )
+        if record_version != 2:
+            raise ValueError(
+                f"{field}.schema_version must be 2 for collection_snapshot; "
+                f"got {record_version}"
+            )
+        reject_unknown_fields(
+            source,
+            {
+                "schema_version",
+                "record_id",
+                "record_kind",
+                "source_id",
+                "source_record_id",
+                "import_batch_id",
+                "collection_key",
+                "name",
+                "collection_type",
+                "privacy_label",
+                "updated_at",
+                "member_count",
+                "evidence_ids",
+                "privacy",
+                "source_extension",
+            },
+            field=field,
+        )
+        kind = _parse_enum(
+            RecordKind,
+            require_present(source, "record_kind", field=field),
+            field=f"{field}.record_kind",
+        )
+        if kind is not RecordKind.COLLECTION_SNAPSHOT:
+            raise ValueError(f"{field}.record_kind must be 'collection_snapshot'")
+        member_count = require_int(
+            require_present(source, "member_count", field=field),
+            field=f"{field}.member_count",
+        )
+        if member_count < 0:
+            raise ValueError(f"{field}.member_count must not be negative")
+        extension_raw = source.get("source_extension", {})
+        return cls(
+            record_version,
+            require_id(
+                require_present(source, "record_id", field=field),
+                field=f"{field}.record_id",
+            ),
+            kind,
+            require_id(
+                require_present(source, "source_id", field=field),
+                field=f"{field}.source_id",
+            ),
+            require_id(
+                require_present(source, "source_record_id", field=field),
+                field=f"{field}.source_record_id",
+            ),
+            require_id(
+                require_present(source, "import_batch_id", field=field),
+                field=f"{field}.import_batch_id",
+            ),
+            require_id(
+                require_present(source, "collection_key", field=field),
+                field=f"{field}.collection_key",
+            ),
+            require_string(
+                require_present(source, "name", field=field),
+                field=f"{field}.name",
+            ),
+            require_string(
+                require_present(source, "collection_type", field=field),
+                field=f"{field}.collection_type",
+            ),
+            require_string(
+                require_present(source, "privacy_label", field=field),
+                field=f"{field}.privacy_label",
+            ),
+            TemporalValue.from_dict(
+                require_present(source, "updated_at", field=field),
+                field=f"{field}.updated_at",
+            ),
+            member_count,
+            _parse_id_list(
+                require_present(source, "evidence_ids", field=field),
+                field=f"{field}.evidence_ids",
+            ),
+            Privacy.from_dict(
+                require_present(source, "privacy", field=field),
+                field=f"{field}.privacy",
+            ),
+            _parse_extension(extension_raw, field=f"{field}.source_extension"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "record_id": self.record_id,
+            "record_kind": self.record_kind.value,
+            "source_id": self.source_id,
+            "source_record_id": self.source_record_id,
+            "import_batch_id": self.import_batch_id,
+            "collection_key": self.collection_key,
+            "name": self.name,
+            "collection_type": self.collection_type,
+            "privacy_label": self.privacy_label,
+            "updated_at": self.updated_at.to_dict(),
+            "member_count": self.member_count,
+            "evidence_ids": list(self.evidence_ids),
+            "privacy": self.privacy.to_dict(),
+            "source_extension": dict(self.source_extension),
+        }
+
+
+@dataclass(frozen=True)
+class CollectionMembershipRecord:
+    schema_version: int
+    record_id: str
+    record_kind: RecordKind
+    source_id: str
+    source_record_id: str
+    import_batch_id: str
+    collection_key: str
+    post: PostReference
+    source_selector: str
+    evidence_ids: tuple[str, ...]
+    privacy: Privacy
+    source_extension: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(
+        cls, raw: Any, *, field: str, version: int | None = None
+    ) -> "CollectionMembershipRecord":
+        source = require_mapping(raw, field=field)
+        record_version = require_int(
+            require_present(source, "schema_version", field=field),
+            field=f"{field}.schema_version",
+        )
+        if version is not None and record_version != version:
+            raise ValueError(
+                f"{field}.schema_version must match bundle schema_version {version}; "
+                f"got {record_version}"
+            )
+        if record_version != 2:
+            raise ValueError(
+                f"{field}.schema_version must be 2 for collection_membership; "
+                f"got {record_version}"
+            )
+        reject_unknown_fields(
+            source,
+            {
+                "schema_version",
+                "record_id",
+                "record_kind",
+                "source_id",
+                "source_record_id",
+                "import_batch_id",
+                "collection_key",
+                "post",
+                "source_selector",
+                "evidence_ids",
+                "privacy",
+                "source_extension",
+            },
+            field=field,
+        )
+        kind = _parse_enum(
+            RecordKind,
+            require_present(source, "record_kind", field=field),
+            field=f"{field}.record_kind",
+        )
+        if kind is not RecordKind.COLLECTION_MEMBERSHIP:
+            raise ValueError(f"{field}.record_kind must be 'collection_membership'")
+        extension_raw = source.get("source_extension", {})
+        return cls(
+            record_version,
+            require_id(
+                require_present(source, "record_id", field=field),
+                field=f"{field}.record_id",
+            ),
+            kind,
+            require_id(
+                require_present(source, "source_id", field=field),
+                field=f"{field}.source_id",
+            ),
+            require_id(
+                require_present(source, "source_record_id", field=field),
+                field=f"{field}.source_record_id",
+            ),
+            require_id(
+                require_present(source, "import_batch_id", field=field),
+                field=f"{field}.import_batch_id",
+            ),
+            require_id(
+                require_present(source, "collection_key", field=field),
+                field=f"{field}.collection_key",
+            ),
+            PostReference.from_dict(
+                require_present(source, "post", field=field),
+                field=f"{field}.post",
+            ),
+            require_string(
+                require_present(source, "source_selector", field=field),
+                field=f"{field}.source_selector",
+            ),
+            _parse_id_list(
+                require_present(source, "evidence_ids", field=field),
+                field=f"{field}.evidence_ids",
+            ),
+            Privacy.from_dict(
+                require_present(source, "privacy", field=field),
+                field=f"{field}.privacy",
+            ),
+            _parse_extension(extension_raw, field=f"{field}.source_extension"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "record_id": self.record_id,
+            "record_kind": self.record_kind.value,
+            "source_id": self.source_id,
+            "source_record_id": self.source_record_id,
+            "import_batch_id": self.import_batch_id,
+            "collection_key": self.collection_key,
+            "post": self.post.to_dict(),
+            "source_selector": self.source_selector,
+            "evidence_ids": list(self.evidence_ids),
+            "privacy": self.privacy.to_dict(),
+            "source_extension": dict(self.source_extension),
+        }
+
+
+CanonicalRecord = EventRecord | CollectionSnapshotRecord | CollectionMembershipRecord
 
 
 @dataclass(frozen=True)
 class Bundle:
     schema_version: int
     evidence: tuple[Evidence, ...]
-    records: tuple[EventRecord, ...]
+    records: tuple[CanonicalRecord, ...]
+
+    @property
+    def events(self) -> tuple[EventRecord, ...]:
+        return tuple(
+            item for item in self.records if isinstance(item, EventRecord)
+        )
+
+    @property
+    def collection_snapshots(self) -> tuple[CollectionSnapshotRecord, ...]:
+        return tuple(
+            item
+            for item in self.records
+            if isinstance(item, CollectionSnapshotRecord)
+        )
+
+    @property
+    def collection_memberships(self) -> tuple[CollectionMembershipRecord, ...]:
+        return tuple(
+            item
+            for item in self.records
+            if isinstance(item, CollectionMembershipRecord)
+        )
 
     @classmethod
     def from_dict(cls, raw: Any, *, field: str = "bundle") -> "Bundle":
         source = require_mapping(raw, field=field)
-        reject_unknown_fields(source, {"schema_version", "evidence", "records"}, field=field)
+        reject_unknown_fields(
+            source,
+            {"schema_version", "evidence", "records"},
+            field=field,
+        )
 
         version = require_int(
             require_present(source, "schema_version", field=field),
             field=f"{field}.schema_version",
         )
-        if version != SCHEMA_VERSION:
+        if version not in SUPPORTED_SCHEMA_VERSIONS:
             raise ValueError(
-                f"{field}.schema_version must be {SCHEMA_VERSION}; got {version}"
+                f"{field}.schema_version must be one of "
+                f"{sorted(SUPPORTED_SCHEMA_VERSIONS)}; got {version}"
             )
 
         raw_evidence = require_list(
@@ -448,10 +1077,40 @@ class Bundle:
             Evidence.from_dict(item, field=f"{field}.evidence[{index}]")
             for index, item in enumerate(raw_evidence)
         )
-        records = tuple(
-            EventRecord.from_dict(item, field=f"{field}.records[{index}]")
-            for index, item in enumerate(raw_records)
-        )
+        records: list[CanonicalRecord] = []
+        for index, item in enumerate(raw_records):
+            record_field = f"{field}.records[{index}]"
+            raw_record = require_mapping(item, field=record_field)
+            kind = _parse_enum(
+                RecordKind,
+                require_present(raw_record, "record_kind", field=record_field),
+                field=f"{record_field}.record_kind",
+            )
+            if version == LEGACY_SCHEMA_VERSION:
+                if kind is not RecordKind.EVENT:
+                    raise ValueError(
+                        f"{record_field}.record_kind must be 'event' "
+                        f"for schema_version {LEGACY_SCHEMA_VERSION}"
+                    )
+                records.append(
+                    EventRecord.from_dict(item, field=record_field, version=version)
+                )
+            elif kind is RecordKind.EVENT:
+                records.append(
+                    EventRecord.from_dict(item, field=record_field, version=version)
+                )
+            elif kind is RecordKind.COLLECTION_SNAPSHOT:
+                records.append(
+                    CollectionSnapshotRecord.from_dict(
+                        item, field=record_field, version=version
+                    )
+                )
+            else:
+                records.append(
+                    CollectionMembershipRecord.from_dict(
+                        item, field=record_field, version=version
+                    )
+                )
 
         evidence_ids = [item.evidence_id for item in evidence]
         record_ids = [item.record_id for item in records]
@@ -461,7 +1120,9 @@ class Bundle:
 
         evidence_by_id = {item.evidence_id: item for item in evidence}
         for record in records:
-            missing = [item for item in record.evidence_ids if item not in evidence_by_id]
+            missing = [
+                item for item in record.evidence_ids if item not in evidence_by_id
+            ]
             if missing:
                 raise ValueError(
                     f"record {record.record_id} references missing evidence id(s): "
@@ -483,7 +1144,7 @@ class Bundle:
                         f"v1 invariant: {SOURCE_ORIGIN_EVIDENCE_INVARIANT}"
                     )
 
-        return cls(version, evidence, records)
+        return cls(version, evidence, tuple(records))
 
     def to_dict(self) -> dict[str, Any]:
         return {

@@ -58,7 +58,7 @@ def declared_local_date(value: TemporalValue) -> str | None:
     source_text = value.original or value.value
     if value.precision is TimePrecision.DAY:
         return date_type.fromisoformat(source_text).isoformat()
-    if value.precision is TimePrecision.SECOND:
+    if value.precision in (TimePrecision.SECOND, TimePrecision.MILLISECOND):
         return date_type.fromisoformat(source_text.split("T", 1)[0]).isoformat()
     return None
 
@@ -83,7 +83,7 @@ def project_timeline(
 ) -> tuple[TimelineGroup, ...]:
     role = _normalize_author(author_role)
     grouped: dict[str | None, list[TimelineEntry]] = {}
-    for record in bundle.records:
+    for record in bundle.events:
         if not record.privacy.local_search:
             continue
         if source_id is not None and record.source_id != source_id:

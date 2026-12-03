@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import sys
 import unittest
@@ -8,19 +9,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "src"))
 
-from littleinfinity.domain.records import AuthorRole, Bundle
+from littleinfinity.domain.records import (
+    AuthorRole,
+    Bundle,
+    CollectionMembershipRecord,
+    CollectionSnapshotRecord,
+    EventRecord,
+    RecordKind,
+    SourceTimeUnit,
+    TextRole,
+)
 from littleinfinity.domain.time import TimePrecision, TimezoneStatus
 
 
 class CanonicalRecordContractTests(unittest.TestCase):
     fixture_path = ROOT / "tests" / "fixtures" / "synthetic" / "minimal_bundle.json"
     example_path = ROOT / "contracts" / "examples" / "canonical_record_v1.json"
+    v2_fixture_path = (
+        ROOT / "tests" / "fixtures" / "synthetic" / "canonical_bundle_v2.json"
+    )
+    v2_example_path = ROOT / "contracts" / "examples" / "canonical_record_v2.json"
 
     def load_fixture(self) -> dict:
         return json.loads(self.fixture_path.read_text(encoding="utf-8"))
 
+    def load_v2_fixture(self) -> dict:
+        return json.loads(self.v2_fixture_path.read_text(encoding="utf-8"))
+
     def parsed_bundle(self) -> Bundle:
         return Bundle.from_dict(self.load_fixture())
+
+    def parsed_v2_bundle(self) -> Bundle:
+        return Bundle.from_dict(self.load_v2_fixture())
 
     def record_by_id(self, bundle: Bundle, record_id: str):
         for record in bundle.records:
@@ -135,6 +155,168 @@ class CanonicalRecordContractTests(unittest.TestCase):
         raw = self.load_fixture()
         raw["records"][0]["occurred_at"]["timezone_status"] = "date_only"
         with self.assertRaisesRegex(ValueError, "unsupported precision/timezone_status"):
+            Bundle.from_dict(raw)
+
+    def test_v2_round_trip(self) -> None:
+        raw = self.load_v2_fixture()
+        bundle = Bundle.from_dict(raw)
+        self.assertEqual(bundle.to_dict(), raw)
+        example = json.loads(self.v2_example_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(Bundle.from_dict(example).records), 2)
+
+    def test_v2_typed_actions_and_collection_records(self) -> None:
+        bundle = self.parsed_v2_bundle()
+        events = bundle.events
+        self.assertEqual(
+            {record.event_type for record in events},
+            {"message_sent", "comment_posted", "post_liked", "post_saved"},
+        )
+        like = self.record_by_id(bundle, "rec_v2_like_001")
+        save = self.record_by_id(bundle, "rec_v2_save_001")
+        self.assertIs(like.record_kind, RecordKind.EVENT)
+        self.assertEqual(like.event_type, "post_liked")
+        self.assertEqual(save.event_type, "post_saved")
+        self.assertEqual(like.post.key, save.post.key)
+        snapshot = self.record_by_id(bundle, "rec_v2_collection_snapshot_001")
+        membership = self.record_by_id(bundle, "rec_v2_collection_member_001")
+        self.assertIsInstance(snapshot, CollectionSnapshotRecord)
+        self.assertIsInstance(membership, CollectionMembershipRecord)
+        self.assertEqual(snapshot.collection_key, membership.collection_key)
+        self.assertEqual(membership.post.key, save.post.key)
+
+    def test_v2_millisecond_and_unknown_times_preserved(self) -> None:
+        bundle = self.parsed_v2_bundle()
+        message = self.record_by_id(bundle, "rec_v2_msg_001")
+        self.assertIsInstance(message, EventRecord)
+        self.assertIs(message.occurred_at.precision, TimePrecision.MILLISECOND)
+        self.assertEqual(message.occurred_at.value, "2026-02-01T10:00:00.123+00:00")
+        self.assertEqual(message.occurred_at.original, "2026-02-01T10:00:00.123Z")
+        self.assertIs(message.source_time.unit, SourceTimeUnit.MILLISECOND)
+        self.assertEqual(message.source_time.value, 1770026400123)
+        like = self.record_by_id(bundle, "rec_v2_like_001")
+        self.assertIsNone(like.occurred_at.value)
+        self.assertIs(like.occurred_at.precision, TimePrecision.UNKNOWN)
+        self.assertIs(like.source_time.unit, SourceTimeUnit.UNKNOWN)
+        self.assertIsNone(like.source_time.value)
+
+    def test_v2_roles_and_media_metadata(self) -> None:
+        bundle = self.parsed_v2_bundle()
+        message = self.record_by_id(bundle, "rec_v2_msg_001")
+        comment = self.record_by_id(bundle, "rec_v2_comment_001")
+        self.assertIs(message.text_role, TextRole.OWNER_CANDIDATE)
+        self.assertIs(comment.text_role, TextRole.OTHER_MESSAGE)
+        self.assertIs(comment.author_role, AuthorRole.OTHER)
+        self.assertEqual(len(message.media), 1)
+        self.assertEqual(message.media[0].availability.value, "web_only")
+        self.assertFalse(message.media[0].retained)
+
+    def test_v2_repeated_occurrences_remain_distinct(self) -> None:
+        bundle = self.parsed_v2_bundle()
+        first = self.record_by_id(bundle, "rec_v2_msg_001")
+        second = self.record_by_id(bundle, "rec_v2_msg_002")
+        self.assertNotEqual(first.record_id, second.record_id)
+        self.assertNotEqual(first.source_record_id, second.source_record_id)
+        self.assertEqual(first.content, second.content)
+        self.assertEqual(first.occurred_at.value, second.occurred_at.value)
+        self.assertEqual((first.occurrence_index, second.occurrence_index), (1, 2))
+
+    def test_v2_action_requires_post(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_like_001":
+                record["post"] = None
+        with self.assertRaisesRegex(ValueError, "post is required"):
+            Bundle.from_dict(raw)
+
+    def test_v2_message_rejects_post_reference(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_msg_001":
+                record["post"] = copy.deepcopy(raw["records"][3]["post"])
+        with self.assertRaisesRegex(ValueError, "post is not valid for message_sent"):
+            Bundle.from_dict(raw)
+
+    def test_v2_action_rejects_text_role(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_like_001":
+                record["text_role"] = "owner_candidate"
+        with self.assertRaisesRegex(ValueError, "text_role is not valid"):
+            Bundle.from_dict(raw)
+
+    def test_v2_missing_source_time_rejected(self) -> None:
+        raw = self.load_v2_fixture()
+        del raw["records"][0]["source_time"]
+        with self.assertRaisesRegex(ValueError, "source_time is required"):
+            Bundle.from_dict(raw)
+
+    def test_v2_millisecond_precision_mismatch_rejected(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["records"][0]["occurred_at"]["precision"] = "second"
+        with self.assertRaisesRegex(ValueError, "fractional seconds"):
+            Bundle.from_dict(raw)
+
+    def test_v2_collection_membership_has_no_fabricated_date(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_collection_member_001":
+                record["member_added_at"] = {
+                    "value": "2026-02-02",
+                    "precision": "day",
+                    "timezone_status": "date_only",
+                    "original": "2026-02-02",
+                }
+        with self.assertRaisesRegex(ValueError, "unknown field"):
+            Bundle.from_dict(raw)
+
+    def test_v2_collection_snapshot_member_count_validated(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_collection_snapshot_001":
+                record["member_count"] = -1
+        with self.assertRaisesRegex(ValueError, "must not be negative"):
+            Bundle.from_dict(raw)
+
+    def test_v2_media_availability_validated(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["records"][0]["media"][0]["availability"] = "remote"
+        with self.assertRaisesRegex(ValueError, "availability must be one of"):
+            Bundle.from_dict(raw)
+
+    def test_v2_source_extension_namespace_validated(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["records"][0]["source_extension"] = {"not_namespaced": 1}
+        with self.assertRaisesRegex(ValueError, "namespaced"):
+            Bundle.from_dict(raw)
+
+    def test_v2_record_version_must_match_bundle(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["records"][0]["schema_version"] = 1
+        with self.assertRaisesRegex(ValueError, "must match bundle schema_version 2"):
+            Bundle.from_dict(raw)
+
+    def test_v1_is_not_reinterpreted_with_v2_fields(self) -> None:
+        raw = self.load_fixture()
+        raw["records"][0]["text_role"] = "owner_candidate"
+        with self.assertRaisesRegex(ValueError, "unknown field"):
+            Bundle.from_dict(raw)
+
+    def test_v1_rejects_v2_event_type(self) -> None:
+        raw = self.load_fixture()
+        raw["records"][0]["event_type"] = "post_liked"
+        with self.assertRaisesRegex(ValueError, "event_type must be one of"):
+            Bundle.from_dict(raw)
+
+    def test_unknown_schema_version_rejected(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["schema_version"] = 3
+        with self.assertRaisesRegex(ValueError, "schema_version must be one of"):
+            Bundle.from_dict(raw)
+
+    def test_v2_evidence_source_mismatch_rejected(self) -> None:
+        raw = self.load_v2_fixture()
+        raw["evidence"][0]["source_id"] = "src_v2_other"
+        with self.assertRaisesRegex(ValueError, "source_id 'src_v2_other'"):
             Bundle.from_dict(raw)
 
 

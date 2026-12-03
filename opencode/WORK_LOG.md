@@ -1008,4 +1008,138 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Architecture/product question: none identified.
 - Next chosen task: `IG-MEDIA-021`, the first unblocked incomplete backlog item. Scope: preview message media references as local/missing/web-only/unsafe without copying files or fetching URLs, using synthetic traversal/symlink and missing/web cases with redacted availability counts and safe relative selectors.
 
+## 2026-12-03 — IG-MEDIA-021 redacted message media availability
+
+### Progress
+
+- Confirmed `opencode/HANDOFF.json` was already set to `IG-MEDIA-021` / `working` before implementation; no `Data/` path was accessed or enumerated.
+- Added `_media_ref_status(root, uri)` in `backend/src/littleinfinity/ingestion/adapters/instagram_json.py` with `local`, `web_only`, `missing`, and `unsafe` states. HTTP(S) references are web-only; existing regular files under the export root are local; missing local paths are missing. Absolute paths, `..` traversal, UNC/network paths, unsupported schemes, non-string values, non-regular paths, and symlink escapes are unsafe.
+- Added per-reference media availability and field selectors to eligible message outcomes. Selectors are `messages/<row>/<field>/<index>` and never include the URI or media filename. Added an `unsafe_media_ref` warning and count when any reference is unsafe.
+- Added `messages.media_availability` and `media_availability_policy` to the summary; mirrored the availability counts under the reconciliation messages category; added `media` to `policy_versions`.
+- Changed `candidate_counts.message_media_candidates` to count media references rather than only media-bearing messages. Bumped parser to `instagram-preview-10-media-availability` and added `MEDIA_POLICY_VERSION="media-availability-1"`.
+- Updated `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md` and `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md` from the old “media ignored” state to the implemented redacted availability contract. Updated `opencode/README.md` current status.
+- Handled Codex’s `IG-MEDIA-021` correction: malformed URL parsing failures now classify as `unsafe`; path-resolution, symlink, and parent-link errors return `unsafe` instead of escaping; file type checks classify directories and non-regular paths as `unsafe`; and a per-message cap of 1,000 media references fails closed with `MediaReferenceLimitExceeded.code == "media_ref_limit_reached"`.
+- Wired the cap through `preview_export`, `write_preview_outputs`, and the CLI error path. Existing output targets remain untouched when the cap fails; the CLI prints only the fixed redacted code.
+- Added focused synthetic coverage in `tests/unit/test_instagram_message_rows.py` for the `preview_media_paths` fixture, exact availability counts/selectors, malformed URLs, traversal and absolute unsafe paths, resolution errors, directories, a real Windows junction escape, the per-message reference cap, and redaction of URLs, filenames, and owner-confirmed claims. Added sink coverage for old-target preservation and the CLI media-cap code.
+
+### Checks
+
+- Command: `python -m unittest tests.unit.test_instagram_message_rows tests.unit.test_instagram_outcome_sink tests.unit.test_instagram_action_rows tests.unit.test_instagram_text_rows -v`. Result: `Ran 37 tests in 22.066s` / `OK`.
+- The actual filesystem escape test creates a Windows junction with `mklink /J` in a temporary directory and verifies the resolved path is outside the export root. Native symbolic-link creation failed with `OSError [WinError 1314] A required privilege is not held by the client`; no privileged operation was requested. Resolution/error branches also have deterministic patched coverage.
+- The media-reference cap test seeds previous output files, triggers `media_ref_limit_reached`, verifies the old target bytes and filenames are unchanged, and verifies no temporary files remain.
+- Not run: `Data/` access, real export, full suite, formatter, lint/type check, install, migration, network fetch, file copy, UI, branch, commit, or push.
+
+### Final handoff
+
+- Changed paths: `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `backend/src/littleinfinity/ingestion/adapters/instagram_outcome_sink.py`, `scripts/instagram_export_preview.py`, `tests/unit/test_instagram_message_rows.py`, `tests/unit/test_instagram_outcome_sink.py`, `tests/unit/test_instagram_action_rows.py`, `tests/unit/test_instagram_text_rows.py`, `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/README.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
+- Limitations: availability is metadata-only; no media bytes are read, copied, hashed, or fetched. The local-file check uses filesystem metadata and does not validate media content. A native symbolic link could not be created without privilege; the actual traversal check uses a Windows junction. The per-message cap is 1,000 references and is not a claim that larger source messages are invalid.
+- Architecture/product question: none identified; durable media evidence and optional hashes remain later decisions.
+- Next chosen task: `IG-REC-022`, the first unblocked incomplete backlog item after this handoff. Scope: add a read-only verifier that recomputes manifest/outcome/candidate equations from synthetic output, rejects altered or missing lines, and makes no durable-import claim.
+
+## 2026-12-03 — IG-REC-022 selected
+
+### Selection
+
+- Chose backlog task 5, `IG-REC-022`, because `IG-MEDIA-021` is handed off and no active correction or prerequisite blocks task 5.
+- Reason: the preview now writes manifest, outcomes, reconciliation, and selected-category outputs, but no independent consumer-side consistency check exists.
+- Scope: add a read-only verifier for manifest, top-level/nested outcome ledgers, candidate counts, and selected-file availability across every selected category. It must recompute the stated equations from synthetic output, reject altered or missing lines/files, and never claim a durable import or authorize source deletion.
+- Acceptance: a valid synthetic output set verifies cleanly; altered counts, altered outcomes, missing required files, and unavailable selected files are rejected with fixed redacted reasons.
+- Dependencies: existing `write_preview_outputs`, `preview_export`, `manifest.json`, `outcomes.jsonl`, and `reconciliation.json`; no database, real export, `Data/`, network, install, or deployment.
+
+## 2026-12-03 - IG-REC-022 read-only preview verifier
+
+### Progress
+
+- Added `backend/src/littleinfinity/ingestion/instagram_preview_verifier.py`. It independently validates the three required artifacts and rejects `COMPLETE.json`; validates manifest phase/status/counts, unique file IDs, safe POSIX paths, selected/excluded category consistency, parser/inventory policy versions, checksum status, and SHA-256 shapes; then validates reconciliation phase/status/coverage, policy versions, category ledgers, totals, unavailable-file maps, candidate/warning/outcome counts, and completion-marker state.
+- The verifier streams `outcomes.jsonl`, validates each record's category/file/ledger/policy/checksum references, rejects duplicate source-row keys, checks disposition/null-field rules and message media metadata, and recomputes top-level/nested ledgers, candidate counts, warning counts, outcome counts, and unavailable-file semantics from the output itself.
+- Added `scripts/verify_instagram_preview.py`. Valid output prints the redacted verified report; rejection exits `2` with only a fixed code and generic failures use `verification_failed`. No vault import, database write, network call, media fetch, source deletion, or completion marker is performed.
+- Added `tests/unit/test_instagram_preview_verifier.py` with 14 focused tests covering valid core/media/unavailable previews, missing and altered outcome lines, altered checksums, ledger/candidate/warning counts, unavailable zero disguises, missing artifacts, completion markers, and CLI redaction.
+- Fixed the initial `attempted` ledger derivation by incrementing the attempted tuple alongside disposition counters. Also moved runtime candidate-count validation after category ledger validation so an altered eligible-to-failed disposition is reported as `ledger_mismatch` rather than the downstream `candidate_count_mismatch`.
+- Updated `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md` with the verifier commands, redaction/exit contract, expected fixture counts, and disposable-output warning. Updated `opencode/README.md` current status.
+
+### Checks
+
+- Command: `python -m unittest tests.unit.test_instagram_preview_verifier -v`. Final result: `Ran 14 tests in 13.539s` / `OK`.
+- Command: `python -m unittest tests.unit.test_instagram_preview_verifier tests.unit.test_instagram_message_rows tests.unit.test_instagram_outcome_sink tests.unit.test_instagram_action_rows tests.unit.test_instagram_text_rows -v`. Final result: `Ran 51 tests in 29.994s` / `OK`.
+- Manual verifier CLI succeeded after the ordering fix:
+  - `preview_core`: 8 files / 8 selected, 22 attempted, 19 eligible, 3 failed.
+  - `preview_absent_likes`: 8 files / 8 selected, 19 attempted, 17 eligible, 2 failed, 1 unavailable file.
+  - `preview_media_paths`: 10 files / 9 selected, 23 attempted, 20 eligible, 3 failed.
+  - `preview_unreadable_likes`: 8 files / 8 selected, 19 attempted, 17 eligible, 2 failed, 1 unavailable file.
+- Removed the disposable `Data/tmp_ig_rec022_check` and `Data/tmp_ig_rec022_absent` synthetic outputs after verification.
+- Not run: real export, `Data/` inspection, full suite, formatter, lint/type check, install, migration, network, media fetch, UI, branch, commit, or push.
+
+### Final handoff
+
+- Changed paths: `backend/src/littleinfinity/ingestion/instagram_preview_verifier.py`, `scripts/verify_instagram_preview.py`, `tests/unit/test_instagram_preview_verifier.py`, `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`, `opencode/README.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
+- Limitation: the verifier checks artifact self-consistency and manifest checksum references, not source-export bytes or durable vault contents. It deliberately makes no import-completeness claim.
+- Architecture/product question: none identified; durable import, completion markers, and source deletion remain separate decisions.
+- Next chosen task: `IG-BUNDLE-023`, the first unblocked incomplete backlog item after this handoff.
+
+## 2026-12-03 - IG-BUNDLE-023 selected
+
+### Selection
+
+- Chose backlog task 6, `IG-BUNDLE-023`, because `IG-REC-022` is handed off and task 6 is the first unblocked incomplete package.
+- Scope: publish each preview into a unique versioned generation directory, write a checksum-bearing completion marker last, verify every listed artifact before use, preserve older generations, and leave interrupted staging invisible to readers.
+- Acceptance: an interrupted write leaves the previous verified generation usable; a missing or altered marker/artifact is rejected; old generations are not deleted in this initial implementation.
+- Dependencies: the verified seven-file preview from `IG-REC-022`; no database, real export, `Data/`, network, install, or deployment.
+
+## 2026-12-03 - IG-BUNDLE-023 versioned preview bundle
+
+### Progress
+
+- Added `backend/src/littleinfinity/ingestion/instagram_preview_bundle.py`. The writer renders the seven preview artifacts into a unique staging directory, writes `COMPLETE.json` last, then atomically publishes the staged directory as `generations/preview-<utc-timestamp>-<hex>/`. A pre-publication failure removes staging and leaves prior generations untouched.
+- The marker records marker version `preview-bundle-complete-1`, artifact kind `read_only_preview_bundle`, generation id, parser version, writer policy `writer-2-versioned-bundle`, and size plus `sha256:<hex>` for every artifact. Reconciliation records the same marker version as `completion_marker` and the bundle writer policy.
+- Added `verify_preview_bundle` and `verify_preview_generation`. They validate marker shape/ownership, every artifact's size and checksum, and the reconciliation marker, then run the existing read-only preview verifier with the expected completion marker. The bundle verifier selects the lexicographically latest generation and never deletes older generations.
+- Extended the existing verifier with an expected completion-marker parameter while preserving legacy flat-preview rejection of `COMPLETE.json`. Updated `scripts/verify_instagram_preview.py` to auto-detect `generations/` and report `artifact_kind: read_only_preview_bundle`.
+- Switched `scripts/instagram_export_preview.py --private-output-dir` to the bundle writer. The legacy `write_preview_outputs` path remains for focused flat-output tests. Updated sink/action/message/text CLI tests to read the published generation.
+- Added `tests/unit/test_instagram_preview_bundle.py` with success, interrupted staging, old-generation preservation, altered/missing artifact, missing/mismatched marker, duplicate generation id, repository-destination rejection, and CLI auto-detection/redaction coverage.
+- Updated `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md` with bundle layout, marker contract, verifier auto-detection, and fixed rejection codes. Updated `opencode/README.md` status.
+
+### Checks
+
+- Command: `python -m unittest tests.unit.test_instagram_preview_bundle tests.unit.test_instagram_preview_verifier tests.unit.test_instagram_outcome_sink tests.unit.test_instagram_message_rows tests.unit.test_instagram_action_rows tests.unit.test_instagram_text_rows -v`. Final result: `Ran 61 tests in 45.500s` / `OK`.
+- Manual `preview_core` bundle export verified with `artifact_kind: read_only_preview_bundle`, 8 files / 8 selected, 22 attempted, 19 eligible, 3 failed. A second `preview_media_paths` export preserved both generations; the verifier selected the newer generation with 10 files / 9 selected, 23 attempted, 20 eligible, 3 failed.
+- Removed the disposable `Data/tmp_ig_bundle023_check` synthetic output after verification.
+- Not run: real export, `Data/` inspection, full suite, formatter, lint/type check, install, migration, network, media fetch, UI, branch, commit, or push.
+
+### Final handoff
+
+- Changed paths: `backend/src/littleinfinity/ingestion/instagram_preview_bundle.py`, `backend/src/littleinfinity/ingestion/instagram_preview_verifier.py`, `scripts/instagram_export_preview.py`, `scripts/verify_instagram_preview.py`, `tests/unit/test_instagram_preview_bundle.py`, `tests/unit/test_instagram_preview_verifier.py`, `tests/unit/test_instagram_outcome_sink.py`, `tests/unit/test_instagram_message_rows.py`, `tests/unit/test_instagram_action_rows.py`, `tests/unit/test_instagram_text_rows.py`, `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`, `opencode/README.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
+- Limitation: checksums detect accidental or uncooperative alteration, not a malicious actor who rewrites both artifact and marker. There is no signing key or external trust anchor. The marker and bundle are still private read-only preview artifacts, not durable import records.
+- Architecture/product question: none identified; signed markers, deletion/retention of old generations, and durable import remain separate decisions.
+- Next chosen task: `IG-CONTRACT-024`, the first unblocked incomplete backlog item after this handoff.
+
+## 2026-12-03 - IG-CONTRACT-024 selected
+
+### Selection
+
+- Re-read `Codex/WORK_ORDER.md`, `Codex/COORDINATION.md`, `Codex/TASK_BACKLOG.md`, `Codex/R1A_TASK_SPECS.md`, `Docs/DATA_AND_RETENTION.md`, the current domain records/time code, and the synthetic canonical fixtures.
+- Chose backlog task 7, `IG-CONTRACT-024`, because `IG-BUNDLE-023` is handed off and task 7 is the next planned package. The dependency on 6 is for final source mapping; this contract prototype uses synthetic fixtures only and does not implement the durable adapter.
+- Scope: add v2 typed event and collection candidates, preserve v1 compatibility, add millisecond/unknown time and text/media/post fields, and prove action types cannot masquerade as `message_sent`.
+
+### Completion
+
+- Bumped the active canonical schema to `schema_version: 2` while keeping `schema_version: 1` readable with its original `message_sent`-only shape. Bundle parsing rejects version mismatches and unknown versions rather than reinterpreting them.
+- Added v2 record kinds `collection_snapshot` and `collection_membership`; added event types `comment_posted`, `post_liked`, and `post_saved` alongside `message_sent`.
+- Added typed `TextRole`, `SourceTime`/`SourceTimeUnit`, `PostReference`, `MediaReference`, `MediaType`, and `MediaAvailability`. Events now preserve `source_time`, text role, optional post reference, media metadata, `occurrence_index`, and namespaced `source_extension`.
+- Added strict v2 rules: comments require a post and text role; likes/saves require a post and reject text roles; messages require a text role and reject post references; collection membership has no member-add date; evidence IDs must still match record source IDs.
+- Added `TimePrecision.MILLISECOND` and validation for second-vs-millisecond fractional precision. Updated retrieval to iterate `Bundle.events`, so mixed v2 collection records cannot appear in search or timeline results.
+- Added `tests/fixtures/synthetic/canonical_bundle_v2.json`, `contracts/examples/canonical_record_v2.json`, v2 round-trip/validity/invalidity tests, and a mixed-record read-path test. v1 fixture round-trip remains unchanged.
+- Updated `Docs/DATA_AND_RETENTION.md` with the v2 prototype contract and its limits.
+
+### Checks
+
+- Command: `python -m unittest tests.unit.test_canonical_records tests.unit.test_s1a_read_path tests.unit.test_instagram_preview_verifier -v`. Result: `Ran 58 tests in 13.141s` / `OK`.
+- Command: `python -m unittest tests.unit.test_canonical_records tests.unit.test_s1a_read_path tests.unit.test_instagram_action_rows tests.unit.test_instagram_message_rows tests.unit.test_instagram_text_rows tests.unit.test_instagram_outcome_sink tests.unit.test_instagram_preview_verifier tests.unit.test_instagram_preview_bundle tests.integration.test_synthetic_read_demo -v`. Result: `Ran 107 tests in 59.395s` / `OK`.
+- `python -m py_compile` passed for the changed domain, retrieval, and test modules.
+- Not run: real export, `Data/` access, formatter, lint/type check, install, migration, network, media fetch, UI, branch, commit, or push. No database migration is implied.
+
+### Final handoff
+
+- Changed paths: `backend/src/littleinfinity/domain/records.py`, `backend/src/littleinfinity/domain/time.py`, `backend/src/littleinfinity/retrieval/lexical.py`, `backend/src/littleinfinity/retrieval/timeline.py`, `tests/unit/test_canonical_records.py`, `tests/unit/test_s1a_read_path.py`, `tests/fixtures/synthetic/canonical_bundle_v2.json`, `contracts/examples/canonical_record_v2.json`, `Docs/DATA_AND_RETENTION.md`, `opencode/README.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
+- Limitations: this is a synthetic prototype contract, not a durable PostgreSQL schema or a real Instagram adapter mapping. It adds no database migration, media bytes, real text, or owner-identity/retention decision. `PLAT-001` is next in backlog order but needs a target-toolchain check and authorization for any install or system change.
+- Architecture/product question: none identified; durable schema, adapter mapping, real retention, and source deletion remain separate decisions.
+
 

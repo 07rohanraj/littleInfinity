@@ -52,9 +52,31 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 **Details:** See [the retention design](DATA_AND_RETENTION.md#clarified-requirements-durable-knowledge-and-new-sources) for incremental processing, index rebuilding, portability, and acceptance cases.
 
+### 2026-12-03 — Use one architecture and SDLC blueprint for synthetic development
+
+**Decision:** Under Rohan's delegated technical-lead direction, Codex will use the modular-monolith boundaries and staged delivery gates in the [master plan](PROJECT_MASTER_PLAN.md), with the [SDLC playbook](SDLC_PLAYBOOK.md) for work specification, verification and review. The original Instagram task IDs remain, with explicit platform, security, worker, privacy, backup, second-source, insight and release packages added to the backlog.
+
+**Qualification:** This is a technical implementation direction for planning and synthetic work. It does not settle Rohan's choices about retained personal fields, remote access, external AI, spending, real import, deployment or archive deletion; the broader proposal below remains pending on those points. Runtime versions and export mappings need validation before release.
+
+**Reason:** A single dependency-ordered blueprint keeps code in its intended modules and exposes missing recovery/privacy work before a product is called complete.
+
+### 2026-12-03 — PostgreSQL and source-neutral export intake
+
+**Decision from Rohan:** Use PostgreSQL as the application's durable database. Offer one modular import experience: upload a supported export or select a read-only local folder, detect the source from its structure, then hand it to a separate source adapter. ZIP is the first upload container, not an Instagram-only feature. All adapters map into the same versioned canonical records and shared import pipeline; no source gets its own database.
+
+**Architecture consequence:** Shared intake owns validation, private staging and adapter dispatch. Instagram, Google, Notion and later adapters own only their source layouts and candidate mappings. Uploading starts a preview, not an automatic vault import. Unrecognized or ambiguous formats require review. The [master plan](PROJECT_MASTER_PLAN.md), [stack map](ARCHITECTURE_AND_STACK.md) and [intake task](../Codex/TASK_BACKLOG.md) carry the implementation contract.
+
+**Scope:** This confirms the database family and modular import design. It does not authorize importing a real archive, retaining a new personal-data category, cloud processing, archive deletion or deployment. The exact database/package versions and upload limits still require compatibility and capacity checks.
+
+### 2026-12-03 — Adopt external engineering patterns selectively
+
+**Decision from Rohan's direction and Codex's comparison:** Use the [FastAPI Full Stack Template](https://github.com/fastapi/full-stack-fastapi-template) as the main code-structure and quality reference, and [HPI](https://github.com/karlicoss/HPI) as the source-adapter organization reference. The [reference code standard](REFERENCE_CODE_STANDARD.md) defines the adapted conventions and license path. Timelinize remains a product/import behavior reference only.
+
+**Reason and boundary:** The FastAPI template closely matches our API, React/TypeScript, PostgreSQL, generated-client, testing and Compose needs. Its current Python 3.14, SQLModel, Bun and hosted-app choices do not match our selected Python 3.13, SQLAlchemy, npm and one-owner local privacy model. We will pin and inspect a revision at scaffold time, adapt only compatible patterns or files with required notices, and keep our domain/adapter/storage boundaries. This does not change the active Instagram preview work order or authorize installation or personal-data import.
+
 ## Pending approval
 
-The [recommended baseline](APPROVAL_PROPOSAL.md) contains proposed decisions P01–P13 and links to their rationale. They are **not yet accepted**. Saving the design documents does not approve implementation, cloud data sharing, spending, or archive deletion.
+The [recommended baseline](APPROVAL_PROPOSAL.md) contains proposals P01–P13 and links to their rationale. Rohan has selected PostgreSQL as the database family and the source-neutral intake design above; the other owner-dependent choices remain open. Saving the design documents does not approve real-data import, cloud data sharing, spending, deployment, or archive deletion.
 
 ## Review amendments awaiting approval
 
@@ -66,7 +88,7 @@ The [design review](DESIGN_REVIEW.md) recommends R1a/R1b staging, corpus-analysi
 - Device/access expectations: laptop-only versus phone/remote use while the laptop is off.
 - Whether selected cloud processing is acceptable or all generative answers must be offline.
 
-- Owner approval or amendments to the recommended scope, stack, retention agreement, and operating defaults.
+- Owner approval or amendments to the remaining recommended scope, runtime details, retention agreement, and operating defaults; PostgreSQL as the database family is decided.
 - Actual export availability, formats, coverage, and volume.
 - Target-machine capacity and installed dependency compatibility.
 - Measured multilingual retrieval, evidence quality, latency, and resource use.

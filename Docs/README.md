@@ -4,7 +4,15 @@
 
 [Where we are](WHERE_WE_ARE.md) is the plain-language progress report. It explains what has been built, what is still an example, and what comes next.
 
-[Recommended baseline for approval](APPROVAL_PROPOSAL.md) summarizes the proposed choices, assumptions, and approval scope. **Owner approval is pending; there is prototype code but no working personal-data application yet.**
+[Master product and architecture plan](PROJECT_MASTER_PLAN.md) is the build blueprint. [SDLC playbook](SDLC_PLAYBOOK.md) defines work-item, review, testing, security and release gates. These two documents connect the feature proposals to the execution queue.
+
+[Reference code standard](REFERENCE_CODE_STANDARD.md) identifies the external project patterns and coding conventions that implementers should adapt when the scaffold is built.
+
+[Whole-project task list](../Codex/TASK_BACKLOG.md) names the 56 known work packages from the current preview through the optional historical Twin, including dependencies and completion evidence. The active [work order](../Codex/WORK_ORDER.md) still decides what OpenCode is doing now.
+The [foundation and R1a task briefs](../Codex/R1A_TASK_SPECS.md) expand the first 29 packages into implementation scope and review checks.
+The [R1b–R4 task briefs](../Codex/R1B_R4_TASK_SPECS.md) do the same for the remaining 27 packages, while marking source and AI decisions that must be checked when those releases become ready.
+
+[Recommended baseline for approval](APPROVAL_PROPOSAL.md) summarizes proposed owner choices and assumptions. **The technical architecture is selected for synthetic development; privacy, access and real-use choices remain pending. There is prototype code but no working personal-data application yet.**
 
 ## Developer prototype
 
@@ -24,6 +32,9 @@ The [synthetic read demo](../scripts/demo_synthetic_read.py) is a developer prot
 | [Architecture and stack](ARCHITECTURE_AND_STACK.md) | Recommended technologies, module boundaries, repository layout, worker, and API contracts |
 | [Research and feasibility](RESEARCH_AND_FEASIBILITY.md) | Existing-project comparison, official sources, costs, support windows, and remaining empirical checks |
 | [Delivery and recovery](DELIVERY_AND_RECOVERY.md) | Build stages, verification gates, backups, restoration, and dependency replacement |
+| [Master product and architecture plan](PROJECT_MASTER_PLAN.md) | System boundaries, durable data model, workflows, API, phased build and unresolved decisions |
+| [SDLC playbook](SDLC_PLAYBOOK.md) | Roles, work-item lifecycle, definition of done, test strategy and release gates |
+| [Reference code standard](REFERENCE_CODE_STANDARD.md) | Selected FastAPI/HPI references, repository mapping, code rules, reuse boundaries and scaffold instructions |
 
 ## Project records
 

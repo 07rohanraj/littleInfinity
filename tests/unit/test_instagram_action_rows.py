@@ -343,16 +343,17 @@ class InstagramActionRowsTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            names = {path.name for path in destination.iterdir()}
+            generation = next((destination / "generations").iterdir())
+            names = {path.name for path in generation.iterdir()}
             self.assertIn("outcomes.jsonl", names)
             self.assertIn("reconciliation.json", names)
             self.assertIn("manifest.json", names)
-            self.assertNotIn("COMPLETE.json", names)
-            outcomes_text = (destination / "outcomes.jsonl").read_text(encoding="utf-8")
+            self.assertIn("COMPLETE.json", names)
+            outcomes_text = (generation / "outcomes.jsonl").read_text(encoding="utf-8")
             outcomes = [json.loads(line) for line in outcomes_text.splitlines() if line]
             self.assertEqual(len(outcomes), 14 + 8)
-            recon = json.loads((destination / "reconciliation.json").read_text(encoding="utf-8"))
-            manifest = json.loads((destination / "manifest.json").read_text(encoding="utf-8"))
+            recon = json.loads((generation / "reconciliation.json").read_text(encoding="utf-8"))
+            manifest = json.loads((generation / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(recon["phase"], "selected_rows_partial")
             self.assertEqual(manifest["phase"], "inventory_only")
             self.assert_redacted(result.stdout)

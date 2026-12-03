@@ -1,7 +1,7 @@
 # Design Review and Proposed Amendments
 
 Date: 2026-11-27  
-Status: Review completed; baseline and amendments still await owner approval. No software has been built or benchmarked.
+Status: Historical review completed on 2026-11-27; owner-dependent choices still await decision. Synthetic preview code was built later. Use [the master plan](PROJECT_MASTER_PLAN.md) and [current status](WHERE_WE_ARE.md) for present execution state; no personal-data product or release benchmark has been completed.
 
 ## Verdict
 

@@ -21,11 +21,19 @@ from littleinfinity.ingestion.adapters.instagram_json import (  # noqa: E402
     preview_export,
 )
 from littleinfinity.ingestion.adapters.instagram_outcome_sink import (  # noqa: E402
+    DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE,
     DEFAULT_MAX_MESSAGE_ROWS_PER_PART,
     DEFAULT_MAX_SELECTED_ROWS,
     DiscardOutcomeSink,
     FileOutcomeSink,
+    MediaReferenceLimitExceeded,
     RowLimitExceeded,
+)
+from littleinfinity.ingestion.instagram_preview_bundle import (  # noqa: E402
+    BUNDLE_ARTIFACTS,
+    BUNDLE_MARKER,
+    BUNDLE_MARKER_VERSION,
+    BUNDLE_WRITER_POLICY_VERSION,
 )
 import instagram_export_preview as cli  # noqa: E402
 
@@ -120,7 +128,7 @@ class InstagramOutcomeSinkTests(unittest.TestCase):
         self.assertEqual(result[6]["outcome_counts"], collector[6]["outcome_counts"])
         self.assertEqual(sink.selected_rows, len(collector[5]))
 
-    def test_cli_writes_seven_redacted_files_with_streamed_jsonl(self) -> None:
+    def test_cli_writes_versioned_generation_and_marker_last(self) -> None:
         with tempfile.TemporaryDirectory(prefix="littleinfinity-sink-cli-") as tmp:
             destination = Path(tmp) / "private"
             result = subprocess.run(
@@ -134,21 +142,35 @@ class InstagramOutcomeSinkTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+            generations = sorted((destination / "generations").iterdir())
+            self.assertEqual(len(generations), 1)
+            generation = generations[0]
             self.assertEqual(
-                {path.name for path in destination.iterdir()}, set(cli.PRIVATE_FILENAMES)
+                {path.name for path in generation.iterdir()},
+                {*BUNDLE_ARTIFACTS, BUNDLE_MARKER},
             )
-            outcomes_text = (destination / "outcomes.jsonl").read_text(encoding="utf-8")
+            outcomes_text = (generation / "outcomes.jsonl").read_text(
+                encoding="utf-8"
+            )
             reconciliation = json.loads(
-                (destination / "reconciliation.json").read_text(encoding="utf-8")
+                (generation / "reconciliation.json").read_text(encoding="utf-8")
+            )
+            marker = json.loads(
+                (generation / BUNDLE_MARKER).read_text(encoding="utf-8")
             )
             expected_count = len(preview_export(FIXTURES / "preview_core")[5])
             self.assertEqual(len(outcomes_text.splitlines()), expected_count)
             self.assertEqual(reconciliation["phase"], "selected_rows_partial")
             self.assertEqual(
-                reconciliation["policy_versions"]["writer"], WRITER_POLICY_VERSION
+                reconciliation["policy_versions"]["writer"],
+                BUNDLE_WRITER_POLICY_VERSION,
             )
-            self.assertNotIn("COMPLETE.json", {path.name for path in destination.iterdir()})
-            self.assertEqual(list(destination.glob(".instagram-preview-*.tmp")), [])
+            self.assertEqual(
+                reconciliation["completion_marker"], BUNDLE_MARKER_VERSION
+            )
+            self.assertEqual(set(marker["artifacts"]), set(BUNDLE_ARTIFACTS))
+            self.assertEqual(marker["generation"], generation.name)
+            self.assertEqual(list(destination.glob(".staging/*")), [])
             self.assert_redacted(result.stdout)
             self.assert_redacted(outcomes_text)
 
@@ -183,6 +205,19 @@ class InstagramOutcomeSinkTests(unittest.TestCase):
                     self.assertEqual(raised.exception.code, "row_limit_reached")
                     self.assert_old_targets_intact(destination, contents)
 
+    def test_media_ref_limit_keeps_old_targets_and_removes_temps(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="littleinfinity-media-limit-") as tmp:
+            destination = Path(tmp) / "private"
+            contents = seed_old_targets(destination)
+            with self.assertRaises(MediaReferenceLimitExceeded) as raised:
+                cli.write_preview_outputs(
+                    FIXTURES / "preview_media_paths",
+                    destination,
+                    max_media_refs_per_message=2,
+                )
+            self.assertEqual(raised.exception.code, "media_ref_limit_reached")
+            self.assert_old_targets_intact(destination, contents)
+
     def test_staging_failure_keeps_old_targets_and_removes_temps(self) -> None:
         with tempfile.TemporaryDirectory(prefix="littleinfinity-stage-failure-") as tmp:
             destination = Path(tmp) / "private"
@@ -194,18 +229,24 @@ class InstagramOutcomeSinkTests(unittest.TestCase):
             self.assert_old_targets_intact(destination, contents)
 
     def test_cli_row_limit_error_is_fixed_and_redacted(self) -> None:
-        stderr = StringIO()
-        stdout = StringIO()
-        with patch.object(cli, "preview_export", side_effect=RowLimitExceeded()), \
-                patch.object(sys, "argv", [str(SCRIPT), str(FIXTURES / "preview_core")]):
-            with redirect_stderr(stderr), redirect_stdout(stdout):
-                with self.assertRaises(SystemExit) as raised:
-                    cli.main()
-        self.assertEqual(raised.exception.code, 2)
-        self.assertEqual(
-            json.loads(stderr.getvalue()), {"status": "error", "code": "row_limit_reached"}
-        )
-        self.assertEqual(stdout.getvalue(), "")
+        for exception, expected_code in (
+            (RowLimitExceeded(), "row_limit_reached"),
+            (MediaReferenceLimitExceeded(), "media_ref_limit_reached"),
+        ):
+            with self.subTest(code=expected_code):
+                stderr = StringIO()
+                stdout = StringIO()
+                with patch.object(cli, "preview_export", side_effect=exception), \
+                        patch.object(sys, "argv", [str(SCRIPT), str(FIXTURES / "preview_core")]):
+                    with redirect_stderr(stderr), redirect_stdout(stdout):
+                        with self.assertRaises(SystemExit) as raised:
+                            cli.main()
+                self.assertEqual(raised.exception.code, 2)
+                self.assertEqual(
+                    json.loads(stderr.getvalue()),
+                    {"status": "error", "code": expected_code},
+                )
+                self.assertEqual(stdout.getvalue(), "")
 
     def test_sink_defaults_match_scaling_decision(self) -> None:
         sink = DiscardOutcomeSink()
@@ -213,6 +254,7 @@ class InstagramOutcomeSinkTests(unittest.TestCase):
         self.assertEqual(sink.max_selected_rows, DEFAULT_MAX_SELECTED_ROWS)
         self.assertEqual(DEFAULT_MAX_MESSAGE_ROWS_PER_PART, 25_000)
         self.assertEqual(DEFAULT_MAX_SELECTED_ROWS, 250_000)
+        self.assertEqual(DEFAULT_MAX_MEDIA_REFS_PER_MESSAGE, 1_000)
 
 
 if __name__ == "__main__":

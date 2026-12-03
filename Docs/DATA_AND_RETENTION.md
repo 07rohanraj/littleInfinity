@@ -1,7 +1,7 @@
 # Data, Provenance, and Retention Design
 
 Date: 2026-11-27  
-Status: Recommended design awaiting approval. All example values are synthetic.
+Status: Architecture baseline for synthetic development; real-data retention choices remain open. All example values are synthetic.
 
 ## Storage boundary
 
@@ -12,7 +12,7 @@ Application code, Docs, and synthetic fixtures belong in the Git repository. Per
 | LI_INBOX_DIR | User-supplied archive parts and exports, read-only during ingestion | Removable after import and retention checks |
 | LI_VAULT_DIR/db | PostgreSQL data, including approved evidence text and canonical records | Durable personal knowledge |
 | LI_VAULT_DIR/media | Copies of explicitly selected media, addressed by content hash | Retained until deleted |
-| LI_VAULT_DIR/tmp | Bounded extraction, quarantine, and backup staging | Cleaned after jobs; eligible for prompt manual removal |
+| LI_VAULT_DIR/tmp | Private bounded ZIP-upload, extraction/quarantine, and backup staging; excluded from recovery snapshots | Cleaned after jobs or bounded abandonment; never durable evidence |
 | LI_VAULT_DIR/models | Pinned local embedding model and tokenizer files | Replaceable, normally not personal data |
 | LI_VAULT_DIR/logs | Redacted diagnostic codes, opaque IDs, timings, and counts | Proposed 14 days; no raw text or personal filenames |
 | LI_BACKUP_DIR | Encrypted restic repository containing consistent dumps, selected media, configuration manifests, and deletion records | Newest three verified recovery snapshots; scoped deletion has separate expiry/pruning |
@@ -40,6 +40,8 @@ Retained evidence and normalized records are the durable foundation. Semantic in
 
 Add a source adapter that recognizes the new format and maps its records into the common types: events, entities, observations, assertions, and relationships, each with attribution, time precision, privacy, and evidence. Preserve source-specific fields in validated, versioned extensions.
 
+There are two ways to supply an export: select an existing read-only local folder or upload a supported export through the authenticated local web app. ZIP is the first accepted upload container; it is a transport format, not an Instagram feature. Shared intake validates and stages the upload, identifies the source from its structure, and dispatches to one source-specific adapter. Instagram, Google, Notion, and future adapters each own their own format mappings; they do not get separate databases or import pipelines. A new adapter is added only after a sample verifies its real layout. If detection is ambiguous or unsupported, show the reason and wait for review instead of guessing from the filename. Staging an upload is not a durable import; selected evidence moves to the vault only after preview and the owner's scope choice.
+
 For example, an added reading-highlights source can create a book entity, attributed highlighted passages, and only supported reading/highlight events. Those records can link to topics already present from notes and searches without rebuilding the old history. An import must not invent reading dates if the export provides none.
 
 Some genuinely new concepts will need an additive schema migration or a new view. Extensibility means containing that change and preserving existing knowledge, not claiming that arbitrary new formats can be understood automatically. Unknown formats go to discovery/review, not silent reinterpretation.
@@ -64,6 +66,7 @@ Actual layouts are unverified. These are adapter targets, not assertions that ev
 
 | Priority | Source | Formats to detect | Canonical representation | Critical handling |
 | --- | --- | --- | --- | --- |
+| Current | Instagram | Inspected JSON export layout, with versioned detection for ZIP members or unpacked folder | Separate like/save/comment/message events, post entities, collection snapshots and attributed evidence | Creator content is not Rohan-authored; unknown times and unverified aliases remain explicit; a different export layout needs review |
 | 1 | ChatGPT | Export archive; structured conversation files where present, otherwise inspect HTML | Conversation entities; message records/events; separately derived assertions | Preserve speaker roles, message IDs, branches/edits, and missing times; assistant text is context, not user belief |
 | 2 | Notion / notes | Markdown + CSV preferred; HTML supported after sample inspection | Documents, database rows, hierarchy, explicit statements | Do not turn export/file modification time into a life event; CSV rows are not automatically actions |
 | 3 | Google Search / YouTube | Takeout manifests and service-specific JSON/HTML/CSV where present | Search/watch events; video and URL entities; list snapshots | Separate watch events, subscriptions, likes, and searches; infer neither watch duration nor endorsement from an event alone |
@@ -144,7 +147,18 @@ S0 accepts `record_kind` `event`, `event_type` `message_sent`, and author roles 
 
 The v1 evidence-link invariant for a source-origin event is that every referenced evidence item must match the event's `source_id` and `source_record_id`. Bundle validation rejects mismatches with an error naming the record, evidence ID, field, expected value, and actual value. A legitimate cross-record reference needs an explicit separate relationship; this prototype does not weaken the invariant to infer one.
 
-These choices narrow the proposed envelope for the prototype. Broader event types, media evidence, and schema evolution remain open for later slices and require Codex/owner direction.
+These choices narrow the proposed envelope for the prototype. Broader event types, media evidence, and schema evolution were extended by the v2 prototype below; durable persistence and real-data use remain separate decisions.
+
+### S0 technical choice — v2 contract extension (2026-12-03)
+
+Status: synthetic contract prototype authorized by `IG-CONTRACT-024`. This is not approval of a durable schema or permission to process real data. `schema_version: 1` remains readable with its original `message_sent`-only meaning; `schema_version: 2` adds discriminated event, collection-snapshot, and collection-membership records.
+
+- v2 event types are `message_sent`, `comment_posted`, `post_liked`, and `post_saved`. Like and save remain distinct events even when they reference the same post.
+- v2 record kinds are `event`, `collection_snapshot`, and `collection_membership`. A collection snapshot may carry the export's update time; membership has no fabricated member-add date.
+- Events preserve `source_time` (`value`, `unit`, `field`) alongside `occurred_at`, including second, millisecond, ISO-8601, date, and unknown units. `TimePrecision` adds `millisecond`; unknown action times remain explicit.
+- Events add `text_role` (`owner_candidate`, `owner_confirmed`, `other_message`, `shared_content`, `creator_caption`, `source_metadata`, `empty`), an optional `occurrence_index` for genuine repeats, namespaced `source_extension`, and typed media metadata (`media_type`, availability, selector, retained state).
+- Comments, likes, and saves require a typed `post` reference. Messages reject a post reference; like/save events reject a text role. Collection membership uses the same typed post reference.
+- v2 records still require non-empty evidence IDs, and every evidence item must match the record's `source_id` and `source_record_id`. v1 JSON with v2 fields, v2 JSON with v1-only record versions, and unknown schema versions are rejected rather than reinterpreted.
 
 ## Identity, overlap, and attribution rules
 

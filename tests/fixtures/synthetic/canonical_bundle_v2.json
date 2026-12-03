@@ -1,0 +1,431 @@
+{
+  "schema_version": 2,
+  "evidence": [
+    {
+      "evidence_id": "ev_v2_msg_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "msg_v2_001",
+      "retained_text": "Synthetic message with millisecond time.",
+      "source_selector": "messages[0]/content",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-message-001"
+      },
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v2_a"
+      }
+    },
+    {
+      "evidence_id": "ev_v2_msg_002",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "msg_v2_002",
+      "retained_text": "Synthetic message with millisecond time.",
+      "source_selector": "messages[1]/content",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-message-002"
+      },
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v2_a"
+      }
+    },
+    {
+      "evidence_id": "ev_v2_comment_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "comment_v2_001",
+      "retained_text": "Synthetic comment text.",
+      "source_selector": "comments[0]/string_map_data/Comment/value",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-comment-001"
+      },
+      "source_extension": {
+        "li.synthetic.instagram.media_owner": "creator_v2"
+      }
+    },
+    {
+      "evidence_id": "ev_v2_like_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "like_v2_001",
+      "retained_text": "Synthetic like action.",
+      "source_selector": "liked_posts[0]",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-like-001"
+      },
+      "source_extension": {}
+    },
+    {
+      "evidence_id": "ev_v2_save_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "save_v2_001",
+      "retained_text": "Synthetic save action.",
+      "source_selector": "saved_posts[0]",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-save-001"
+      },
+      "source_extension": {}
+    },
+    {
+      "evidence_id": "ev_v2_collection_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "collection_v2_001",
+      "retained_text": "Synthetic watercolor collection.",
+      "source_selector": "saved_collections[0]",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-collection-001"
+      },
+      "source_extension": {
+        "li.synthetic.instagram.collection_type": "saved"
+      }
+    },
+    {
+      "evidence_id": "ev_v2_collection_member_001",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "collection_v2_001",
+      "retained_text": "Synthetic collection member selector.",
+      "source_selector": "saved_collections[0]/media[0]",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:synthetic-v2-collection-member-001"
+      },
+      "source_extension": {}
+    }
+  ],
+  "records": [
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_msg_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "msg_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-01T10:00:00.123+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:00.123Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-01T10:00:01.456+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:01.456Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic message",
+      "content": "Synthetic message with millisecond time.",
+      "evidence_ids": ["ev_v2_msg_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": "owner_candidate",
+      "source_time": {
+        "value": 1770026400123,
+        "unit": "millisecond",
+        "field": "timestamp_ms"
+      },
+      "post": null,
+      "media": [
+        {
+          "media_id": "media_v2_001",
+          "media_type": "image",
+          "source_selector": "messages[0]/photos[0]",
+          "availability": "web_only",
+          "retained": false
+        }
+      ],
+      "occurrence_index": 1,
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v2_a"
+      }
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_msg_002",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "msg_v2_002",
+      "import_batch_id": "batch_v2_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-01T10:00:00.123+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:00.123Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-01T10:00:01.456+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:01.456Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic message",
+      "content": "Synthetic message with millisecond time.",
+      "evidence_ids": ["ev_v2_msg_002"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": "owner_candidate",
+      "source_time": {
+        "value": 1770026400123,
+        "unit": "millisecond",
+        "field": "timestamp_ms"
+      },
+      "post": null,
+      "media": [],
+      "occurrence_index": 2,
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v2_a"
+      }
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_comment_001",
+      "record_kind": "event",
+      "event_type": "comment_posted",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "comment_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "actor_id": "other_v2",
+      "author_role": "other",
+      "occurred_at": {
+        "value": "2026-02-01T11:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T11:00:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-01T11:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T11:00:00Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic comment",
+      "content": "Synthetic comment text.",
+      "evidence_ids": ["ev_v2_comment_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": "other_message",
+      "source_time": {
+        "value": 1770030000,
+        "unit": "second",
+        "field": "Time.timestamp"
+      },
+      "post": {
+        "entity_kind": "post",
+        "key": "post_v2_watercolor",
+        "canonical_url": "https://www.instagram.com/p/SYNTHPOST1/",
+        "shortcode": "SYNTHPOST1"
+      },
+      "media": [],
+      "occurrence_index": null,
+      "source_extension": {
+        "li.synthetic.instagram.media_owner": "creator_v2"
+      }
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_like_001",
+      "record_kind": "event",
+      "event_type": "post_liked",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "like_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": null,
+        "precision": "unknown",
+        "timezone_status": "absent",
+        "original": null
+      },
+      "recorded_at": {
+        "value": null,
+        "precision": "unknown",
+        "timezone_status": "absent",
+        "original": null
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "",
+      "content": "",
+      "evidence_ids": ["ev_v2_like_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": null,
+      "source_time": {
+        "value": null,
+        "unit": "unknown",
+        "field": "timestamp"
+      },
+      "post": {
+        "entity_kind": "post",
+        "key": "post_v2_watercolor",
+        "canonical_url": "https://www.instagram.com/p/SYNTHPOST1/",
+        "shortcode": "SYNTHPOST1"
+      },
+      "media": [],
+      "occurrence_index": null,
+      "source_extension": {}
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_save_001",
+      "record_kind": "event",
+      "event_type": "post_saved",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "save_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-02T09:30:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-02T09:30:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-02T09:30:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-02T09:30:00Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "",
+      "content": "",
+      "evidence_ids": ["ev_v2_save_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": null,
+      "source_time": {
+        "value": "2026-02-02T09:30:00Z",
+        "unit": "iso8601",
+        "field": "saved_on"
+      },
+      "post": {
+        "entity_kind": "post",
+        "key": "post_v2_watercolor",
+        "canonical_url": "https://www.instagram.com/p/SYNTHPOST1/",
+        "shortcode": "SYNTHPOST1"
+      },
+      "media": [],
+      "occurrence_index": null,
+      "source_extension": {}
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_collection_snapshot_001",
+      "record_kind": "collection_snapshot",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "collection_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "collection_key": "collection_v2_watercolor",
+      "name": "Synthetic watercolor",
+      "collection_type": "saved_collection",
+      "privacy_label": "source_private",
+      "updated_at": {
+        "value": "2026-02-02",
+        "precision": "day",
+        "timezone_status": "date_only",
+        "original": "2026-02-02"
+      },
+      "member_count": 1,
+      "evidence_ids": ["ev_v2_collection_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "source_extension": {
+        "li.synthetic.instagram.collection_type": "saved"
+      }
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_v2_collection_member_001",
+      "record_kind": "collection_membership",
+      "source_id": "src_v2_instagram",
+      "source_record_id": "collection_v2_001",
+      "import_batch_id": "batch_v2_001",
+      "collection_key": "collection_v2_watercolor",
+      "post": {
+        "entity_kind": "post",
+        "key": "post_v2_watercolor",
+        "canonical_url": "https://www.instagram.com/p/SYNTHPOST1/",
+        "shortcode": "SYNTHPOST1"
+      },
+      "source_selector": "saved_collections[0]/media[0]",
+      "evidence_ids": ["ev_v2_collection_member_001"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "source_extension": {}
+    }
+  ]
+}

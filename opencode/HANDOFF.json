@@ -1,12 +1,15 @@
 {
-  "task_id": "IG-MEDIA-021",
-  "status": "working",
-  "changed_paths": [
-    "opencode/HANDOFF.json"
-  ],
+  "task_id": "PLAT-001",
+  "status": "blocked",
+  "changed_paths": [],
   "checks": [
-    "IG-MSG-020 was handed off ready_for_review and work log named IG-MEDIA-021 as the next unblocked task.",
-    "Set HANDOFF to IG-MEDIA-021 / working before implementation."
+    "python --version -> Python 3.12.10 (does not match required baseline Python 3.13 in Codex/R1A_TASK_SPECS.md and Docs/REFERENCE_CODE_STANDARD.md).",
+    "node --version -> v22.16.0; npm --version -> 10.9.2.",
+    "Reviewed Codex/R1A_TASK_SPECS.md (PLAT-001), Codex/TASK_BACKLOG.md, Docs/REFERENCE_CODE_STANDARD.md, and existing repo layout before taking any scaffold action."
   ],
-  "blockers": []
+  "blockers": [
+    "Target toolchain mismatch: repo requires Python 3.13 baseline for PLAT-001, but local Python is 3.12.10. FastAPI template reference may also require Python 3.14; adapting template conventions without a documented toolchain decision risks violating architecture/stack guidance.",
+    "Any installation or system change (installing Python 3.13, changing runtimes, adding lockfiles/scaffold deps beyond what is approved) requires applicable authorization and is not permitted now.",
+    "No approved upstream template revision recorded here yet; PLAT-001 requires recording upstream revision, adopted/omitted files, and license notices before copying/adapting."
+  ]
 }

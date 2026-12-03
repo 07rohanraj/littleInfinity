@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -20,7 +21,10 @@ from littleinfinity.ingestion.adapters.instagram_json import (
     _media_ref_status,
     preview_export,
 )
-from littleinfinity.ingestion.adapters.instagram_outcome_sink import RowLimitExceeded
+from littleinfinity.ingestion.adapters.instagram_outcome_sink import (
+    MediaReferenceLimitExceeded,
+    RowLimitExceeded,
+)
 
 FIXTURES = ROOT / "tests" / "fixtures" / "synthetic" / "instagram"
 SCRIPT = ROOT / "scripts" / "instagram_export_preview.py"
@@ -186,7 +190,8 @@ class InstagramMessageRowsTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            outcomes_text = (destination / "outcomes.jsonl").read_text(encoding="utf-8")
+            generation = next((destination / "generations").iterdir())
+            outcomes_text = (generation / "outcomes.jsonl").read_text(encoding="utf-8")
         message_outcomes = [item for item in outcomes if item["category"] == "messages"]
         self.assertEqual(len(message_outcomes), 1)
         self.assertEqual(message_outcomes[0]["sender_status"], "unknown_sender")
@@ -288,6 +293,23 @@ class InstagramMessageRowsTests(unittest.TestCase):
                     with self.assertRaises(RowLimitExceeded) as raised:
                         preview_export(root, **limits)
                     self.assertEqual(raised.exception.code, "row_limit_reached")
+    def test_media_ref_cap_fails_closed_with_fixed_code(self) -> None:
+        refs = [{"uri": "https://example.invalid/a"} for _ in range(4)]
+        parts = {
+            "message_1.json": [
+                {
+                    "sender_name": OWNER_NAME,
+                    "timestamp_ms": 1710000000000,
+                    "photos": refs,
+                }
+            ]
+        }
+        with tempfile.TemporaryDirectory(prefix="littleinfinity-msg-media-cap-") as tmp:
+            root = _seed_parts(Path(tmp), parts)
+            with self.assertRaises(MediaReferenceLimitExceeded) as raised:
+                preview_export(root, max_media_refs_per_message=3)
+        self.assertEqual(raised.exception.code, "media_ref_limit_reached")
+
     def test_media_paths_fixture_reports_redacted_availability(self) -> None:
         summary, _, _, _, _, outcomes, report = preview_export(
             FIXTURES / "preview_media_paths"
@@ -323,6 +345,8 @@ class InstagramMessageRowsTests(unittest.TestCase):
                     "sender_name": OWNER_NAME,
                     "timestamp_ms": 1710000000000,
                     "photos": [{"uri": "../outside.jpg"}],
+                    "videos": [{"uri": "/absolute/path.jpg"}],
+                    "files": [{"uri": "http://example.invalid/bad"}],
                 }
             ]
         }
@@ -331,6 +355,15 @@ class InstagramMessageRowsTests(unittest.TestCase):
             self.assertEqual(_media_ref_status(root, "../outside.jpg"), "unsafe")
             self.assertEqual(_media_ref_status(root, "/absolute/path.jpg"), "unsafe")
             self.assertEqual(_media_ref_status(root, "https://example.invalid/a.mp4"), "web_only")
+            self.assertEqual(_media_ref_status(root, "http://example.invalid/bad"), "web_only")
+            self.assertEqual(_media_ref_status(root, "http://[::1"), "unsafe")
+            with patch.object(Path, "resolve", side_effect=RuntimeError("loop")):
+                self.assertEqual(
+                    _media_ref_status(
+                        root, "your_instagram_activity/media/photos/local_photo.jpg"
+                    ),
+                    "unsafe",
+                )
             with patch.object(Path, "is_symlink", return_value=True):
                 self.assertEqual(
                     _media_ref_status(
@@ -338,22 +371,47 @@ class InstagramMessageRowsTests(unittest.TestCase):
                     ),
                     "unsafe",
                 )
+            outside_dir = Path(tmp) / "outside_dir"
+            outside_dir.mkdir()
+            self.assertEqual(_media_ref_status(root, "outside_dir"), "unsafe")
+            with patch.object(Path, "resolve", side_effect=ValueError("escape")):
+                self.assertEqual(_media_ref_status(root, "photos/missing.jpg"), "unsafe")
             summary, _, _, _, _, outcomes, report = preview_export(root)
         self.assertEqual(
             summary["messages"]["media_availability"],
-            {"local": 0, "web_only": 0, "missing": 0, "unsafe": 1},
+            {"local": 0, "web_only": 1, "missing": 0, "unsafe": 2},
         )
-        self.assertEqual(summary["messages"]["unsafe_media_refs"], 1)
+        self.assertEqual(summary["messages"]["unsafe_media_refs"], 2)
         message_outcomes = [item for item in outcomes if item["category"] == "messages"]
-        self.assertEqual(message_outcomes[0]["media_availability"], ["unsafe"])
+        self.assertEqual(message_outcomes[0]["media_availability"], ["unsafe", "unsafe", "web_only"])
         self.assertEqual(
-            message_outcomes[0]["media_ref_selectors"], ["messages/0/photos/0"]
+            message_outcomes[0]["media_ref_selectors"],
+            ["messages/0/photos/0", "messages/0/videos/0", "messages/0/files/0"],
         )
         self.assertIn("unsafe_media_ref", message_outcomes[0]["warnings"])
         self.assertEqual(report["warning_counts"]["unsafe_media_ref"], 1)
         serialized = json.dumps([summary, report, outcomes])
-        for token in ("../outside.jpg", "owner_confirmed", "confirmed_owner"):
+        for token in ("../outside.jpg", "/absolute/path.jpg", "owner_confirmed", "confirmed_owner"):
             self.assertNotIn(token, serialized)
+
+    def test_symlink_escape_via_junction_is_unsafe(self) -> None:
+        if os.name != "nt":
+            self.skipTest("junction probe is Windows-specific")
+        with tempfile.TemporaryDirectory(prefix="littleinfinity-msg-symlink-") as tmp:
+            root = Path(tmp) / "root"
+            root.mkdir()
+            target = Path(tmp) / "outside_target"
+            target.mkdir()
+            (target / "secret.txt").write_text("synthetic", encoding="utf-8")
+            link = root / "link"
+            result = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                text=True,
+                capture_output=True,
+            )
+            if result.returncode != 0 or not link.exists():
+                self.skipTest("junction creation unavailable")
+            self.assertEqual(_media_ref_status(root, "link/secret.txt"), "unsafe")
 
 
 if __name__ == "__main__":

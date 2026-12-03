@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repository contains the littleInfinity project. Before doing any work, read [`Codex/AGENT.md`](Codex/AGENT.md), [`Codex/WORK_ORDER.md`](Codex/WORK_ORDER.md), [`Codex/TASK_BACKLOG.md`](Codex/TASK_BACKLOG.md), [`Codex/FEATURE_ROLLOUT_PLAN.md`](Codex/FEATURE_ROLLOUT_PLAN.md), and [`Codex/COORDINATION.md`](Codex/COORDINATION.md). Codex maintains these plans and architecture decisions. OpenCode may read them and execute unblocked planned work without waiting for a new assignment.
+This repository contains the littleInfinity project. Before doing any work, read [`Codex/AGENT.md`](Codex/AGENT.md), [`Codex/WORK_ORDER.md`](Codex/WORK_ORDER.md), [`Codex/TASK_BACKLOG.md`](Codex/TASK_BACKLOG.md), [`Docs/PROJECT_MASTER_PLAN.md`](Docs/PROJECT_MASTER_PLAN.md), [`Docs/SDLC_PLAYBOOK.md`](Docs/SDLC_PLAYBOOK.md), and [`Codex/COORDINATION.md`](Codex/COORDINATION.md). Codex maintains agent plans and architecture decisions. OpenCode may read them and execute unblocked planned work without waiting for a new assignment.
 
 ## Ownership
 

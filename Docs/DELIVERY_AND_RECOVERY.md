@@ -1,13 +1,13 @@
 # Delivery Gates and Recovery Plan
 
 Date: 2026-11-27  
-Status: Proposed execution plan after baseline approval. No application setup, migrations, benchmarks, or tests have yet been run.
+Status: Historical 2026-11-27 proposal. The current task order and acceptance gates are in [the master plan](PROJECT_MASTER_PLAN.md) and [SDLC playbook](SDLC_PLAYBOOK.md). Some synthetic prototype tests have since run; no runnable personal-data application, migrations, or release benchmark has been completed.
 
 ## Current completion state
 
 Completed in the planning phase: specification review; related-project research; recommended scope, storage/retention, architecture, stack, interfaces, cost controls, and delivery sequence; evidence sources documented.
 
-Pending: owner approval; actual development environment and dependency installation; synthetic implementation; real export inspection; measured quality and performance.
+This section records the state on 2026-11-27. Since then, Codex inspected the authorized Instagram export for preview design and OpenCode built synthetic preview code. Current progress is in [Where we are](WHERE_WE_ARE.md). Runtime/dependency installation, durable vault import, measured product quality and performance remain pending.
 
 ## Build sequence
 

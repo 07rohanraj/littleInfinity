@@ -404,14 +404,19 @@ Expected current aggregate-preview changes:
 - `messages.records`, `content_fields`, `candidate_owner_messages`, `candidate_owner_content`, `candidate_owner_text_without_share`, and `candidate_owner_text_30_plus`: each +1.
 - `timestamp_ms_fields`: `4`; `timestamp_seconds_fallbacks` remains `4`.
 - Last message window becomes `2024-03-09T16:00:01Z`.
-- No media diagnostics or media counters in the current aggregate preview; media references are ignored.
+- `messages.media_availability`: `local: 1`, `web_only: 1`, `missing: 1`, `unsafe: 0`.
+- `messages.media_availability_policy`: `media-availability-1`; parser version is `instagram-preview-10-media-availability`.
+- `candidate_counts.message_media_candidates`: `3`, one per media reference.
+- The `message_3.json` outcome carries `media_availability: ["local", "web_only", "missing"]` and selectors `messages/0/photos/0`, `messages/0/videos/0`, and `messages/0/files/0`.
 
-Expected full-preview target, when media availability is added:
+Current media availability contract:
 
-- `media_ref` inventory: `local: 1`, `web_only: 1`, `missing: 1`.
-- No automatic fetch and no media copy.
-- Each reference retains its source selector and original URI.
-- A later traversal case should reject paths escaping the export root; this minimal fixture does not include one.
+- `http` and `https` references are `web_only`; an existing regular file under the export root is `local`; a missing local path is `missing`.
+- Absolute paths, `..` traversal, UNC/network paths, unsupported schemes, non-string references, directories, symlink escapes, malformed URLs, and path-resolution failures are `unsafe`. One unsafe reference adds an `unsafe_media_ref` warning without retaining its URI.
+- Outcomes, summary, report, and CLI stdout retain only field selectors and redacted counts; no URL, media URI, or media filename is emitted.
+- No automatic fetch, file copy, retained hash, or media bytes are produced by the preview.
+- A native Windows junction exercises an actual filesystem escape, while symbolic-link creation itself may require elevated privileges. Resolution and symlink-error branches also have deterministic patched coverage.
+- Per-message media references are capped at `1,000`. Exceeding the cap fails closed with `media_ref_limit_reached` before prior output targets are replaced.
 
 ## 7. Cross-fixture invariants
 
@@ -423,3 +428,48 @@ Expected full-preview target, when media availability is added:
 6. Invalid or absent data is reported as unknown/unreadable/absent, never silently converted to zero activity.
 7. Diagnostics contain `category` and `code` only; `status` lives in category summaries. Diagnostics never contain message text, caption text, sender names, or absolute source paths.
 8. Media paths are references only; no media bytes are required for these fixtures.
+
+## 8. Read-only preview verifier
+
+`backend/src/littleinfinity/ingestion/instagram_preview_verifier.py` independently recomputes the manifest, outcome, candidate, warning, and unavailable-file equations from a generated preview. `scripts/verify_instagram_preview.py` exposes it as a read-only CLI. Neither module imports a vault, fetches media, calls the network, writes files, or claims a durable import.
+
+Generate synthetic output outside Git and verify it:
+
+```powershell
+python scripts/instagram_export_preview.py tests/fixtures/synthetic/instagram/preview_core --private-output-dir Data/tmp_ig_bundle023_check
+python scripts/verify_instagram_preview.py Data/tmp_ig_bundle023_check
+```
+
+Expected verifier counts for these fixtures at parser `instagram-preview-10-media-availability`:
+
+| Fixture | Files | Selected | Attempted | Eligible | Failed | Unavailable files |
+| --- | --- | --- | --- | --- | --- | --- |
+| `preview_core` | 8 | 8 | 22 | 19 | 3 | 0 |
+| `preview_absent_likes` | 8 | 8 | 19 | 17 | 2 | 1 |
+| `preview_media_paths` | 10 | 9 | 23 | 20 | 3 | 0 |
+| `preview_unreadable_likes` | 8 | 8 | 19 | 17 | 2 | 1 |
+
+A valid legacy flat preview contains `"status": "verified"` and `"artifact_kind": "read_only_preview"`. A valid bundle contains `"status": "verified"` and `"artifact_kind": "read_only_preview_bundle"` plus `generation`, `marker_version`, `parser_version`, and `counts`. Rejections exit `2` and print only `{"status": "rejected", "artifact_kind": "<kind>", "code": "<fixed_code>"}` on stderr with no source path or private value. Focused tests cover missing or altered outcomes, ledger and candidate mismatches, altered checksums, missing artifacts, unavailable-count zero disguises, and completion-marker rejection. `Data/tmp_ig_bundle023_check` is a disposable synthetic output and must not be committed.
+
+## 9. Versioned preview bundle
+
+`backend/src/littleinfinity/ingestion/instagram_preview_bundle.py` publishes previews without exposing an in-progress write:
+
+```text
+<private-output-dir>/
+  .staging/                         # disposable, never a readable generation
+  generations/
+    preview-<utc-timestamp>-<hex>/
+      preview.json
+      manifest.json
+      outcomes.jsonl
+      reconciliation.json
+      both_liked_saved.json
+      saved_post_library.json
+      saved_collections.json
+      COMPLETE.json                 # marker written last
+```
+
+The marker has marker version `preview-bundle-complete-1`, artifact kind `read_only_preview_bundle`, writer policy `writer-2-versioned-bundle`, the generation id, parser version, and the size plus `sha256:<hex>` for every artifact. The writer renders into `.staging`, writes `COMPLETE.json` last, then atomically publishes the directory under `generations/`; a failure before publication leaves prior generations untouched. Reconciliation records the same marker version as `completion_marker` and the bundle writer policy.
+
+The verifier auto-detects a directory containing `generations/`, selects the lexicographically latest generation, validates the marker and every listed size/checksum, then runs the existing preview verifier with the expected completion marker. A missing or altered marker/artifact is rejected with a fixed code such as `bundle_marker_missing`, `bundle_marker_invalid`, `bundle_artifact_missing`, or `bundle_checksum_mismatch`. Older generations are not deleted in this implementation. A bundle is still a read-only preview, not a durable import.

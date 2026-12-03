@@ -1,0 +1,140 @@
+{
+  "schema_version": 2,
+  "evidence": [
+    {
+      "evidence_id": "ev_example_v2_message",
+      "source_id": "src_example_instagram",
+      "source_record_id": "msg_example_v2",
+      "retained_text": "Synthetic millisecond message.",
+      "source_selector": "messages[0]/content",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:example-v2-message"
+      },
+      "source_extension": {
+        "li.example.instagram.thread": "thread_example"
+      }
+    },
+    {
+      "evidence_id": "ev_example_v2_save",
+      "source_id": "src_example_instagram",
+      "source_record_id": "save_example_v2",
+      "retained_text": "Synthetic save action.",
+      "source_selector": "saved_posts[0]",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-2",
+        "source_checksum": "sha256:example-v2-save"
+      },
+      "source_extension": {}
+    }
+  ],
+  "records": [
+    {
+      "schema_version": 2,
+      "record_id": "rec_example_v2_message",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_example_instagram",
+      "source_record_id": "msg_example_v2",
+      "import_batch_id": "batch_example_v2",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-01T10:00:00.123+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:00.123Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-01T10:00:00.123+00:00",
+        "precision": "millisecond",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-01T10:00:00.123Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "Synthetic example message",
+      "content": "Synthetic millisecond message.",
+      "evidence_ids": ["ev_example_v2_message"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": "owner_candidate",
+      "source_time": {
+        "value": 1770026400123,
+        "unit": "millisecond",
+        "field": "timestamp_ms"
+      },
+      "post": null,
+      "media": [],
+      "occurrence_index": 1,
+      "source_extension": {
+        "li.example.instagram.thread": "thread_example"
+      }
+    },
+    {
+      "schema_version": 2,
+      "record_id": "rec_example_v2_save",
+      "record_kind": "event",
+      "event_type": "post_saved",
+      "source_id": "src_example_instagram",
+      "source_record_id": "save_example_v2",
+      "import_batch_id": "batch_example_v2",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-02T09:30:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-02T09:30:00Z"
+      },
+      "recorded_at": {
+        "value": "2026-02-02T09:30:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-02T09:30:00Z"
+      },
+      "imported_at": {
+        "value": "2026-12-03T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-03T00:00:00Z"
+      },
+      "language": "en",
+      "title": "",
+      "content": "",
+      "evidence_ids": ["ev_example_v2_save"],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": null,
+      "source_time": {
+        "value": "2026-02-02T09:30:00Z",
+        "unit": "iso8601",
+        "field": "saved_on"
+      },
+      "post": {
+        "entity_kind": "post",
+        "key": "post_example_v2",
+        "canonical_url": "https://www.instagram.com/p/EXAMPL2/",
+        "shortcode": "EXAMPL2"
+      },
+      "media": [],
+      "occurrence_index": null,
+      "source_extension": {}
+    }
+  ]
+}

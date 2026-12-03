@@ -424,11 +424,12 @@ class InstagramTextRowsTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            outcomes_text = (destination / "outcomes.jsonl").read_text(encoding="utf-8")
-            reconciliation = (destination / "reconciliation.json").read_text(
+            generation = next((destination / "generations").iterdir())
+            outcomes_text = (generation / "outcomes.jsonl").read_text(encoding="utf-8")
+            reconciliation = (generation / "reconciliation.json").read_text(
                 encoding="utf-8"
             )
-            self.assertNotIn("COMPLETE.json", {path.name for path in destination.iterdir()})
+            self.assertIn("COMPLETE.json", {path.name for path in generation.iterdir()})
             self.assert_redacted(result.stdout)
             self.assert_redacted(outcomes_text)
             self.assert_redacted(reconciliation)

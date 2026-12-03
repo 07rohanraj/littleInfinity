@@ -23,7 +23,7 @@ Think of the project as building a private library for your digital history. We 
 - Synthetic checks for message dates, sender uncertainty, repeated messages, row counts, and failure limits. “Synthetic” means invented examples, not your private messages.
 - A small developer demonstration of exact search and a timeline, plus a sample screen showing the intended look. Neither is connected to a personal data store.
 
-OpenCode has handed off **3 of the 20 planned delivery tasks** after the earlier preparation work. Task 4, checking whether media mentioned in messages is local, missing, web-only, or unsafe, is marked **working**. Draft code exists, but it has no final handoff or review. The later tasks are much larger, so 3 of 20 does **not** mean the product is 15% finished. We are still in the foundation stage.
+OpenCode has handed off **5 implementation tasks** after the earlier preparation work. Task 5, independently checking the preview report, was marked **ready for review** in the latest handoff checked for this document. Handoffs still need Codex review; they do not mean those packages are accepted. The [whole-project task list](../Codex/TASK_BACKLOG.md) has **29 foundation/first-release packages and 27 later-release packages**, with [detailed briefs for the first 29](../Codex/R1A_TASK_SPECS.md). Tasks vary greatly in size, so this count is **not** a product-completion percentage. We are still in the foundation stage.
 
 ## What happens next
 
@@ -39,4 +39,4 @@ The first release also needs a second, different source of information to prove 
 
 Before saving personal material permanently, we need your choice about which message and comment text to keep, whether to retain messages from other people for context, and whether to copy any media. The proposed software setup also needs to be checked against the machine that will run it. No personal export has been imported into a durable vault, sent to an AI service, or deleted by this work.
 
-For the detailed route, see the [feature rollout plan](../Codex/FEATURE_ROLLOUT_PLAN.md). For the agent's latest task status, see [OpenCode's handoff](../opencode/HANDOFF.json) and [work log](../opencode/WORK_LOG.md).
+For the full architecture and delivery route, see the [master plan](PROJECT_MASTER_PLAN.md) and [SDLC playbook](SDLC_PLAYBOOK.md). For the agent's latest task status, see [OpenCode's handoff](../opencode/HANDOFF.json) and [work log](../opencode/WORK_LOG.md).
