@@ -148,9 +148,9 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
                 mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
                 return "cancelled"
             if current is not None and current.attempts >= current.max_attempts:
-                mark_job_failed(session, job.id, error_code=e.code, error_detail=e.detail, worker_id=wid, claim_token=current.claim_token)
+                mark_job_failed(session, job.id, error_code=e.code, worker_id=wid, claim_token=current.claim_token)
                 return "failed"
-            mark_job_retryable(session, job.id, error_code=e.code, error_detail=e.detail, worker_id=wid, claim_token=current.claim_token)
+            mark_job_retryable(session, job.id, error_code=e.code, worker_id=wid, claim_token=current.claim_token)
         logger.warning("job_retryable job_id=%s code=%s", job.id, e.code)
         return "retryable"
     except Exception as exc:  # noqa: BLE001
