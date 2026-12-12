@@ -27,6 +27,8 @@ Think of the project as building a private library for your digital history. We 
 
 OpenCode has started the app, database and job foundations, but several handoffs are partial scaffolds. There is no verified PostgreSQL vault or working background processor yet. Codex removed a shortcut that could mark a job complete without doing its work; the API now says processing is unavailable until a real worker is ready. Handoffs do not mean that a personal app works. The [whole-project task list](../Codex/TASK_BACKLOG.md) offers **29 foundation/first-release packages and 27 later-release packages**. Tasks vary greatly in size, so this count is **not** a product-completion percentage. We are still in the foundation stage.
 
+**12 December Google Takeout update:** [All 14 ZIPs have been inventoried](GOOGLE_TAKEOUT_EXTRACTION_STATUS.md). Their structured files and complete Mail archive have verified private captures, while original media stays in the ZIPs. An unpacked Photos folder was removed only after a byte-for-byte match to its retained ZIP, freeing about 10 GB. These captures are preparation for import; they are not a searchable personal vault or a recovery backup.
+
 ## What happens next
 
 1. Validate the database migrations in isolated PostgreSQL and finish the source-neutral storage design.

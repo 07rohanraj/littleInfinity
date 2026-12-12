@@ -66,11 +66,11 @@
 
 ### 8. `PLAT-001` — Create a reproducible application scaffold
 
-**Depends on:** 7 and a target-toolchain check. **Area:** `backend/`, `apps/web/`, `deploy/`, configuration examples and lockfiles.
+**Coordinate with:** 7; run a target-toolchain check and resolve missing tools as ordinary local setup. **Area:** `backend/`, `apps/web/`, `deploy/`, configuration examples and lockfiles.
 
 **Build:** Pin a reviewed upstream FastAPI-template revision, adapt only compatible API/router, React/Vite, generated client, Compose and quality conventions from [the reference standard](../Docs/REFERENCE_CODE_STANDARD.md). Use Python 3.13, SQLAlchemy/Pydantic and npm unless an architecture amendment is recorded. Set up a small API entry point, frontend shell, health/empty states, database connection configuration, basic migration path and three-service loopback Compose plan. Keep `.env` secrets untracked and private directories outside Git.
 
-**Done when:** On a documented compatible machine, a fresh locked setup starts the synthetic shell, calls a versioned health endpoint through generated types, runs an isolated migration and stops cleanly. Record upstream revision, copied-file license notices, exact commands, incompatibilities and memory/disk observation. An installation or system change follows its applicable authorization.
+**Done when:** On a documented compatible machine, a fresh locked setup starts the synthetic shell, calls a versioned health endpoint through generated types, runs an isolated migration and stops cleanly. Record upstream revision, copied-file license notices, exact commands, incompatibilities and memory/disk observation. Rohan has authorized ordinary local development tool and dependency setup; follow platform approval requirements if they apply.
 
 ### 9. `SEC-001` — Protect the local app session
 
@@ -84,9 +84,9 @@
 
 **Depends on:** 7–8 and an isolated database. **Area:** `backend/migrations/`, storage mappings/repositories.
 
-**Build:** Add reviewed migrations for source accounts, actors/aliases, batches/files, source records/evidence, event/entity links, collection snapshots/members, media references, review/correction and privacy state. Use opaque IDs, foreign keys, named uniqueness and source/policy/parser versions. Store unknown dates explicitly and retain source selectors/checksums separately from cross-export identity keys.
+**Build:** Before freezing the first migration, check a synthetic contrasting document or measurement against the same source/account, provenance, identity, time, privacy and evidence envelope. Add the smallest source-neutral entity or observation representation demonstrated by that case; do not force it into `message_sent` or an Instagram collection. Do not infer a real second-source export layout from the synthetic case. Add reviewed migrations for source accounts, actors/aliases, batches/files, source records/evidence, event/entity links, supported observations, collection snapshots/members, media references, review/correction and privacy state. Use opaque IDs, foreign keys, named uniqueness and source/policy/parser versions. Store unknown dates explicitly and retain source selectors/checksums separately from cross-export identity keys.
 
-**Done when:** Fresh migration, representative synthetic inserts, FK/unique violations and isolated downgrade-or-restore path behave as designed; reimport identities can be checked without treating file paths as durable IDs. Migrations never run as a hidden side effect of API startup.
+**Done when:** Fresh migration, Instagram and contrasting synthetic inserts, FK/unique violations and isolated downgrade-or-restore path behave as designed; reimport identities can be checked without treating file paths as durable IDs. The contrasting case preserves source/evidence/role/time/privacy without pretending to be an Instagram event. Migrations never run as a hidden side effect of API startup.
 
 ### 11. `JOBS-001` — Run durable background work
 
@@ -108,9 +108,9 @@
 
 **Depends on:** 9, 11–12. **Area:** `ingestion/intake/`, `/api/v1/imports` intake endpoint and adapter registry.
 
-**Build:** Accept an authenticated supported export upload or read-only local folder. ZIP is the first upload container. Stream to private bounded staging, enforce request/compressed/expanded size, entry count, path/symlink/duplicate-name and time limits, and produce a structural manifest. Detect exactly one compatible adapter from content/structure, not a filename or forced dropdown. Clean abandoned staging; never import just because upload finished.
+**Build:** Accept an authenticated supported export upload or read-only local folder. ZIP is the first upload container. Stream to private bounded staging, enforce request/compressed/expanded size, entry count, path/symlink/duplicate-name and time limits, and produce a structural manifest. Detect exactly one compatible adapter from content/structure, not a filename or forced dropdown. Inventory private preview generations, define cleanup for abandoned and superseded copies, and retain a verified generation while a batch depends on it. Clean abandoned staging; never import just because upload finished.
 
-**Done when:** The same synthetic Instagram content via ZIP and folder produces equivalent preview identities/counts; unknown, ambiguous, forged, unsafe, over-limit or interrupted input fails closed with a redacted status. No Instagram-only upload route or source-specific SQL exists.
+**Done when:** The same synthetic Instagram content via ZIP and folder produces equivalent preview identities/counts; unknown, ambiguous, forged, unsafe, over-limit or interrupted input fails closed with a redacted status. A synthetic abandoned upload and repeated preview have bounded private copies without removing the only verified report in use. No Instagram-only upload route or source-specific SQL exists.
 
 ## C. First useful Instagram library
 
@@ -168,7 +168,7 @@
 
 **Depends on:** 17–19. **Area:** exact retrieval, timeline projection and result contracts.
 
-**Build:** Query retained message/comment text with source, role, author-review state and date filters before constructing excerpts. Return source/selector/evidence link, time precision and coverage. Put undated records in a separate timeline group. Start with exact literal matching; do not imply semantic understanding.
+**Build:** Query retained message/comment text with source, text role, author-review state and date filters before constructing excerpts. Return source/selector/evidence link, text role, time precision and coverage. A generic `author_role: user` or `actor_id: self` must not imply confirmed ownership; owner-confirmed results require reviewed attribution. Put undated records in a separate timeline group. Start with exact literal matching; do not imply semantic understanding.
 
 **Done when:** Synthetic third-party/shared content is not returned as Rohan's own words, unknown time is not replaced with import time, excluded/deleted records are absent, cursor boundaries are stable, and empty/partial-coverage states are explicit.
 
