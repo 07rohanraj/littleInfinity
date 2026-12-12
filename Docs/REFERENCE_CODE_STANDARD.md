@@ -41,10 +41,10 @@ The official template's [MIT license](https://github.com/fastapi/full-stack-fast
 
 ## 4. How OpenCode uses the reference at scaffold time
 
-1. Complete the active work order and prerequisites; do not replace the ongoing Instagram preview with a template migration.
+1. Choose a bounded scaffold slice when useful; preserve the existing Instagram preview and domain work while adding the app foundation.
 2. At `PLAT-001`, inspect a fixed upstream revision of the FastAPI template and log the relevant file paths and versions. Compare each candidate file with this document and the selected stack before adapting it.
 3. Create the minimal `backend/`, `apps/web/`, migration and local Compose skeleton within our map. Copy only a file that genuinely saves work and passes the license step above; otherwise implement the small compatible equivalent.
 4. Pin compatible package/image versions for the target machine. The reference's current Python 3.14/SQLModel/Bun combination is not evidence that our Python 3.13/SQLAlchemy/npm stack has been tested together.
 5. Prove one synthetic route, generated client call, migration, API/worker connection, and loopback empty state. Later work orders add the private import pipeline and real screens.
 
-Revisit the reference only when a concrete upstream improvement solves a current problem. Do not apply a template update, new framework or folder hierarchy wholesale; change the specific contract through the SDLC review process.
+Revisit the reference when a concrete upstream improvement solves a current problem. Adapt deliberately and record evidence for material changes; the reference template does not control OpenCode's task selection.

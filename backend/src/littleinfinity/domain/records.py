@@ -542,6 +542,7 @@ class EventRecord:
                 f"{field}: assistant-authored record must not use owner actor {OWNER_ACTOR!r}"
             )
 
+
         occurred_at = TemporalValue.from_dict(
             require_present(source, "occurred_at", field=field),
             field=f"{field}.occurred_at",
@@ -586,6 +587,12 @@ class EventRecord:
                     text_role_raw,
                     field=f"{field}.text_role",
                 )
+            if text_role is TextRole.OWNER_CONFIRMED:
+                if actor_id != OWNER_ACTOR or author_role is not AuthorRole.USER:
+                    raise ValueError(
+                        f"{field}: owner_confirmed text requires actor_id "
+                        f"{OWNER_ACTOR!r} and author_role 'user'"
+                    )
             post_raw = source.get("post")
             if post_raw is not None:
                 post = PostReference.from_dict(post_raw, field=f"{field}.post")
@@ -638,10 +645,6 @@ class EventRecord:
                     raise ValueError(
                         f"{field}.text_role {text_role.value!r} is not valid "
                         "for comment_posted"
-                    )
-                if post is None:
-                    raise ValueError(
-                        f"{field}.post is required for comment_posted"
                     )
             else:
                 if text_role is not None:

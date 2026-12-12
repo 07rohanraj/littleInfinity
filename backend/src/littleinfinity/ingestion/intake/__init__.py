@@ -1,0 +1,1 @@
+"""Generic export intake (skeleton)."""

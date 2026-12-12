@@ -1,16 +1,16 @@
 # littleInfinity software delivery playbook
 
-**Prepared:** 3 December 2026. **Status:** Working delivery standard for synthetic development and later approved releases. Read with the [master plan](PROJECT_MASTER_PLAN.md). It does not authorize real-data processing, installs, Git history changes, deployment or publication by itself.
+**Prepared:** 3 December 2026. **Status:** Working delivery standard for synthetic development and later approved releases. Read with the [master plan](PROJECT_MASTER_PLAN.md). Rohan has authorized ordinary local development setup and dependencies; personal-data processing, spending, Git history changes, external deployment and publication retain their own decisions.
 
 ## 1. Roles and working agreement
 
 | Role | Accountable for | Handoff |
 | --- | --- | --- |
 | Rohan, product owner | User value, acceptable retained information, device access, external AI/cost policy, release acceptance and any archive cleanup | Gives a decision on a concrete proposal with visible consequences |
-| Codex, architect/reviewer | Product architecture, contracts, dependency gates, risk review, work orders and acceptance judgment | Maintains `Codex/` plans and records corrections after reviewing files/evidence |
-| OpenCode, implementer | Small complete implementation slices, synthetic fixtures, focused checks, code/docs and progress record | Updates `opencode/WORK_LOG.md` and `opencode/HANDOFF.json`; may choose next unblocked task |
+| Codex, planning/review partner | Complex architecture, contracts, risk review and suggested work | Maintains `Codex/` plans and offers corrections after reviewing evidence |
+| OpenCode, implementation agent | Selects and builds useful slices, makes routine design choices, checks code and records progress | Updates `opencode/WORK_LOG.md` and `opencode/HANDOFF.json`; can continue without Codex assignment or review |
 
-One task is active per agent workspace. OpenCode's ability to continue without waiting for a new Codex prompt is a **task-selection rule**, not authority to bypass an import, security or release gate. The handoff flag is a progress signal; review needs actual code, output and checks. A CLI session ending does not automatically restart itself.
+One bounded change is active per agent workspace. OpenCode can select useful work on its own and solve ordinary setup needs without a Codex prompt. Handoff flags are progress signals; review needs actual code, output and checks. A CLI session ending does not automatically restart itself. Personal-data, spending and release choices remain Rohan's.
 
 ## 2. Lifecycle for each feature or work package
 
@@ -31,7 +31,7 @@ This is an iterative SDLC: each phase produces a usable, checkable increment. Th
 
 Every backlog item or independent `OC-` task should state: **ID; user outcome; current evidence; scope and non-scope; dependency IDs; data classification; files/modules likely touched; exact contract changes; normal/empty/error flows; acceptance examples; focused checks; migration and rollback effect; unresolved decision; reviewer.** A large item is split before implementation when it spans unrelated boundaries or cannot be reviewed as one change.
 
-State sequence: `planned → ready → working → ready_for_review → accepted` or `changes_requested`; `blocked` preserves reason and permits other independent work. “Ready for review” does not mean accepted or safe for real data. The work log records delivered tasks even after the single `HANDOFF.json` flag moves to a newer task. Codex owns the acceptance record; OpenCode records implementation and checks.
+Possible state sequence: `planned → working → ready_for_review → accepted` or `changes_requested`; `blocked` records a specific obstacle but does not prevent other work. “Ready for review” does not mean safe for real data. The work log records delivered tasks even after the single `HANDOFF.json` flag moves to a newer task. Codex may record an independent review; OpenCode does not wait for that review to continue.
 
 **Definition of ready:** the work is bounded, prerequisites are met, synthetic fixtures exist or can be created, data permissions are known, and acceptance conditions include at least one adverse case. If a required product/privacy decision is open, the synthetic part may proceed but the real-data part is blocked.
 
@@ -95,4 +95,4 @@ After a long pause: restore a known-good backup in isolation, verify deletion jo
 
 Codex prepares a concrete option table and recommendation for each Rohan decision, including user effect, privacy/storage/cost consequence and reversible fallback. Rohan chooses once the proposal is reviewable; the answer is written to `Docs/DECISIONS.md` and linked from affected work. Until then use conservative synthetic defaults. OpenCode may continue independent tasks that do not depend on the unresolved choice.
 
-At present the open choices are: retained message/comment/third-party text and copied media; purpose/timing of archive removal; laptop-only versus remote access; optional cloud AI and spending; second source; and target runtime installation. These are **not** architecture gaps that require stopping all synthetic development.
+At present the open personal choices are: retained message/comment/third-party text and copied media; purpose/timing of archive removal; laptop-only versus remote access; optional cloud AI and spending; and second source. Ordinary local runtime installation is authorized. These open choices do not stop synthetic development or independent product work.

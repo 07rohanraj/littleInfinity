@@ -67,6 +67,8 @@ This agreement is a design proposal requiring approval, not a reinterpretation s
 
 ## What approval enables next
 
+Rohan has separately authorized OpenCode to choose project tasks and perform ordinary local development setup and synthetic scaffold work. The broader product/privacy baseline below remains pending; its approval is not required for those development steps.
+
 Approval accepts the baseline and allows creation of the local development scaffold, synthetic fixtures, migrations, and the first import/search/timeline slice. It does not authorize sending personal data to a cloud model, buying services, deploying publicly, or deleting archives.
 
 The following remain empirical checks, with an explicit response if they fail: actual export mappings, volume, machine memory, multilingual retrieval quality, and model answer quality. Failing a check changes the affected adapter or configuration first; a change to a major decision is brought back with evidence.

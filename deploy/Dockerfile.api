@@ -1,0 +1,5 @@
+# Placeholder Dockerfile (scaffold). Not built/tested in this task.
+FROM python:3.12-slim
+WORKDIR /app
+# Real setup: copy backend, install deps (uv/pip), copy apps/web build if served by API.
+CMD ["python", "-c", "print('api placeholder')"]

@@ -20,6 +20,7 @@ data/
 
 # Generated code and local tool state are never source files.
 __pycache__/
+*.egg-info/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/

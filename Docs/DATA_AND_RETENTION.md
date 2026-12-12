@@ -157,7 +157,7 @@ Status: synthetic contract prototype authorized by `IG-CONTRACT-024`. This is no
 - v2 record kinds are `event`, `collection_snapshot`, and `collection_membership`. A collection snapshot may carry the export's update time; membership has no fabricated member-add date.
 - Events preserve `source_time` (`value`, `unit`, `field`) alongside `occurred_at`, including second, millisecond, ISO-8601, date, and unknown units. `TimePrecision` adds `millisecond`; unknown action times remain explicit.
 - Events add `text_role` (`owner_candidate`, `owner_confirmed`, `other_message`, `shared_content`, `creator_caption`, `source_metadata`, `empty`), an optional `occurrence_index` for genuine repeats, namespaced `source_extension`, and typed media metadata (`media_type`, availability, selector, retained state).
-- Comments, likes, and saves require a typed `post` reference. Messages reject a post reference; like/save events reject a text role. Collection membership uses the same typed post reference.
+- Comments may have a null `post` when no verified post reference exists (never synthesized). Likes and saves require a typed `post` reference. Messages reject a post reference; like/save/comment events follow their role/post rules as defined in the contract. Collection membership uses the same typed post reference when present.
 - v2 records still require non-empty evidence IDs, and every evidence item must match the record's `source_id` and `source_record_id`. v1 JSON with v2 fields, v2 JSON with v1-only record versions, and unknown schema versions are rejected rather than reinterpreted.
 
 ## Identity, overlap, and attribution rules

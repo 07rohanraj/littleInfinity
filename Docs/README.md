@@ -6,6 +6,14 @@
 
 [Master product and architecture plan](PROJECT_MASTER_PLAN.md) is the build blueprint. [SDLC playbook](SDLC_PLAYBOOK.md) defines work-item, review, testing, security and release gates. These two documents connect the feature proposals to the execution queue.
 
+[Completion roadmap](PROJECT_COMPLETION_ROADMAP.md) audits OpenCode's current delivery and lists the remaining project work in order, with a check for closing each package.
+
+[Export value and ingestion plan](EXPORT_VALUE_AND_INGESTION_PLAN.md) inventories the available export families without copying personal content and proposes what each source could contribute, in priority order.
+
+[Notion document adapter design](NOTION_ADAPTER_DESIGN.md) turns one contrasting source candidate into a synthetic-first contract and acceptance plan without treating CSV rows as confirmed page duplicates.
+
+[Feature architecture handoff](FEATURE_ARCHITECTURE_HANDOFF.md) expands all eleven capabilities into behavior, evidence, failure and acceptance guidance for OpenCode. It records the 9 December generated-interpretation choice and points to decisions still needed for real data. The [EGM architectural review](Reviews/2026-12-06-EGM/README.md) contains the eight open contract findings and proposed wording.
+
 [Reference code standard](REFERENCE_CODE_STANDARD.md) identifies the external project patterns and coding conventions that implementers should adapt when the scaffold is built.
 
 [Whole-project task list](../Codex/TASK_BACKLOG.md) names the 56 known work packages from the current preview through the optional historical Twin, including dependencies and completion evidence. The active [work order](../Codex/WORK_ORDER.md) still decides what OpenCode is doing now.

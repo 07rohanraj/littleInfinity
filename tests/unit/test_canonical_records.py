@@ -210,6 +210,24 @@ class CanonicalRecordContractTests(unittest.TestCase):
         self.assertEqual(message.media[0].availability.value, "web_only")
         self.assertFalse(message.media[0].retained)
 
+    def test_v2_owner_confirmed_requires_self_and_user(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_msg_001":
+                record["text_role"] = "owner_confirmed"
+                record["actor_id"] = "other_v2"
+                record["author_role"] = "user"
+        with self.assertRaisesRegex(ValueError, "owner_confirmed text requires actor_id"):
+            Bundle.from_dict(raw)
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_msg_001":
+                record["text_role"] = "owner_confirmed"
+                record["actor_id"] = "self"
+                record["author_role"] = "other"
+        with self.assertRaisesRegex(ValueError, "owner_confirmed text requires actor_id"):
+            Bundle.from_dict(raw)
+
     def test_v2_repeated_occurrences_remain_distinct(self) -> None:
         bundle = self.parsed_v2_bundle()
         first = self.record_by_id(bundle, "rec_v2_msg_001")
@@ -227,6 +245,20 @@ class CanonicalRecordContractTests(unittest.TestCase):
                 record["post"] = None
         with self.assertRaisesRegex(ValueError, "post is required"):
             Bundle.from_dict(raw)
+
+    def test_v2_comment_posted_allows_missing_post(self) -> None:
+        raw = self.load_v2_fixture()
+        for record in raw["records"]:
+            if record["record_id"] == "rec_v2_comment_001":
+                record["post"] = None
+        bundle = Bundle.from_dict(raw)
+        comment = None
+        for record in bundle.records:
+            if record.record_id == "rec_v2_comment_001":
+                comment = record
+        self.assertIsNotNone(comment)
+        self.assertEqual(comment.event_type, "comment_posted")
+        self.assertIsNone(comment.post)
 
     def test_v2_message_rejects_post_reference(self) -> None:
         raw = self.load_v2_fixture()

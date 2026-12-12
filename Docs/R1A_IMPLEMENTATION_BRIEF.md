@@ -1,7 +1,7 @@
 # R1a implementation brief
 
 Date: 2026-11-29  
-Status: Decision-ready brief for Codex review. Not approved product scope, not a report of measured behavior. No code was written.
+Status: Historical decision-ready brief. Not approved product scope, not a report of measured behavior. No code was written for this brief. Later instructions allow OpenCode to select work and perform ordinary local setup without a new Codex order; older assignment/installation gates in this brief are superseded.
 
 This brief builds on the blocker inventory in [R1A_READINESS_REVIEW.md](R1A_READINESS_REVIEW.md) (MD1–MD11, C1–C5); it does not repeat that inventory. R1a is proposed in [DESIGN_REVIEW.md#L27](DESIGN_REVIEW.md#L27), [APPROVAL_PROPOSAL.md#L22](APPROVAL_PROPOSAL.md#L22), and [PRODUCT_BLUEPRINT.md#L32](PRODUCT_BLUEPRINT.md#L32). Architecture is delegated in [Codex/AGENT.md#L15](../Codex/AGENT.md#L15) and [ARCHITECTURE_AND_STACK.md](ARCHITECTURE_AND_STACK.md).
 

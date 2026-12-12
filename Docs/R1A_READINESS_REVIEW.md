@@ -3,6 +3,8 @@
 Date: 2026-11-29  
 Status: Document review only. No implementation started, no tests run, `Codex/` unchanged, `Data/` not inspected.
 
+**Historical note:** This review predates Rohan's later direction that OpenCode may select tasks independently and perform ordinary local development setup. Its statements that synthetic scaffold work requires a fresh owner/Codex assignment or install authorization are superseded by `Docs/DECISIONS.md` and current `AGENTS.md`. The real-data and release cautions remain relevant.
+
 ## Scope and method
 
 Reviewed [AGENTS.md](../AGENTS.md), [Codex/AGENT.md](../Codex/AGENT.md), [Codex/WORK_ORDER.md](../Codex/WORK_ORDER.md), [APPROVAL_PROPOSAL.md](APPROVAL_PROPOSAL.md), [DESIGN_REVIEW.md](DESIGN_REVIEW.md), and [DELIVERY_AND_RECOVERY.md](DELIVERY_AND_RECOVERY.md). Findings are document-level; no claim below is a benchmark or verified behavior.

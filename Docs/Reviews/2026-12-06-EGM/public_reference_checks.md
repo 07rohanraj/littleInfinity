@@ -1,0 +1,20 @@
+# Public technical reference checks
+
+Checked during the review begun 6 December 2026. These checks establish documented component capabilities, not installed compatibility, security certification or a Little Infinity benchmark. Only public technical URLs were requested; no personal export or private content was sent.
+
+| Topic | Evidence checked | Consequence for this review |
+| --- | --- | --- |
+| PostgreSQL lifecycle | The [official version policy](https://www.postgresql.org/support/versioning/) lists PostgreSQL 18 as supported through 14 November 2030; major upgrades require a migration procedure. | Retain the confirmed database family. Plan tested upgrades and supported minor updates; locks alone do not ensure long-term security. |
+| Vector retrieval | [pgvector's filtering guidance](https://github.com/pgvector/pgvector#filtering) explains that approximate-index filtering can leave fewer matching results; iterative scans trade more work for additional candidates. | Keep the planned exact-vector baseline and evaluate recall under actual source/date/privacy filters before adding HNSW. This is a recall issue, not permission to return unauthorized evidence. |
+| Embedding model | The [multilingual-E5-small model card](https://huggingface.co/intfloat/multilingual-e5-small) specifies 384 dimensions, query/passage prefixes, a 512-token input bound and MIT licensing. | The candidate fits the documented representation. Hindi/English mixed-language quality, latency and memory remain unmeasured. Pin model and tokenizer when this feature is introduced. |
+| Persistence library | [SQLAlchemy 2.1 documentation](https://docs.sqlalchemy.org/en/21/) identifies the 2.1 series as current at the check. | No version-family incompatibility was established by this check. The exact locked application combination still needs isolated PostgreSQL migration and transaction tests. |
+| Frontend build | [Vite's guide](https://vite.dev/guide/) documents modern Node requirements and static build output. | The selected frontend approach is plausible; the local frontend install/build and packaged runtime are separate gates. |
+| Backup erasure | [restic's retention guide](https://restic.readthedocs.io/en/stable/060_forget.html) distinguishes forgetting snapshots from pruning unreferenced data, notes prune-time locking, and recommends a repository check. | Keep recovery retention separate from scoped erasure and include prune time/space in operations. A removed snapshot reference is not proof that its bytes are gone. |
+| Optional generation price | The [GPT-6 Luna model page](https://developers.openai.com/api/docs/models/gpt-6-luna) lists standard uncached input/output rates of $0.10/$0.50 per million tokens at the check, with additional pricing conditions. | The existing ordinary-answer arithmetic is consistent: 8,000 input plus 1,000 output tokens costs $0.0013; 600 such answers costs $0.78 before retries, other fees and taxes. This is a scenario, not an observed bill or provider enablement. |
+| Provider retention | [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data) distinguishes application state, abuse-monitoring retention and feature-specific storage. | Preserve disabled-by-default cloud use. `store=false` does not establish zero retention; review the exact endpoint, model, caching and account controls before enabling personal requests. |
+
+## Capacity arithmetic, not a benchmark
+
+100,000 vectors × 384 dimensions × 4 bytes = 153,600,000 bytes (153.6 MB decimal) of numeric payload. Keeping old and replacement vector sets during validation doubles that payload alone to 307.2 MB. Neither number includes database tuple overhead, indexes, text, model weights, media, temporary dumps, restore copies or backups. RAM residency and disk use are different quantities.
+
+Total operating cost should account for storage growth, backup media, electricity, restore/upgrade work, parser maintenance and review effort as well as optional API tokens. No machine inventory, dependency installation, price purchase, benchmark, database migration or provider call was performed by this review.

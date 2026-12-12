@@ -1,7 +1,7 @@
 # Scaffold Runtime Plan
 
 Date: 2026-11-29  
-Status: `S2A-001` deliverable; `S2B-001` tool acquisition was attempted and is recorded in section 7. No tool was installed, no application code was created, and the architecture baseline is unchanged.
+Status: `S2A-001` historical feasibility plan; `S2B-001` tool acquisition was attempted and is recorded in section 7. Rohan has since authorized ordinary local development setup. Recheck tool versions and availability before use; this inventory is historical, not a reason to pause the scaffold.
 
 ## 1. Local runtime inventory
 
@@ -19,11 +19,11 @@ All version/path checks were read-only. No credentials, `Data/`, or personal dir
 
 Use an **isolated, baseline-matching toolchain**, not the current PATH defaults. Keep all runtime installs outside Git and avoid global PATH changes.
 
-- Install/obtain `uv` **0.13.10** from the official installer, with owner approval. Use `uv python install 3.13.18` and a committed `backend/.python-version` containing `3.13.18`.
-- Install Node.js **24.22.3 LTS** for Windows x64 from the official release artifact, with owner approval; it carries npm **11.19.1**. Keep `apps/web/.nvmrc` at `24.22.3` and add matching `engines` in `package.json`.
-- Generate and commit `backend/uv.lock` with `uv` 0.13.10 and `apps/web/package-lock.json` with npm 11.19.1. Subsequent installs use `uv sync --frozen`, `uv run --frozen`, and `npm ci`.
+- Obtain a current compatible `uv` from its official distribution as ordinary local development setup; use it to install a compatible Python 3.13 runtime in a user-scoped location. Verify the available patch release before pinning `backend/.python-version` and the lockfile.
+- Obtain a current compatible Node.js 24 LTS runtime as ordinary local development setup. Verify its npm version before pinning `apps/web/.nvmrc`, `engines`, and the lockfile.
+- Generate `backend/uv.lock` and `apps/web/package-lock.json` with the recorded compatible tools. Keep them in the repository for a later authorized commit. Subsequent installs use `uv sync --frozen`, `uv run --frozen`, and `npm ci`.
 - Do **not** use Python 3.12.10 or Node 22.16.0/npm 10.9.2 to create committed lockfiles. Those versions are technically compatible with the selected packages, but using them would silently downgrade the delegated baseline and create a Windows-only scaffold claim.
-- The temporary fallback is to do **no scaffold work** until the owner authorizes the isolated tools. A throwaway smoke rehearsal with existing versions may be discussed separately, but it must not produce release lockfiles, CI configuration, or a claim that the baseline runs locally.
+- If one installer or runtime is unavailable, continue independent scaffold pieces and record the incomplete check. Do not claim a locked, runnable baseline until the required versions work together.
 
 Reason and reproducibility implications:
 
@@ -31,7 +31,7 @@ Reason and reproducibility implications:
 - Node 24.22.3 is an official LTS security release and satisfies Vite 8's Node engine constraint (`^20.19.0 || >=22.12.0`). Using Node 22.16.0 would satisfy Vite's engine but would not match `Docs/ARCHITECTURE_AND_STACK.md:37`.
 - `uv.lock` is universal/cross-platform and should be committed; `.venv` should not be committed. `package-lock.json` plus `npm ci` gives the frontend equivalent frozen-install behavior. No floating `latest` tags belong in the scaffold.
 - Linux release work remains outside S2b. Later deployment files must pin image digests and use the same lockfiles; Docker is not needed for the first health shell.
-- If the baseline must change, Codex/owner approval is required before editing `Docs/ARCHITECTURE_AND_STACK.md`: Python-related entries would move from 3.13 to an explicit Python 3.12.10 fallback at lines 28 and 37; Node/npm entries would move from Node 24 LTS to 22.16.0/npm 10.9.2 at lines 26 and 37; PostgreSQL would change from 18 to 17.2 at line 30 only if database work is introduced. `Docs/APPROVAL_PROPOSAL.md` P03 would also need an amendment. No such change is proposed here.
+- If measured compatibility requires a different runtime family, document the evidence and migration/recovery effect in `Docs/ARCHITECTURE_AND_STACK.md` and `Docs/DECISIONS.md`. Do not silently downgrade the selected baseline merely because an older executable happens to be on PATH. Rohan's confirmed PostgreSQL choice remains in force.
 
 ## 3. Exact minimal dependencies and lockfile method
 
@@ -207,13 +207,12 @@ Manual UI check: open `http://127.0.0.1:5173`, confirm the connected state and t
 
 These commands are proposals only; none were run in S2A-001.
 
-## 5. Blockers and reversible default
+## 5. Current setup direction
 
-- **Owner authorization is required before S2b** to obtain `uv` 0.13.10, managed CPython 3.13.18, and Node 24.22.3/npm 11.19.1. These can be user-local and removable; no elevated system install is required for the recommended path, but `AGENTS.md` forbids installing tools without explicit permission.
-- Reversible default: if authorization is withheld, make no installs and do not start the scaffold. Keep the architecture and lockfiles untouched. Delete-only cleanup of user-local tool directories, `.venv/`, and `node_modules/` remains possible if authorization is later granted and withdrawn.
-- MD11 remains unresolved. The S2b proposal follows `Docs/R1A_IMPLEMENTATION_BRIEF.md` and defers PostgreSQL, migrations, and the worker; health reports `database: not_configured` and `worker: not_configured`. If Codex reverses MD11, this proposal must be reworked before implementation.
+- Rohan authorizes ordinary local toolchain and dependency setup for this project. Prefer user-scoped, removable tools and follow any platform approval prompt. Version examples above are historical research; verify current compatibility before pinning.
+- The original S2b proposal defers PostgreSQL, migrations, and the worker; health reports `database: not_configured` and `worker: not_configured`. OpenCode may choose a larger bounded scaffold slice if it can verify the added isolated database behavior.
 - Docker daemon unavailability is not an S2b blocker; containers are deferred. It will block deployment verification later.
-- PostgreSQL 18 absence is not an S2b blocker because no database is introduced. It will block a Codex-approved database slice.
+- PostgreSQL 18 absence need not stop the API/web shell. For a database slice, obtain a compatible isolated test instance or use a documented development setup; do not migrate a personal database as a setup shortcut.
 - No source-code change can make the current Python 3.12.10/Node 22.16.0 path claim the delegated Python 3.13/Node 24 baseline without an explicit architecture amendment.
 
 ## 6. Sources checked on 2026-11-29

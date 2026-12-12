@@ -4,6 +4,22 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 ## Confirmed
 
+### 2026-12-09 — Generated interpretations are usable without per-item confirmation
+
+**Decision from Rohan:** AI answers and interpretations may be used when shown; Rohan does not have to confirm each one first. If Rohan rejects an interpretation, the application must reconsider any saved insight, link, goal or other conclusion that depended on it. Preserve the difference between source evidence and generated interpretation, and show the latter's provenance and uncertainty. Rejection changes derived conclusions, not the original source record.
+
+**Scope:** This settles the per-item confirmation question raised by EGM finding M3. It does not enable a cloud provider, approve a retained personal-data category, set a budget, or waive citation and privacy checks. The precise support-check and invalidation contracts remain design work before generated answers are released.
+
+**Deletion preference expressed:** Rohan wants deletion to use little space and described two acceptable intents: keep only minimal information needed to know an item was deleted, or remove it fully when requested. The default deletion mode and recovery behavior are still open; see `Docs/FEATURE_ARCHITECTURE_HANDOFF.md` and the EGM review. This paragraph records a preference, not approval of a particular backup-erasure mechanism.
+
+### 2026-12-03 — OpenCode may choose work and set up local development tools
+
+**Decision from Rohan:** OpenCode may take work directly from Rohan, the project plans, or its own judgment. Codex supplies architecture ideas, task briefs and review feedback; Codex assignment or acceptance is not required before OpenCode starts or continues useful work. A blocked task does not make the entire project idle.
+
+**Development authority:** Ordinary local toolchain and dependency setup needed for the project is authorized, including compatible Python/Node/uv tools, lockfiles, and isolated synthetic database checks. Prefer user-scoped, reversible setup and follow platform approval requirements. OpenCode records what it changed and verified.
+
+**Still separate choices:** This does not choose which real personal fields to retain, authorize a new `Data/` source, send personal content to external AI, spend money, delete source archives, publish/deploy externally, or change Git history. The confirmed PostgreSQL and source-neutral import choices remain in force.
+
 ### 2026-11-27 — Keep project documentation in `Docs/`
 
 **Decision:** Store project documents in the repository’s `Docs/` folder and record confirmed decisions in this log.
