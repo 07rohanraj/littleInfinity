@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -30,7 +32,7 @@ class MaxAttemptsTests(unittest.TestCase):
         with db_session() as session:
             claimed = claim_next_job(session, worker_id="w1", lease_seconds=30)
             assert claimed is not None
-            mark_job_retryable(session, claimed.id, error_code="temp")
+            mark_job_retryable(session, claimed.id, error_code="temp", claim_token=session.get(Job, claimed.id).claim_token)
         with db_session() as session:
             claimed2 = claim_next_job(session, worker_id="w2", lease_seconds=30)
             self.assertIsNone(claimed2)

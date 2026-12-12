@@ -16,7 +16,7 @@ import threading
 from typing import Callable
 
 from littleinfinity.jobs import registry
-from littleinfinity.jobs.errors import RetryableJobError
+from littleinfinity.jobs.errors import LostJobClaim, RetryableJobError
 from littleinfinity.jobs.service import (
     claim_next_job,
     mark_cancel_requested_pending_failed,
@@ -124,6 +124,7 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
             mark_job_failed(session, job.id, error_code="no_handler", worker_id=wid, claim_token=job.claim_token)
         logger.warning("job_failed_no_handler job_id=%s job_type=%s", job.id, job.job_type)
         return "no_handler"
+    attempt_token = job.claim_token
     stop = threading.Event()
     heartbeat = _start_lease_heartbeat(job_id=job.id, worker_id=wid, claim_token=job.claim_token, lease_seconds=lease, stop=stop)
     try:
@@ -134,23 +135,31 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
             job2 = get_job(session, job.id)
             if job2 is None:
                 return "missing_job"
+            if job2.claim_token != attempt_token or job2.claimed_by != wid or job2.status != "running":
+                return "lost_claim"
             if job2.cancel_requested_at is not None:
-                mark_job_failed(session, job2.id, error_code="cancel_requested", worker_id=wid, claim_token=job2.claim_token)
+                mark_job_failed(session, job2.id, error_code="cancel_requested", worker_id=wid, claim_token=attempt_token)
                 return "cancelled"
             handler(session, job2)
             session.commit()  # ensure handler commits if it used session; best effort
+    except LostJobClaim:
+        return "lost_claim"
     except RetryableJobError as e:
         with db_session() as session:
             from littleinfinity.jobs.service import get_job as _get
 
             current = _get(session, job.id)
-            if current is not None and current.cancel_requested_at is not None:
-                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
+            if current is None:
+                return "missing_job"
+            if current.claim_token != attempt_token or current.claimed_by != wid:
+                return "lost_claim"
+            if current.cancel_requested_at is not None:
+                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=attempt_token)
                 return "cancelled"
             if current is not None and current.attempts >= current.max_attempts:
-                mark_job_failed(session, job.id, error_code=e.code, worker_id=wid, claim_token=current.claim_token)
+                mark_job_failed(session, job.id, error_code=e.code, worker_id=wid, claim_token=attempt_token)
                 return "failed"
-            mark_job_retryable(session, job.id, error_code=e.code, worker_id=wid, claim_token=current.claim_token)
+            mark_job_retryable(session, job.id, error_code=e.code, worker_id=wid, claim_token=attempt_token)
         logger.warning("job_retryable job_id=%s code=%s", job.id, e.code)
         return "retryable"
     except Exception as exc:  # noqa: BLE001
@@ -158,10 +167,14 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
             from littleinfinity.jobs.service import get_job as _get
 
             current = _get(session, job.id)
-            if current is not None and current.cancel_requested_at is not None:
-                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
+            if current is None:
+                return "missing_job"
+            if current.claim_token != attempt_token or current.claimed_by != wid:
+                return "lost_claim"
+            if current.cancel_requested_at is not None:
+                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=attempt_token)
                 return "cancelled"
-            mark_job_failed(session, job.id, error_code="handler_exception", worker_id=wid, claim_token=current.claim_token)
+            mark_job_failed(session, job.id, error_code="handler_exception", worker_id=wid, claim_token=attempt_token)
         # Redacted: do not log exception message/trace (may contain secrets/PII).
         logger.error("job_failed job_id=%s error_type=%s", job.id, type(exc).__name__)
         return "failed"
@@ -176,11 +189,11 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
         if current is None:
             return "missing_after_done"
         if current.cancel_requested_at is not None:
-            mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
+            mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=attempt_token)
             return "cancelled"
         if current.status in ("done", "failed"):
             return current.status
-        marked = mark_job_done(session, job.id, worker_id=wid, claim_token=current.claim_token)
+        marked = mark_job_done(session, job.id, worker_id=wid, claim_token=attempt_token)
         if marked is None:
             return "not_marked_done"
     return "done"

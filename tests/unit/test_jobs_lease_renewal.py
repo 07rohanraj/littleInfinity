@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -31,11 +33,11 @@ class LeaseRenewalTests(unittest.TestCase):
             assert claimed is not None
             job_id = claimed.id
         with db_session() as session:
-            out = renew_job_lease(session, job_id, worker_id="other", lease_seconds=60)
+            out = renew_job_lease(session, job_id, worker_id="other", lease_seconds=60, claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNone(out)
         now = datetime.now(timezone.utc) + timedelta(seconds=5)
         with db_session() as session:
-            out = renew_job_lease(session, job_id, worker_id="w1", lease_seconds=60, now=now)
+            out = renew_job_lease(session, job_id, worker_id="w1", lease_seconds=60, now=now, claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNotNone(out)
         with db_session() as session:
             job = get_job(session, job_id)

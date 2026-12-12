@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -31,7 +33,7 @@ class WorkerHandlerMarksFailedTests(unittest.TestCase):
 
     def test_handler_failed_not_overwritten_by_done(self) -> None:
         def handler(session, job):
-            mark_job_failed(session, job.id, error_code="handler_failed")
+            mark_job_failed(session, job.id, error_code="handler_failed", claim_token=session.get(Job, job.id).claim_token)
         registry.register_handler("h.fail", handler)
         with db_session() as session:
             job = create_job(session, job_type="h.fail", idempotency_key="k-hf")

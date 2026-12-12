@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -27,8 +29,10 @@ class ClaimTerminalGuardTests(unittest.TestCase):
         with db_session() as session:
             done = create_job(session, job_type="t", idempotency_key="k-done-claim")
             failed = create_job(session, job_type="t", idempotency_key="k-failed-claim")
-            mark_job_done(session, done.id)
-            mark_job_failed(session, failed.id, error_code="x")
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="fixture-worker", lease_seconds=60)
+            mark_job_done(session, done.id, claim_token=session.get(Job, done.id).claim_token)
+            mark_job_failed(session, failed.id, error_code="x", claim_token=session.get(Job, failed.id).claim_token)
         with db_session() as session:
             claimed = claim_next_job(session, worker_id="w1", lease_seconds=30)
             self.assertIsNone(claimed)

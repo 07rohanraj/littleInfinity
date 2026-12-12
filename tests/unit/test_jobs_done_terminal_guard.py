@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -27,9 +29,9 @@ class DoneTerminalGuardTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-failed-done")
             job_id = job.id
-            mark_job_failed(session, job_id, error_code="boom")
+            mark_job_failed(session, job_id, error_code="boom", claim_token=session.get(Job, job_id).claim_token)
         with db_session() as session:
-            out = mark_job_done(session, job_id)
+            out = mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token)
             assert out is not None
             self.assertEqual(out.status, "failed")
-            self.assertEqual(out.last_error_code, "boom")
+            self.assertEqual(out.last_error_code, "unknown_error")

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -44,7 +46,9 @@ class JobCancelApiEdgeTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-done-api")
             job_id = job.id
-            mark_job_done(session, job_id)
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="fixture-worker", lease_seconds=60)
+            mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token)
         with self._client() as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             resp = client.post(

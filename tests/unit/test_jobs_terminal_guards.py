@@ -30,12 +30,14 @@ class TerminalGuardTests(unittest.TestCase):
             create_job(session, job_type="t", idempotency_key="k-term")
             job_id = session.execute(select(Job.id)).scalar_one()
         with db_session() as session:
-            self.assertIsNotNone(mark_job_done(session, job_id))
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="fixture-worker", lease_seconds=60)
+            self.assertIsNotNone(mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token))
         with db_session() as session:
-            out = mark_job_failed(session, job_id, error_code="x")
+            out = mark_job_failed(session, job_id, error_code="x", claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNotNone(out)
             self.assertEqual(out.status, "done")
         with db_session() as session:
-            out = mark_job_retryable(session, job_id, error_code="x")
+            out = mark_job_retryable(session, job_id, error_code="x", claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNotNone(out)
             self.assertEqual(out.status, "done")

@@ -1,6 +1,8 @@
 """Unit tests for JOBS-001 minimal job helpers (SQLite)."""
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import unittest
 
 from sqlalchemy import create_engine
@@ -63,7 +65,7 @@ class JobsServiceTests(unittest.TestCase):
             self.assertEqual(claimed.id, job.id)
             self.assertEqual(claimed.status, "running")
             self.assertEqual(claimed.attempts, 1)
-            marked = mark_job_done(session, claimed.id)
+            marked = mark_job_done(session, claimed.id, claim_token=session.get(Job, claimed.id).claim_token)
             self.assertIsNotNone(marked)
             assert marked is not None
             self.assertEqual(marked.status, "done")
@@ -71,21 +73,21 @@ class JobsServiceTests(unittest.TestCase):
     def test_mark_job_failed_sets_fields(self) -> None:
         with self.SessionLocal() as session:
             job = create_job(session, job_type="t", idempotency_key="f1")
-            out = mark_job_failed(session, job.id, error_code="boom", error_detail="d")
+            out = mark_job_failed(session, job.id, error_code="boom", error_detail="d", claim_token=session.get(Job, job.id).claim_token)
             self.assertIsNotNone(out)
             assert out is not None
             self.assertEqual(out.status, "failed")
-            self.assertEqual(out.last_error_code, "boom")
+            self.assertEqual(out.last_error_code, "unknown_error")
             self.assertEqual(out.claimed_by, None)
 
     def test_mark_job_retryable_sets_pending(self) -> None:
         with self.SessionLocal() as session:
             job = create_job(session, job_type="t", idempotency_key="r1")
-            out = mark_job_retryable(session, job.id, error_code="later")
+            out = mark_job_retryable(session, job.id, error_code="later", claim_token=session.get(Job, job.id).claim_token)
             self.assertIsNotNone(out)
             assert out is not None
             self.assertEqual(out.status, "pending")
-            self.assertEqual(out.last_error_code, "later")
+            self.assertEqual(out.last_error_code, "retry")
 
 
 if __name__ == "__main__":

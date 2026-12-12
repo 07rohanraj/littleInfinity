@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from sqlalchemy import select
 
 from littleinfinity.jobs.handlers.health_ping import handle_health_ping
-from littleinfinity.jobs.service import create_job
+from littleinfinity.jobs.service import claim_next_job, create_job
 from littleinfinity.storage.database import db_session, get_engine, reset_engine_for_tests
 from littleinfinity.storage.models import Base, HealthPingRecord
 
@@ -30,6 +30,7 @@ class HealthPingIdempotentTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="jobs.health_ping", idempotency_key="hp-idem")
             job_id = job.id
+            claim_next_job(session, worker_id="test", lease_seconds=300)
         with db_session() as session:
             job = session.get(type(job), job_id)
             assert job is not None

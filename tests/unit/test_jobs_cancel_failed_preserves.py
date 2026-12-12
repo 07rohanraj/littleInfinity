@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -27,7 +29,7 @@ class CancelPreserveTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-cancel-fail")
             mark_cancel_requested(session, job)
-            out = mark_job_failed(session, job.id, error_code="boom")
+            out = mark_job_failed(session, job.id, error_code="boom", claim_token=session.get(Job, job.id).claim_token)
             assert out is not None
             self.assertIsNotNone(out.cancel_requested_at)
             self.assertEqual(out.status, "failed")

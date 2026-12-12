@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -32,5 +34,5 @@ class LeaseCancelGuardTests(unittest.TestCase):
             mark_cancel_requested(session, claimed)
             job_id = claimed.id
         with db_session() as session:
-            out = renew_job_lease(session, job_id, worker_id="w1", lease_seconds=300)
+            out = renew_job_lease(session, job_id, worker_id="w1", lease_seconds=300, claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNone(out)

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -31,7 +33,7 @@ class ExhaustedReaperLimitTests(unittest.TestCase):
                 create_job(session, job_type="t", idempotency_key=f"k-exh-lim-{i}", max_attempts=1)
                 claimed = claim_next_job(session, worker_id="w1", lease_seconds=30)
                 assert claimed is not None
-                mark_job_retryable(session, claimed.id, error_code="temp")
+                mark_job_retryable(session, claimed.id, error_code="temp", claim_token=session.get(Job, claimed.id).claim_token)
                 ids.append(claimed.id)
         with db_session() as session:
             n = mark_exhausted_jobs_failed(session, limit=1)

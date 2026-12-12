@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -35,10 +37,12 @@ class ExhaustedReaperGuardTests(unittest.TestCase):
         with db_session() as session:
             done = create_job(session, job_type="t", idempotency_key="k-done", max_attempts=1)
             done_id = done.id
-            mark_job_done(session, done_id)
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="fixture-worker", lease_seconds=60)
+            mark_job_done(session, done_id, claim_token=session.get(Job, done_id).claim_token)
             failed = create_job(session, job_type="t", idempotency_key="k-failed", max_attempts=1)
             failed_id = failed.id
-            mark_job_failed(session, failed_id, error_code="x")
+            mark_job_failed(session, failed_id, error_code="x", claim_token=session.get(Job, failed_id).claim_token)
             running = create_job(session, job_type="t", idempotency_key="k-running", max_attempts=1)
             running_id = running.id
             claimed = claim_next_job(session, worker_id="w1", lease_seconds=30)

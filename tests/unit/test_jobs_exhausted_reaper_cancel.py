@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -37,7 +39,7 @@ class ExhaustedReaperCancelTests(unittest.TestCase):
             claimed = claim_next_job(session, worker_id="w1", lease_seconds=30)
             assert claimed is not None
             job_id = claimed.id
-            mark_job_retryable(session, job_id, error_code="temp")
+            mark_job_retryable(session, job_id, error_code="temp", claim_token=session.get(Job, job_id).claim_token)
         with db_session() as session:
             job2 = get_job(session, job_id)
             assert job2 is not None

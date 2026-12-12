@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -25,22 +27,20 @@ class JobServiceEdgeTests(unittest.TestCase):
 
     def test_mark_done_missing_returns_none(self) -> None:
         with db_session() as session:
-            self.assertIsNone(mark_job_done(session, "missing"))
+            self.assertIsNone(mark_job_done(session, "missing", claim_token="synthetic-missing-token"))
 
     def test_renew_missing_returns_none(self) -> None:
         with db_session() as session:
-            self.assertIsNone(renew_job_lease(session, "missing", worker_id="w", lease_seconds=30))
+            self.assertIsNone(renew_job_lease(session, "missing", worker_id="w", lease_seconds=30, claim_token="synthetic-missing-token"))
 
     def test_mark_done_happy_path_clears_claim(self) -> None:
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-done")
-            job.status = "running"
-            job.claimed_by = "w1"
-            session.add(job)
-            session.commit()
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="w1", lease_seconds=60)
             job_id = job.id
         with db_session() as session:
-            out = mark_job_done(session, job_id)
+            out = mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNotNone(out)
         with db_session() as session:
             job2 = get_job(session, job_id)

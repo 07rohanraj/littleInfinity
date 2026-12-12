@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -31,7 +33,7 @@ class RetryableCancelTests(unittest.TestCase):
             mark_cancel_requested(session, claimed)
             job_id = claimed.id
         with db_session() as session:
-            mark_job_retryable(session, job_id, error_code="temp")
+            mark_job_retryable(session, job_id, error_code="temp", claim_token=session.get(Job, job_id).claim_token)
         with db_session() as session:
             job = get_job(session, job_id)
             assert job is not None

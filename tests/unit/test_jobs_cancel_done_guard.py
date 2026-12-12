@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -32,7 +34,7 @@ class CancelDoneGuardTests(unittest.TestCase):
             assert job is not None
             mark_cancel_requested(session, job)
         with db_session() as session:
-            out = mark_job_done(session, job_id)
+            out = mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token)
             self.assertIsNone(out)
         with db_session() as session:
             job2 = get_job(session, job_id)

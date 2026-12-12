@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from littleinfinity.storage.models import Job
+
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -28,7 +30,9 @@ class CancelTerminalNoopTests(unittest.TestCase):
             job = create_job(session, job_type="t", idempotency_key="k-done-cancel")
             job_id = job.id
         with db_session() as session:
-            marked = mark_job_done(session, job_id)
+            from littleinfinity.jobs.service import claim_next_job
+            claim_next_job(session, worker_id="fixture-worker", lease_seconds=60)
+            marked = mark_job_done(session, job_id, claim_token=session.get(Job, job_id).claim_token)
             assert marked is not None
             out = mark_cancel_requested(session, marked)
             self.assertEqual(out.status, "done")
@@ -45,7 +49,7 @@ class CancelTerminalNoopTests(unittest.TestCase):
             job = create_job(session, job_type="t", idempotency_key="k-failed-cancel")
             job_id = job.id
         with db_session() as session:
-            failed = mark_job_failed(session, job_id, error_code="boom")
+            failed = mark_job_failed(session, job_id, error_code="boom", claim_token=session.get(Job, job_id).claim_token)
             assert failed is not None
             out = mark_cancel_requested(session, failed)
             self.assertEqual(out.status, "failed")
