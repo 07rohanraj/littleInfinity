@@ -1,0 +1,126 @@
+"""Mappings for the existing vault scaffold and retained document evidence."""
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .models import Base
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class VaultConflict(ValueError):
+    """Safe conflict code without personal source values."""
+
+
+def lock_account(session: Session, aid: str) -> "SourceAccount":
+    account = session.scalar(select(SourceAccount).where(SourceAccount.id == aid).with_for_update().execution_options(populate_existing=True))
+    if account is None:
+        raise VaultConflict("account_missing")
+    return account
+
+
+class SourceAccount(Base):
+    __tablename__ = "source_accounts"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(64))
+    external_account_key: Mapped[str] = mapped_column(String(255))
+    display_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    policy_epoch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    corpus_epoch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    __table_args__ = (UniqueConstraint("provider", "external_account_key", name="uq_source_accounts_provider_key"),)
+
+
+class ImportBatch(Base):
+    __tablename__ = "import_batches"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source_account_id: Mapped[str | None] = mapped_column(ForeignKey("source_accounts.id"))
+    parser_version: Mapped[str] = mapped_column(String(128))
+    policy_version: Mapped[str | None] = mapped_column(String(128))
+    status: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    manifest_digest: Mapped[str | None] = mapped_column(String(64))
+    policy_epoch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    expected_units: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class SourceFile(Base):
+    __tablename__ = "source_files"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    import_batch_id: Mapped[str] = mapped_column(ForeignKey("import_batches.id"))
+    relative_path: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    file_kind: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    disposition: Mapped[str | None] = mapped_column(String(32))
+    # Unsupported input is retained here until a canonical mapping exists.
+    raw_bytes: Mapped[bytes | None] = mapped_column(LargeBinary)
+
+
+class SourceRecord(Base):
+    __tablename__ = "source_records"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    import_batch_id: Mapped[str] = mapped_column(ForeignKey("import_batches.id"))
+    source_account_id: Mapped[str | None] = mapped_column(ForeignKey("source_accounts.id"))
+    source_record_key: Mapped[str] = mapped_column(Text)
+    source_kind: Mapped[str] = mapped_column(String(64))
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    time_precision: Mapped[str | None] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    active_revision: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    excluded: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    __table_args__ = (UniqueConstraint("source_account_id", "source_record_key", name="uq_source_records_account_key"),)
+
+
+class SourceEvidence(Base):
+    __tablename__ = "source_evidences"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source_record_id: Mapped[str] = mapped_column(ForeignKey("source_records.id"))
+    selector: Mapped[str] = mapped_column(Text)
+    checksum: Mapped[str | None] = mapped_column(String(128))
+    transform_version: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    revision: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    raw_bytes: Mapped[bytes | None] = mapped_column(LargeBinary)
+    text: Mapped[str | None] = mapped_column(Text)
+    title: Mapped[str | None] = mapped_column(Text)
+    author_role: Mapped[str] = mapped_column(String(32), default="unknown", server_default="unknown")
+
+
+class VaultChange(Base):
+    __tablename__ = "vault_changes"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("source_accounts.id"), index=True)
+    record_id: Mapped[str] = mapped_column(ForeignKey("source_records.id"))
+    corpus_epoch: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class DerivedArtifact(Base):
+    __tablename__ = "derived_artifacts"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey("source_accounts.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[str] = mapped_column(Text)
+    recipe: Mapped[str] = mapped_column(String(128))
+    policy_epoch: Mapped[int] = mapped_column(Integer)
+    corpus_epoch: Mapped[int] = mapped_column(Integer)
+    rejected: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
+class ArtifactEvidence(Base):
+    __tablename__ = "artifact_evidence"
+    artifact_id: Mapped[str] = mapped_column(ForeignKey("derived_artifacts.id"), primary_key=True)
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("source_evidences.id"), primary_key=True)
+
+
+class ArtifactDependency(Base):
+    __tablename__ = "artifact_dependencies"
+    parent_id: Mapped[str] = mapped_column(ForeignKey("derived_artifacts.id"), primary_key=True)
+    child_id: Mapped[str] = mapped_column(ForeignKey("derived_artifacts.id"), primary_key=True, index=True)

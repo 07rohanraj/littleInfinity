@@ -57,6 +57,15 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(title=APP_TITLE, version="0.1.0", docs_url="/docs", redoc_url=None, lifespan=lifespan)
+    from .documents import router as documents_router
+    app.include_router(documents_router)
+
+    @app.middleware("http")
+    async def document_cache_policy(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/v1/documents"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.get("/api/v1/health", tags=["health"])
     def health(resp: Response) -> dict[str, str]:
