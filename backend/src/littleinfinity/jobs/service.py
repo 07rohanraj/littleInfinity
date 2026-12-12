@@ -131,6 +131,7 @@ def mark_exhausted_jobs_failed(session: Session, *, now: datetime | None = None,
     for job in rows:
         job.status = "failed"
         job.claimed_by = None
+        job.claim_token = None
         job.lease_expires_at = None
         job.heartbeat_at = None
         job.last_error_code = "max_attempts_exhausted"
@@ -162,6 +163,7 @@ def mark_cancel_requested_pending_failed(
     for job in rows:
         job.status = "failed"
         job.claimed_by = None
+        job.claim_token = None
         job.lease_expires_at = None
         job.heartbeat_at = None
         job.last_error_code = "cancel_requested"
@@ -216,6 +218,7 @@ def claim_next_job(
         if (job.attempts or 0) >= (job.max_attempts or 0) and job.cancel_requested_at is None:
             job.status = "failed"
             job.claimed_by = None
+            job.claim_token = None
             job.lease_expires_at = None
             job.heartbeat_at = None
             job.last_error_code = "max_attempts_exhausted"
@@ -227,6 +230,7 @@ def claim_next_job(
         # expired running: reclaim for retry/terminalization; cancel_requested is handled by worker.
     job.status = "running"
     job.claimed_by = worker_id
+    job.claim_token = uuid.uuid4().hex
     job.lease_expires_at = now + timedelta(seconds=lease_seconds)
     job.heartbeat_at = now
     job.attempts = (job.attempts or 0) + 1
@@ -237,17 +241,22 @@ def claim_next_job(
     return job
 
 
-def mark_job_done(session: Session, job_id: str) -> Job | None:
+def mark_job_done(session: Session, job_id: str, *, worker_id: str | None = None, claim_token: str | None = None) -> Job | None:
     """Mark job done. Caller must have committed all handler effects first."""
     job = session.get(Job, job_id)
     if job is None:
         return None
     if job.status in ("done", "failed"):
         return job
+    if worker_id is not None and (job.status != "running" or job.claimed_by != worker_id):
+        return None
+    if claim_token is not None and job.claim_token != claim_token:
+        return None
     if job.cancel_requested_at is not None:
         return None
     job.status = "done"
     job.claimed_by = None
+    job.claim_token = None
     job.lease_expires_at = None
     job.heartbeat_at = None
     job.cancel_requested_at = None
@@ -267,6 +276,8 @@ def mark_job_failed(
     *,
     error_code: str,
     error_detail: str | None = None,
+    worker_id: str | None = None,
+    claim_token: str | None = None,
 ) -> Job | None:
     """Mark job permanently failed (redacted fields). Commits."""
     job = session.get(Job, job_id)
@@ -274,9 +285,14 @@ def mark_job_failed(
         return None
     if job.status in ("done", "failed"):
         return job
+    if worker_id is not None and (job.status != "running" or job.claimed_by != worker_id):
+        return None
+    if claim_token is not None and job.claim_token != claim_token:
+        return None
     now = _utcnow()
     job.status = "failed"
     job.claimed_by = None
+    job.claim_token = None
     job.lease_expires_at = None
     job.heartbeat_at = None
     job.last_error_code = (error_code or "unknown_error")[:128]
@@ -296,6 +312,8 @@ def mark_job_retryable(
     *,
     error_code: str,
     error_detail: str | None = None,
+    worker_id: str | None = None,
+    claim_token: str | None = None,
 ) -> Job | None:
     """Return job to pending for retry (after attempt already incremented at claim). Commits."""
     job = session.get(Job, job_id)
@@ -303,10 +321,15 @@ def mark_job_retryable(
         return None
     if job.status in ("done", "failed"):
         return job
+    if worker_id is not None and (job.status != "running" or job.claimed_by != worker_id):
+        return None
+    if claim_token is not None and job.claim_token != claim_token:
+        return None
     now = _utcnow()
     if job.cancel_requested_at is not None:
         job.status = "failed"
         job.claimed_by = None
+        job.claim_token = None
         job.lease_expires_at = None
         job.heartbeat_at = None
         job.last_error_code = "cancel_requested"
@@ -320,6 +343,7 @@ def mark_job_retryable(
     if job.attempts >= job.max_attempts:
         job.status = "failed"
         job.claimed_by = None
+        job.claim_token = None
         job.lease_expires_at = None
         job.heartbeat_at = None
         job.last_error_code = "max_attempts_exhausted"
@@ -332,6 +356,7 @@ def mark_job_retryable(
         return job
     job.status = "pending"
     job.claimed_by = None
+    job.claim_token = None
     job.lease_expires_at = None
     job.heartbeat_at = None
     job.last_error_code = (error_code or "retry")[:128]
@@ -350,6 +375,7 @@ def renew_job_lease(
     job_id: str,
     *,
     worker_id: str,
+    claim_token: str | None = None,
     lease_seconds: int,
     now: datetime | None = None,
 ) -> Job | None:
@@ -358,6 +384,8 @@ def renew_job_lease(
     if job is None:
         return None
     if job.status != "running" or job.claimed_by != worker_id:
+        return None
+    if claim_token is not None and job.claim_token != claim_token:
         return None
     if job.cancel_requested_at is not None:
         return None

@@ -81,14 +81,20 @@ def _exit_when_idle() -> bool:
     return os.environ.get("LI_WORKER_EXIT_WHEN_IDLE") == "1"
 
 
-def _start_lease_heartbeat(*, job_id: str, worker_id: str, lease_seconds: int, stop: threading.Event) -> threading.Thread:
+def _start_lease_heartbeat(*, job_id: str, worker_id: str, claim_token: str | None, lease_seconds: int, stop: threading.Event) -> threading.Thread:
     interval = max(1.0, min(30.0, lease_seconds / 3))
 
     def _run() -> None:
         while not stop.wait(interval):
             try:
                 with db_session() as session:
-                    renew_job_lease(session, job_id, worker_id=worker_id, lease_seconds=lease_seconds)
+                    renew_job_lease(
+                        session,
+                        job_id,
+                        worker_id=worker_id,
+                        claim_token=claim_token,
+                        lease_seconds=lease_seconds,
+                    )
             except Exception:  # noqa: BLE001
                 logger.debug("lease_renew_failed job_id=%s", job_id, exc_info=True)
 
@@ -109,17 +115,17 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
         return "cancelled" if cancelled_pending else "no_job"
     if job.cancel_requested_at is not None:
         with db_session() as session:
-            mark_job_failed(session, job.id, error_code="cancel_requested")
+            mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=job.claim_token)
         logger.info("job_cancelled job_id=%s", job.id)
         return "cancelled"
     handler = registry.get_handler(job.job_type)
     if handler is None:
         with db_session() as session:
-            mark_job_failed(session, job.id, error_code="no_handler")
+            mark_job_failed(session, job.id, error_code="no_handler", worker_id=wid, claim_token=job.claim_token)
         logger.warning("job_failed_no_handler job_id=%s job_type=%s", job.id, job.job_type)
         return "no_handler"
     stop = threading.Event()
-    heartbeat = _start_lease_heartbeat(job_id=job.id, worker_id=wid, lease_seconds=lease, stop=stop)
+    heartbeat = _start_lease_heartbeat(job_id=job.id, worker_id=wid, claim_token=job.claim_token, lease_seconds=lease, stop=stop)
     try:
         with db_session() as session:
             # Re-fetch inside transaction context for handler
@@ -129,7 +135,7 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
             if job2 is None:
                 return "missing_job"
             if job2.cancel_requested_at is not None:
-                mark_job_failed(session, job2.id, error_code="cancel_requested")
+                mark_job_failed(session, job2.id, error_code="cancel_requested", worker_id=wid, claim_token=job2.claim_token)
                 return "cancelled"
             handler(session, job2)
             session.commit()  # ensure handler commits if it used session; best effort
@@ -139,12 +145,12 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
 
             current = _get(session, job.id)
             if current is not None and current.cancel_requested_at is not None:
-                mark_job_failed(session, job.id, error_code="cancel_requested")
+                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
                 return "cancelled"
             if current is not None and current.attempts >= current.max_attempts:
-                mark_job_failed(session, job.id, error_code=e.code, error_detail=e.detail)
+                mark_job_failed(session, job.id, error_code=e.code, error_detail=e.detail, worker_id=wid, claim_token=current.claim_token)
                 return "failed"
-            mark_job_retryable(session, job.id, error_code=e.code, error_detail=e.detail)
+            mark_job_retryable(session, job.id, error_code=e.code, error_detail=e.detail, worker_id=wid, claim_token=current.claim_token)
         logger.warning("job_retryable job_id=%s code=%s", job.id, e.code)
         return "retryable"
     except Exception:  # noqa: BLE001
@@ -153,9 +159,9 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
 
             current = _get(session, job.id)
             if current is not None and current.cancel_requested_at is not None:
-                mark_job_failed(session, job.id, error_code="cancel_requested")
+                mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
                 return "cancelled"
-            mark_job_failed(session, job.id, error_code="handler_exception")
+            mark_job_failed(session, job.id, error_code="handler_exception", worker_id=wid, claim_token=current.claim_token)
         logger.exception("job_failed job_id=%s", job.id)
         return "failed"
     finally:
@@ -169,11 +175,11 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
         if current is None:
             return "missing_after_done"
         if current.cancel_requested_at is not None:
-            mark_job_failed(session, job.id, error_code="cancel_requested")
+            mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
             return "cancelled"
         if current.status in ("done", "failed"):
             return current.status
-        marked = mark_job_done(session, job.id)
+        marked = mark_job_done(session, job.id, worker_id=wid, claim_token=current.claim_token)
         if marked is None:
             return "not_marked_done"
     return "done"

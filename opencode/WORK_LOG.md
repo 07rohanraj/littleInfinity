@@ -1757,3 +1757,9 @@ o_handler (worker return + stored error code) and updated tests.
 - 	ests/integration/test_core_db_jobs_postgres_gate.py now skips/refuses unless disposable target is explicitly approved (no unguarded destructive run).
 - Checks: PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_pg_gate_guard.py (5 passed); tests/integration/test_core_db_jobs_postgres_gate.py (5 skipped without approved sentinel).
 - Remaining CORE-DB-JOBS-C1: claim/attempt fencing token + unique worker identity, idempotent handler effects/checkpoint fencing, max-attempts on all claim paths incl expired-running, redacted error storage/logging, conflict on non-equivalent idempotency key, full safe PG re-gate evidence. No real Data/.
+
+## 2026-12-12 - CORE-DB-JOBS-C1 fencing/idempotency slice
+- Added `jobs.claim_token` model + migration `20261205_000002_add_jobs_claim_token.py`; wired claim-token fencing through claim/renew/done/failed/retryable/reapers and worker heartbeat/terminal transitions (synthetic-tested).
+- Hardened `health_ping` idempotency with unique `health_ping_records.job_id` model+ migration `20261205_000003_health_ping_unique_job_id.py` and IntegrityError-safe handler.
+- Checks: `test_jobs_claim_token_fencing.py` passed; health_ping handler/worker/e2e 3 passed; full `tests/unit` 221 passed,1 skipped,16 subtests; Alembic upgrade head on temp sqlite EXIT:0.
+- Not claimed: isolated Postgres re-gate / full redaction-log audit / all PG-only concurrency proofs.

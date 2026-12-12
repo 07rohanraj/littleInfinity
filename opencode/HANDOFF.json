@@ -1,34 +1,24 @@
 {
-  "task_id": "OC-CORE-DB-JOBS-C1-SAFETY-SLICE-003",
+  "task_id": "OC-CORE-DB-JOBS-C1-FENCING-SLICE-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "backend/src/littleinfinity/api/app.py",
+    "backend/src/littleinfinity/storage/models.py",
     "backend/src/littleinfinity/jobs/service.py",
     "backend/src/littleinfinity/jobs/worker.py",
     "backend/src/littleinfinity/jobs/handlers/health_ping.py",
-    "backend/src/littleinfinity/storage/models.py",
-    "tests/unit/test_worker_id.py",
-    "tests/unit/test_jobs_idempotency_conflict.py",
-    "tests/unit/test_jobs_api_idempotency_conflict.py",
-    "tests/unit/test_jobs_create_idempotency_race.py",
-    "tests/unit/test_jobs_expired_exhausted_not_reclaimed.py",
-    "tests/unit/test_health_ping_handler_idempotent.py",
-    "tests/unit/test_pg_gate_guard.py",
-    "tests/unit/test_jobs_api_enqueue_guard.py",
-    "tests/integration/pg_gate_guard.py",
-    "tests/integration/test_core_db_jobs_postgres_gate.py",
-    "scripts/run_jobs_postgres_gate.ps1",
-    "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json"
+    "backend/migrations/versions/20261205_000002_add_jobs_claim_token.py",
+    "backend/migrations/versions/20261205_000003_health_ping_unique_job_id.py",
+    "tests/unit/test_jobs_claim_token_fencing.py",
+    "opencode/HANDOFF.json",
+    "opencode/WORK_LOG.md"
   ],
   "checks": [
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_pg_gate_guard.py (5 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_worker_id.py (2 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_jobs_expired_exhausted_not_reclaimed.py tests/unit/test_jobs_create_idempotency_race.py tests/unit/test_jobs_expired_cancel_not_claimed.py tests/unit/test_worker_expired_cancel.py (5 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_jobs_api_idempotency_conflict.py (1 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit (219 passed, 1 skipped, 16 subtests passed)"
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_jobs_claim_token_fencing.py (1 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_health_ping_handler_idempotent.py tests/unit/test_health_ping_worker.py tests/integration/test_jobs_health_ping_e2e.py (3 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit (221 passed, 1 skipped, 16 subtests)",
+    "Alembic upgrade head on temp sqlite DB (EXIT:0)"
   ],
   "blockers": [
-    "CORE-DB-JOBS-C1 still open: per-attempt claim token/fencing not implemented end-to-end (model/migration/service transitions); health_ping idempotency is handler-level only (no DB unique constraint); error detail persisted-field redacted but full API/log secret-redaction audit not complete; safe isolated Postgres re-gate not run by this agent."
+    "Remaining CORE-DB-JOBS-C1 gates: safe isolated Postgres re-gate not run in this session; full secret/redaction/logging audit still needed; attempt-token fencing now wired in service/worker/migrations but needs PG-backed proof and Codex/user gate run on disposable DB."
   ]
 }
