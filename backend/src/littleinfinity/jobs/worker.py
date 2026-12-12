@@ -95,8 +95,8 @@ def _start_lease_heartbeat(*, job_id: str, worker_id: str, claim_token: str | No
                         claim_token=claim_token,
                         lease_seconds=lease_seconds,
                     )
-            except Exception:  # noqa: BLE001
-                logger.debug("lease_renew_failed job_id=%s", job_id, exc_info=True)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("lease_renew_failed job_id=%s error_type=%s", job_id, type(exc).__name__)
 
     thread = threading.Thread(target=_run, name=f"job-lease-{job_id}", daemon=True)
     thread.start()
@@ -153,7 +153,7 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
             mark_job_retryable(session, job.id, error_code=e.code, error_detail=e.detail, worker_id=wid, claim_token=current.claim_token)
         logger.warning("job_retryable job_id=%s code=%s", job.id, e.code)
         return "retryable"
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
         with db_session() as session:
             from littleinfinity.jobs.service import get_job as _get
 
@@ -162,7 +162,8 @@ def run_once(*, worker_id: str | None = None, lease_seconds: int | None = None) 
                 mark_job_failed(session, job.id, error_code="cancel_requested", worker_id=wid, claim_token=current.claim_token)
                 return "cancelled"
             mark_job_failed(session, job.id, error_code="handler_exception", worker_id=wid, claim_token=current.claim_token)
-        logger.exception("job_failed job_id=%s", job.id)
+        # Redacted: do not log exception message/trace (may contain secrets/PII).
+        logger.error("job_failed job_id=%s error_type=%s", job.id, type(exc).__name__)
         return "failed"
     finally:
         stop.set()
