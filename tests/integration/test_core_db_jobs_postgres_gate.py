@@ -77,6 +77,7 @@ class CoreDbJobsPostgresGateTests(unittest.TestCase):
             assert claimed is not None
             self.assertEqual(claimed.status, "running")
             self.assertEqual(claimed.claimed_by, "w1")
+            self.assertIsNotNone(claimed.claim_token)
             self.assertIsNotNone(claimed.lease_expires_at)
 
     def test_migrations_upgrade_downgrade_upgrade(self) -> None:
