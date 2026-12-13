@@ -1,5 +1,5 @@
 {
-  "task_id": "OC-CANONICAL-V3-DOC-VALIDATION-001",
+  "task_id": "OC-CANONICAL-V3-COLLECTION-SCOPE-001",
   "status": "ready_for_review",
   "changed_paths": [
     "backend/src/littleinfinity/domain/records.py",
@@ -9,12 +9,13 @@
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "tests/unit/test_canonical_v3_records.py + tests/unit/test_canonical_records.py: 74 passed, 4 subtests passed",
-    "Full tests/unit: 362 passed, 2 skipped, 20 subtests passed",
-    "New regressions proved before the fix: a valid 100-character source_id was rejected by adapter identity limits, and a lone-surrogate document text raised UnicodeEncodeError instead of a bounded validation error."
+    "tests/unit/test_canonical_v3_records.py + tests/unit/test_canonical_records.py: 76 passed, 4 subtests passed",
+    "Full tests/unit: 364 passed, 2 skipped, 20 subtests passed",
+    "Added failing tests first: v3 bundles containing v2 collection records previously failed with a generic version-mismatch message."
   ],
   "blockers": [
     "v3 persistence and typed CSV import remain unimplemented.",
+    "Collection snapshot/membership v3 semantics remain undefined; they are explicitly v2-only for now.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

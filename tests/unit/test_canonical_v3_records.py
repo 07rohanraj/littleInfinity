@@ -422,6 +422,22 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "document_invalid_encoding"):
             Bundle.from_dict(raw)
 
+    def test_v3_rejects_v2_collection_snapshot_with_clear_scope_error(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"].append(copy.deepcopy(self.load_v2_fixture()["records"][5]))
+        with self.assertRaisesRegex(
+            ValueError, "collection_snapshot.*schema_version 2"
+        ):
+            Bundle.from_dict(raw)
+
+    def test_v3_rejects_v2_collection_membership_with_clear_scope_error(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"].append(copy.deepcopy(self.load_v2_fixture()["records"][6]))
+        with self.assertRaisesRegex(
+            ValueError, "collection_membership.*schema_version 2"
+        ):
+            Bundle.from_dict(raw)
+
 
 if __name__ == "__main__":
     unittest.main()

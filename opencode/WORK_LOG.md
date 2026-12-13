@@ -1859,3 +1859,9 @@ o_handler (worker return + stored error code) and updated tests.
 - Added failing tests first: a valid 100-character source_id was rejected because document validation reused `DocumentCandidate` identity limits, and lone-surrogate text raised `UnicodeEncodeError` instead of a validation error.
 - Replaced the adapter-candidate reuse with a dedicated `_validate_document_text` check for supported text media types, UTF-8 encodability, BOM-normalized equality and content match. Canonical source IDs now use the canonical ID limits, not adapter-candidate limits.
 - `tests/unit/test_canonical_v3_records.py` + v1 canonical regression: **74 passed, 4 subtests passed**. Full `tests/unit`: **362 passed, 2 skipped, 20 subtests passed**. Updated the durable-import implementation note; no persistence or adapter behavior changed.
+
+## 2026-12-13 - OC-CANONICAL-V3-COLLECTION-SCOPE-001 explicit v3 record-kind scope (ready_for_review)
+- Added failing tests for v3 bundles containing v2 collection snapshot/membership records; they previously failed with a generic schema-version mismatch.
+- Bundle dispatch now rejects those kinds in v3 with an explicit "supported only for schema_version 2" message. v1/v2 behavior is unchanged and v2 collection round-trips still pass.
+- Documented that v3 currently covers event/document/table_row_observation while collection kinds remain v2-only.
+- Canonical suites: **76 passed, 4 subtests passed**. Full `tests/unit`: **364 passed, 2 skipped, 20 subtests passed**.

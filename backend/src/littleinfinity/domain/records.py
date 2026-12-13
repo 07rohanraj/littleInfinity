@@ -1580,12 +1580,22 @@ class Bundle:
                     EventRecord.from_dict(item, field=record_field, version=version)
                 )
             elif kind is RecordKind.COLLECTION_SNAPSHOT:
+                if version != 2:
+                    raise ValueError(
+                        f"{record_field}.record_kind 'collection_snapshot' is "
+                        f"supported only for schema_version 2"
+                    )
                 records.append(
                     CollectionSnapshotRecord.from_dict(
                         item, field=record_field, version=version
                     )
                 )
             elif kind is RecordKind.COLLECTION_MEMBERSHIP:
+                if version != 2:
+                    raise ValueError(
+                        f"{record_field}.record_kind 'collection_membership' is "
+                        f"supported only for schema_version 2"
+                    )
                 records.append(
                     CollectionMembershipRecord.from_dict(
                         item, field=record_field, version=version
