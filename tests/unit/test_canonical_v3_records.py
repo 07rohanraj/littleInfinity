@@ -475,3 +475,17 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_bundle_document_and_table_row_accessors(self) -> None:
+        bundle = self.parsed_v3_bundle()
+        self.assertEqual(len(bundle.documents), 1)
+        self.assertEqual(bundle.documents[0].record_id, "rec_v3_document_001")
+        self.assertEqual(len(bundle.table_rows), 2)
+        self.assertEqual(
+            [record.record_id for record in bundle.table_rows],
+            ["rec_v3_phone_row_001", "rec_v3_task_row_001"],
+        )
+        v2 = Bundle.from_dict(self.load_v2_fixture())
+        self.assertEqual(v2.documents, ())
+        self.assertEqual(v2.table_rows, ())

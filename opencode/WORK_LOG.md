@@ -1982,3 +1982,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-SESSION-COOKIE-SECURE-001 cookie flag configuration (ready_for_review)
 - Added `LI_SESSION_COOKIE_SECURE=1` to mark the session cookie Secure when HTTPS is configured; the loopback HTTP default remains HttpOnly/SameSite=Lax without Secure.
 - Tests assert default and enabled cookie flags. API security suite: **8 passed**. This does not add HTTPS or remote-access support.
+
+## 2026-12-13 - OC-BUNDLE-ACCESSORS-001 typed bundle accessors (ready_for_review)
+- Added `Bundle.documents` and `Bundle.table_rows` accessors alongside the existing event/collection helpers, with v3 and v2 regression coverage.
+- Canonical suites: **79 passed, 7 subtests passed**. No contract shape or serialization changed.

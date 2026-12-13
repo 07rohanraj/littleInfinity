@@ -1526,6 +1526,20 @@ class Bundle:
             if isinstance(item, CollectionMembershipRecord)
         )
 
+    @property
+    def documents(self) -> tuple[DocumentRecord, ...]:
+        return tuple(
+            item for item in self.records if isinstance(item, DocumentRecord)
+        )
+
+    @property
+    def table_rows(self) -> tuple[TableRowObservationRecord, ...]:
+        return tuple(
+            item
+            for item in self.records
+            if isinstance(item, TableRowObservationRecord)
+        )
+
     @classmethod
     def from_dict(cls, raw: Any, *, field: str = "bundle") -> "Bundle":
         source = require_mapping(raw, field=field)
