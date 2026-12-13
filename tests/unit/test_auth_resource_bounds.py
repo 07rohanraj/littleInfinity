@@ -177,3 +177,22 @@ def test_empty_and_unknown_session_operations_are_safe() -> None:
     auth.destroy_session(None)
     auth.destroy_session("missing")
     assert auth.session_count() == 0
+
+
+def test_retry_after_counts_down_and_blocked_calls_do_not_grow_the_window() -> None:
+    clock = Clock()
+    auth = store(clock, attempt_limit=2, attempt_window_seconds=60)
+    for _ in range(2):
+        with auth.login_gate():
+            pass
+    clock.monotonic += 1
+    with pytest.raises(AuthThrottled) as blocked:
+        with auth.login_gate():
+            pass
+    assert blocked.value.retry_after == 59
+    for _ in range(10):
+        with pytest.raises(AuthThrottled):
+            with auth.login_gate():
+                pass
+    assert auth.login_attempt_count() == 2
+    assert AuthThrottled(0).retry_after == 1

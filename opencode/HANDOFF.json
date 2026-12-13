@@ -1,15 +1,15 @@
 {
-  "task_id": "OC-BODY-LIMIT-EDGES-001",
+  "task_id": "OC-AUTH-RETRY-EDGES-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "tests/unit/test_request_limits.py",
+    "tests/unit/test_auth_resource_bounds.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Request-limit/API security tests: 10 passed.",
-    "Malformed/negative Content-Length returns static 400/no-store; small body and invalid constructor bounds covered."
+    "Auth resource tests: 10 passed.",
+    "Retry-after countdown, blocked-call non-growth and minimum retry delay covered."
   ],
   "blockers": []
 }

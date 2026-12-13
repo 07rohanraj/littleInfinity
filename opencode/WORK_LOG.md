@@ -2022,3 +2022,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-BODY-LIMIT-EDGES-001 request-limit edge coverage (ready_for_review)
 - Added direct ASGI tests for malformed and negative Content-Length, a valid small body, and invalid middleware configuration. No production change.
 - Request-limit/API security suites: **10 passed**.
+
+## 2026-12-13 - OC-AUTH-RETRY-EDGES-001 retry boundary coverage (ready_for_review)
+- Added retry-after countdown, repeated-blocked-call window stability and minimum retry-delay tests. No production change.
+- Auth resource suite: **10 passed**.
