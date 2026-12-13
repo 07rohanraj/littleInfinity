@@ -1827,3 +1827,10 @@ o_handler (worker return + stored error code) and updated tests.
 - Added `contracts/examples/canonical_bundle_v3.json` as the public synthetic example and a test that keeps it identical to the test fixture and round-trippable.
 - Checks: v3 suite `23 passed, 4 subtests`; full `tests/unit` => `346 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
 - Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity/intake edits. No real `Data/` accessed.
+
+## 2026-12-13 - OC-CORE-DB-JOBS-C1-PG-VERIFY-001 isolated PostgreSQL gate (ready_for_review)
+- Detected root's verified PostgreSQL18.7 binaries on loopback port 55433. Created a separate database `li_opencode_jobs_gate_20261213` with `LI_ALLOW_DESTRUCTIVE_DB_TESTS=1`; root's `li_release_test_20261213` was not touched.
+- `tests/integration/test_core_db_jobs_postgres_gate.py`: **5 passed** (Alembic upgrade/downgrade/upgrade, unique idempotency key, claim/lease/token, expired-lease reclaim and cancel terminalization).
+- `tests/integration/test_job_concurrency_postgres.py`: **1 passed** (two real sessions race for one claim; the stale token cannot complete or renew after reclaim).
+- Dropped the verification database after the run. Full SQLite unit suite remains green (`346 passed, 2 skipped, 20 subtests` at `1968aa5`).
+- Remaining jobs evidence: end-to-end handler-effect/checkpoint and crash-resume proof depends on the configured import handler rather than the jobs schema. No real `Data/` accessed.
