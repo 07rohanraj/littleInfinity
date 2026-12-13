@@ -1805,3 +1805,12 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-LOCAL-CAPACITY-001 follow-up: eligible roles and representation counts
 - Added an explicit `eligible_roles` filter with its own `excluded_role_unit_count` and per-representation counts, so eligibility is reported by role and scope separately from source coverage.
 - Extended synthetic coverage to 8 passed (`tests/unit/test_capacity_estimator.py`).
+
+## 2026-12-13 - OC-CANONICAL-V3-001 document/table-row envelope (ready_for_review)
+- Extended `domain/records.py` with `schema_version: 3` `document` and `table_row_observation` records while keeping v1/v2 dispatch and evidence-link rules unchanged. Unknown versions still reject (4 now).
+- Documents preserve `original_text` and normalized `content`, source identity, attribution, privacy, evidence and namespaced extensions; normalized text/bytes are checked through `DocumentCandidate` and mismatches are rejected.
+- Table rows preserve ordered headers/cells, explicit row number/selector, optional explicit validated page ID and typed measurements with finite numeric values, explicit units and optional windows. A table title alone never creates page identity; unknown times stay unknown.
+- Added synthetic `tests/fixtures/synthetic/canonical_bundle_v3.json` where a Notion document, a phone measurement row and an Instagram event coexist, plus `tests/unit/test_canonical_v3_records.py` (mismatch, unknown field, window, version, role and v2-rejection cases).
+- Updated `Docs/DATA_AND_RETENTION.md` and `Docs/DURABLE_IMPORT_CONTRACT.md`. No persistence, CSV typed import or measurement aggregation was added.
+- Checks: focused canonical suites `48 passed`; full `tests/unit` at HEAD `63b5ac8` => `334 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir.
+- Left untouched: another actor's uncommitted API/capacity/web edits and `Codex/`. No real `Data/` accessed.

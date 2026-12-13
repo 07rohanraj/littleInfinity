@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import hashlib
+import math
 import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Mapping
 
+from .documents import DocumentCandidate
 from .time import TimePrecision, TimezoneStatus, TemporalValue
 from .validation import (
     reject_unknown_fields,
@@ -18,8 +21,8 @@ from .validation import (
     require_string_map,
 )
 
-SCHEMA_VERSION = 2
-SUPPORTED_SCHEMA_VERSIONS = frozenset({1, 2})
+SCHEMA_VERSION = 3
+SUPPORTED_SCHEMA_VERSIONS = frozenset({1, 2, 3})
 LEGACY_SCHEMA_VERSION = 1
 EVENT_TYPES_V1 = frozenset({"message_sent"})
 EVENT_TYPES_V2 = frozenset(
@@ -28,6 +31,11 @@ EVENT_TYPES_V2 = frozenset(
 EVENT_TYPES = EVENT_TYPES_V2
 OWNER_ACTOR = "self"
 NAMESPACE_RE = re.compile(r"^[a-z0-9]+(?:\.[a-z0-9_-]+)+$")
+METRIC_RE = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$")
+PAGE_KEY_RE = re.compile(
+    r"^(?:[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
+    r"-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+)
 SOURCE_ORIGIN_EVIDENCE_INVARIANT = (
     "every referenced evidence item must match the event source_id and source_record_id; "
     "cross-record links require an explicit separate relationship"
@@ -38,6 +46,8 @@ class RecordKind(str, Enum):
     EVENT = "event"
     COLLECTION_SNAPSHOT = "collection_snapshot"
     COLLECTION_MEMBERSHIP = "collection_membership"
+    DOCUMENT = "document"
+    TABLE_ROW_OBSERVATION = "table_row_observation"
 
 
 class AuthorRole(str, Enum):
@@ -1013,7 +1023,406 @@ class CollectionMembershipRecord:
         }
 
 
-CanonicalRecord = EventRecord | CollectionSnapshotRecord | CollectionMembershipRecord
+@dataclass(frozen=True)
+class Measurement:
+    metric: str
+    value: int | float
+    unit: str
+    window_start: TemporalValue | None = None
+    window_end: TemporalValue | None = None
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str) -> "Measurement":
+        source = require_mapping(raw, field=field)
+        reject_unknown_fields(
+            source,
+            {"metric", "value", "unit", "window_start", "window_end"},
+            field=field,
+        )
+        metric = require_string(
+            require_present(source, "metric", field=field),
+            field=f"{field}.metric",
+        )
+        if not METRIC_RE.fullmatch(metric):
+            raise ValueError(f"{field}.metric must be a typed metric name; got {metric!r}")
+        value = require_present(source, "value", field=field)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{field}.value must be a finite number")
+        if not math.isfinite(value):
+            raise ValueError(f"{field}.value must be a finite number")
+        unit = require_string(
+            require_present(source, "unit", field=field),
+            field=f"{field}.unit",
+        )
+        start_raw = source.get("window_start")
+        end_raw = source.get("window_end")
+        if (start_raw is None) != (end_raw is None):
+            raise ValueError(f"{field}: window_start and window_end must be supplied together")
+        start = (
+            TemporalValue.from_dict(start_raw, field=f"{field}.window_start")
+            if start_raw is not None
+            else None
+        )
+        end = (
+            TemporalValue.from_dict(end_raw, field=f"{field}.window_end")
+            if end_raw is not None
+            else None
+        )
+        return cls(metric, value, unit, start, end)
+
+    def to_dict(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "metric": self.metric,
+            "value": self.value,
+            "unit": self.unit,
+        }
+        if self.window_start is not None and self.window_end is not None:
+            result["window_start"] = self.window_start.to_dict()
+            result["window_end"] = self.window_end.to_dict()
+        return result
+
+
+@dataclass(frozen=True)
+class DocumentRecord:
+    schema_version: int
+    record_id: str
+    record_kind: RecordKind
+    source_id: str
+    source_record_id: str
+    import_batch_id: str
+    actor_id: str
+    author_role: AuthorRole
+    recorded_at: TemporalValue
+    imported_at: TemporalValue
+    language: str
+    title: str
+    content: str
+    original_text: str
+    media_type: str
+    evidence_ids: tuple[str, ...]
+    privacy: Privacy
+    metadata: dict[str, str]
+    source_time: SourceTime | None = None
+    source_extension: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str, version: int | None = None) -> "DocumentRecord":
+        source = require_mapping(raw, field=field)
+        record_version = require_int(
+            require_present(source, "schema_version", field=field),
+            field=f"{field}.schema_version",
+        )
+        if version is not None and record_version != version:
+            raise ValueError(
+                f"{field}.schema_version must match bundle schema_version {version}; "
+                f"got {record_version}"
+            )
+        if record_version != 3:
+            raise ValueError(f"{field}.schema_version must be 3 for document")
+        reject_unknown_fields(
+            source,
+            {
+                "schema_version", "record_id", "record_kind", "source_id",
+                "source_record_id", "import_batch_id", "actor_id", "author_role",
+                "recorded_at", "imported_at", "language", "title", "content",
+                "original_text", "media_type", "evidence_ids", "privacy", "metadata",
+                "source_time", "source_extension",
+            },
+            field=field,
+        )
+        kind = _parse_enum(
+            RecordKind,
+            require_present(source, "record_kind", field=field),
+            field=f"{field}.record_kind",
+        )
+        if kind is not RecordKind.DOCUMENT:
+            raise ValueError(f"{field}.record_kind must be 'document'")
+        actor_id = require_id(
+            require_present(source, "actor_id", field=field),
+            field=f"{field}.actor_id",
+        )
+        author_role = _parse_enum(
+            AuthorRole,
+            require_present(source, "author_role", field=field),
+            field=f"{field}.author_role",
+        )
+        if author_role is AuthorRole.ASSISTANT and actor_id == OWNER_ACTOR:
+            raise ValueError(
+                f"{field}: assistant-authored record must not use owner actor {OWNER_ACTOR!r}"
+            )
+        title = require_string(
+            require_present(source, "title", field=field),
+            field=f"{field}.title", allow_empty=True,
+        )
+        content = require_string(
+            require_present(source, "content", field=field),
+            field=f"{field}.content", allow_empty=True,
+        )
+        original_text = require_string(
+            require_present(source, "original_text", field=field),
+            field=f"{field}.original_text", allow_empty=True,
+        )
+        media_type = require_string(
+            require_present(source, "media_type", field=field),
+            field=f"{field}.media_type",
+        )
+        raw_bytes = original_text.encode("utf-8")
+        DocumentCandidate(
+            source_family=_source_id_from(source, field),
+            source_key=_source_record_id_from(source, field),
+            selector=_source_record_id_from(source, field),
+            sha256=hashlib.sha256(raw_bytes).hexdigest(),
+            raw_bytes=raw_bytes,
+            text=content,
+            title=title,
+            media_type=media_type,
+            adapter_version="canonical-v3",
+        )
+        raw_evidence = require_list(
+            require_present(source, "evidence_ids", field=field),
+            field=f"{field}.evidence_ids",
+        )
+        if not raw_evidence:
+            raise ValueError(f"{field}.evidence_ids must contain at least one item")
+        source_time_raw = source.get("source_time")
+        source_time = (
+            SourceTime.from_dict(source_time_raw, field=f"{field}.source_time")
+            if source_time_raw is not None
+            else None
+        )
+        return cls(
+            record_version,
+            require_id(require_present(source, "record_id", field=field), field=f"{field}.record_id"),
+            kind,
+            _source_id_from(source, field),
+            _source_record_id_from(source, field),
+            require_id(require_present(source, "import_batch_id", field=field), field=f"{field}.import_batch_id"),
+            actor_id,
+            author_role,
+            TemporalValue.from_dict(require_present(source, "recorded_at", field=field), field=f"{field}.recorded_at"),
+            TemporalValue.from_dict(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
+            require_string(require_present(source, "language", field=field), field=f"{field}.language"),
+            title,
+            content,
+            original_text,
+            media_type,
+            tuple(
+                require_id(item, field=f"{field}.evidence_ids[{index}]")
+                for index, item in enumerate(raw_evidence)
+            ),
+            Privacy.from_dict(require_present(source, "privacy", field=field), field=f"{field}.privacy"),
+            require_string_map(require_present(source, "metadata", field=field), field=f"{field}.metadata"),
+            source_time,
+            _parse_extension(source.get("source_extension", {}), field=f"{field}.source_extension"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "schema_version": self.schema_version,
+            "record_id": self.record_id,
+            "record_kind": self.record_kind.value,
+            "source_id": self.source_id,
+            "source_record_id": self.source_record_id,
+            "import_batch_id": self.import_batch_id,
+            "actor_id": self.actor_id,
+            "author_role": self.author_role.value,
+            "recorded_at": self.recorded_at.to_dict(),
+            "imported_at": self.imported_at.to_dict(),
+            "language": self.language,
+            "title": self.title,
+            "content": self.content,
+            "original_text": self.original_text,
+            "media_type": self.media_type,
+            "evidence_ids": list(self.evidence_ids),
+            "privacy": self.privacy.to_dict(),
+            "metadata": dict(self.metadata),
+            "source_extension": dict(self.source_extension),
+        }
+        if self.source_time is not None:
+            result["source_time"] = self.source_time.to_dict()
+        return result
+
+
+@dataclass(frozen=True)
+class TableRowObservationRecord:
+    schema_version: int
+    record_id: str
+    record_kind: RecordKind
+    source_id: str
+    source_record_id: str
+    import_batch_id: str
+    actor_id: str
+    author_role: AuthorRole
+    observed_at: TemporalValue
+    imported_at: TemporalValue
+    table_selector: str
+    table_title: str
+    row_number: int
+    headers: tuple[str, ...]
+    cells: tuple[str, ...]
+    evidence_ids: tuple[str, ...]
+    privacy: Privacy
+    metadata: dict[str, str]
+    page_key: str | None = None
+    measurements: tuple[Measurement, ...] = ()
+    source_time: SourceTime | None = None
+    source_extension: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, raw: Any, *, field: str, version: int | None = None) -> "TableRowObservationRecord":
+        source = require_mapping(raw, field=field)
+        record_version = require_int(
+            require_present(source, "schema_version", field=field),
+            field=f"{field}.schema_version",
+        )
+        if version is not None and record_version != version:
+            raise ValueError(
+                f"{field}.schema_version must match bundle schema_version {version}; "
+                f"got {record_version}"
+            )
+        if record_version != 3:
+            raise ValueError(f"{field}.schema_version must be 3 for table_row_observation")
+        reject_unknown_fields(
+            source,
+            {
+                "schema_version", "record_id", "record_kind", "source_id",
+                "source_record_id", "import_batch_id", "actor_id", "author_role",
+                "observed_at", "imported_at", "table_selector", "table_title",
+                "row_number", "headers", "cells", "page_key", "measurements",
+                "evidence_ids", "privacy", "metadata", "source_time", "source_extension",
+            },
+            field=field,
+        )
+        kind = _parse_enum(
+            RecordKind,
+            require_present(source, "record_kind", field=field),
+            field=f"{field}.record_kind",
+        )
+        if kind is not RecordKind.TABLE_ROW_OBSERVATION:
+            raise ValueError(f"{field}.record_kind must be 'table_row_observation'")
+        actor_id = require_id(
+            require_present(source, "actor_id", field=field),
+            field=f"{field}.actor_id",
+        )
+        author_role = _parse_enum(
+            AuthorRole,
+            require_present(source, "author_role", field=field),
+            field=f"{field}.author_role",
+        )
+        if author_role is AuthorRole.ASSISTANT and actor_id == OWNER_ACTOR:
+            raise ValueError(
+                f"{field}: assistant-authored record must not use owner actor {OWNER_ACTOR!r}"
+            )
+        row_number = require_int(
+            require_present(source, "row_number", field=field),
+            field=f"{field}.row_number",
+        )
+        if row_number < 1:
+            raise ValueError(f"{field}.row_number must be >= 1")
+        headers_raw = require_list(
+            require_present(source, "headers", field=field),
+            field=f"{field}.headers",
+        )
+        cells_raw = require_list(
+            require_present(source, "cells", field=field),
+            field=f"{field}.cells",
+        )
+        page_key_raw = source.get("page_key")
+        page_key = None
+        if page_key_raw is not None:
+            page_key = require_string(page_key_raw, field=f"{field}.page_key")
+            if not PAGE_KEY_RE.fullmatch(page_key):
+                raise ValueError(f"{field}.page_key must be an explicit validated page ID")
+            page_key = page_key.replace("-", "").lower()
+        measurements_raw = require_list(source.get("measurements", []), field=f"{field}.measurements")
+        raw_evidence = require_list(
+            require_present(source, "evidence_ids", field=field),
+            field=f"{field}.evidence_ids",
+        )
+        if not raw_evidence:
+            raise ValueError(f"{field}.evidence_ids must contain at least one item")
+        source_time_raw = source.get("source_time")
+        source_time = (
+            SourceTime.from_dict(source_time_raw, field=f"{field}.source_time")
+            if source_time_raw is not None
+            else None
+        )
+        return cls(
+            record_version,
+            require_id(require_present(source, "record_id", field=field), field=f"{field}.record_id"),
+            kind,
+            _source_id_from(source, field),
+            _source_record_id_from(source, field),
+            require_id(require_present(source, "import_batch_id", field=field), field=f"{field}.import_batch_id"),
+            actor_id,
+            author_role,
+            TemporalValue.from_dict(require_present(source, "observed_at", field=field), field=f"{field}.observed_at"),
+            TemporalValue.from_dict(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
+            require_string(require_present(source, "table_selector", field=field), field=f"{field}.table_selector"),
+            require_string(source.get("table_title", ""), field=f"{field}.table_title", allow_empty=True),
+            row_number,
+            tuple(require_string(item, field=f"{field}.headers[{index}]", allow_empty=True) for index, item in enumerate(headers_raw)),
+            tuple(require_string(item, field=f"{field}.cells[{index}]", allow_empty=True) for index, item in enumerate(cells_raw)),
+            tuple(require_id(item, field=f"{field}.evidence_ids[{index}]") for index, item in enumerate(raw_evidence)),
+            Privacy.from_dict(require_present(source, "privacy", field=field), field=f"{field}.privacy"),
+            require_string_map(require_present(source, "metadata", field=field), field=f"{field}.metadata"),
+            page_key,
+            tuple(Measurement.from_dict(item, field=f"{field}.measurements[{index}]") for index, item in enumerate(measurements_raw)),
+            source_time,
+            _parse_extension(source.get("source_extension", {}), field=f"{field}.source_extension"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "schema_version": self.schema_version,
+            "record_id": self.record_id,
+            "record_kind": self.record_kind.value,
+            "source_id": self.source_id,
+            "source_record_id": self.source_record_id,
+            "import_batch_id": self.import_batch_id,
+            "actor_id": self.actor_id,
+            "author_role": self.author_role.value,
+            "observed_at": self.observed_at.to_dict(),
+            "imported_at": self.imported_at.to_dict(),
+            "table_selector": self.table_selector,
+            "table_title": self.table_title,
+            "row_number": self.row_number,
+            "headers": list(self.headers),
+            "cells": list(self.cells),
+            "measurements": [item.to_dict() for item in self.measurements],
+            "evidence_ids": list(self.evidence_ids),
+            "privacy": self.privacy.to_dict(),
+            "metadata": dict(self.metadata),
+            "source_extension": dict(self.source_extension),
+        }
+        if self.page_key is not None:
+            result["page_key"] = self.page_key
+        if self.source_time is not None:
+            result["source_time"] = self.source_time.to_dict()
+        return result
+
+
+def _source_id_from(source: Mapping[str, Any], field: str) -> str:
+    return require_id(
+        require_present(source, "source_id", field=field),
+        field=f"{field}.source_id",
+    )
+
+
+def _source_record_id_from(source: Mapping[str, Any], field: str) -> str:
+    return require_string(
+        require_present(source, "source_record_id", field=field),
+        field=f"{field}.source_record_id",
+    )
+
+
+CanonicalRecord = (
+    EventRecord
+    | CollectionSnapshotRecord
+    | CollectionMembershipRecord
+    | DocumentRecord
+    | TableRowObservationRecord
+)
 
 
 @dataclass(frozen=True)
@@ -1108,11 +1517,26 @@ class Bundle:
                         item, field=record_field, version=version
                     )
                 )
-            else:
+            elif kind is RecordKind.COLLECTION_MEMBERSHIP:
                 records.append(
                     CollectionMembershipRecord.from_dict(
                         item, field=record_field, version=version
                     )
+                )
+            elif kind is RecordKind.DOCUMENT:
+                records.append(
+                    DocumentRecord.from_dict(item, field=record_field, version=version)
+                )
+            elif kind is RecordKind.TABLE_ROW_OBSERVATION:
+                records.append(
+                    TableRowObservationRecord.from_dict(
+                        item, field=record_field, version=version
+                    )
+                )
+            else:
+                raise ValueError(
+                    f"{record_field}.record_kind {kind.value!r} is not supported "
+                    f"for schema_version {version}"
                 )
 
         evidence_ids = [item.evidence_id for item in evidence]

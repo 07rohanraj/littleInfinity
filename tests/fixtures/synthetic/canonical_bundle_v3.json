@@ -1,0 +1,232 @@
+{
+  "schema_version": 3,
+  "evidence": [
+    {
+      "evidence_id": "ev_v3_document_001",
+      "source_id": "src_v3_notion",
+      "source_record_id": "page_v3_document_001",
+      "retained_text": "# Synthetic reading notes\n\nLocal-first notes stay explicit.",
+      "source_selector": "notion/page/page_v3_document_001",
+      "provenance": {
+        "parser": "notion_markdown",
+        "parser_version": "synthetic-3",
+        "source_checksum": "sha256:synthetic-v3-document-001"
+      },
+      "source_extension": {
+        "li.synthetic.notion.workspace": "workspace_v3"
+      }
+    },
+    {
+      "evidence_id": "ev_v3_phone_row_001",
+      "source_id": "src_v3_phone",
+      "source_record_id": "table_v3_phone_health",
+      "retained_text": "2026-02-03, 8123 steps, 6.4 hours sleep",
+      "source_selector": "table/health/row/2",
+      "provenance": {
+        "parser": "phone_csv",
+        "parser_version": "synthetic-3",
+        "source_checksum": "sha256:synthetic-v3-phone-row-001"
+      },
+      "source_extension": {
+        "li.synthetic.phone.export": "health_v3"
+      }
+    },
+    {
+      "evidence_id": "ev_v3_event_001",
+      "source_id": "src_v3_instagram",
+      "source_record_id": "msg_v3_001",
+      "retained_text": "Synthetic v3 message.",
+      "source_selector": "messages[0]/content",
+      "provenance": {
+        "parser": "instagram_json",
+        "parser_version": "synthetic-3",
+        "source_checksum": "sha256:synthetic-v3-message-001"
+      },
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v3_a"
+      }
+    }
+  ],
+  "records": [
+    {
+      "schema_version": 3,
+      "record_id": "rec_v3_document_001",
+      "record_kind": "document",
+      "source_id": "src_v3_notion",
+      "source_record_id": "page_v3_document_001",
+      "import_batch_id": "batch_v3_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "recorded_at": {
+        "value": "2026-02-03T08:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-03T08:00:00+00:00"
+      },
+      "imported_at": {
+        "value": "2026-12-13T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-13T00:00:00+00:00"
+      },
+      "language": "en",
+      "title": "Synthetic reading notes",
+      "content": "# Synthetic reading notes\n\nLocal-first notes stay explicit.",
+      "original_text": "# Synthetic reading notes\n\nLocal-first notes stay explicit.",
+      "media_type": "text/markdown",
+      "evidence_ids": [
+        "ev_v3_document_001"
+      ],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "retention": "local_only"
+      },
+      "source_extension": {
+        "li.synthetic.notion.page_id": "page_v3_document_001"
+      }
+    },
+    {
+      "schema_version": 3,
+      "record_id": "rec_v3_phone_row_001",
+      "record_kind": "table_row_observation",
+      "source_id": "src_v3_phone",
+      "source_record_id": "table_v3_phone_health",
+      "import_batch_id": "batch_v3_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "observed_at": {
+        "value": "2026-02-03",
+        "precision": "day",
+        "timezone_status": "date_only",
+        "original": "2026-02-03"
+      },
+      "imported_at": {
+        "value": "2026-12-13T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-13T00:00:00+00:00"
+      },
+      "table_selector": "table/health",
+      "table_title": "Synthetic phone health",
+      "row_number": 2,
+      "headers": [
+        "date",
+        "steps",
+        "sleep"
+      ],
+      "cells": [
+        "2026-02-03",
+        "8123",
+        "6.4"
+      ],
+      "page_key": "0123456789abcdef0123456789abcdef",
+      "measurements": [
+        {
+          "metric": "activity.steps",
+          "value": 8123,
+          "unit": "count",
+          "window_start": {
+            "value": "2026-02-03",
+            "precision": "day",
+            "timezone_status": "date_only",
+            "original": "2026-02-03"
+          },
+          "window_end": {
+            "value": "2026-02-03",
+            "precision": "day",
+            "timezone_status": "date_only",
+            "original": "2026-02-03"
+          }
+        },
+        {
+          "metric": "sleep.duration",
+          "value": 6.4,
+          "unit": "hour",
+          "window_start": {
+            "value": "2026-02-02",
+            "precision": "day",
+            "timezone_status": "date_only",
+            "original": "2026-02-02"
+          },
+          "window_end": {
+            "value": "2026-02-03",
+            "precision": "day",
+            "timezone_status": "date_only",
+            "original": "2026-02-03"
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev_v3_phone_row_001"
+      ],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "export": "synthetic_health"
+      },
+      "source_extension": {
+        "li.synthetic.phone.timezone": "UTC"
+      }
+    },
+    {
+      "schema_version": 3,
+      "record_id": "rec_v3_msg_001",
+      "record_kind": "event",
+      "event_type": "message_sent",
+      "source_id": "src_v3_instagram",
+      "source_record_id": "msg_v3_001",
+      "import_batch_id": "batch_v3_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "occurred_at": {
+        "value": "2026-02-04T10:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-04T10:00:00+00:00"
+      },
+      "recorded_at": {
+        "value": "2026-02-04T10:00:01+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-02-04T10:00:01+00:00"
+      },
+      "imported_at": {
+        "value": "2026-12-13T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-13T00:00:00+00:00"
+      },
+      "language": "en",
+      "title": "Synthetic v3 message",
+      "content": "Synthetic v3 message.",
+      "evidence_ids": [
+        "ev_v3_event_001"
+      ],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {},
+      "text_role": "owner_candidate",
+      "source_time": {
+        "value": 1770199200,
+        "unit": "second",
+        "field": "timestamp"
+      },
+      "post": null,
+      "media": [],
+      "occurrence_index": 1,
+      "source_extension": {
+        "li.synthetic.instagram.thread": "thread_v3_a"
+      }
+    }
+  ]
+}

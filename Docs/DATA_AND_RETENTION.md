@@ -160,6 +160,15 @@ Status: synthetic contract prototype authorized by `IG-CONTRACT-024`. This is no
 - Comments may have a null `post` when no verified post reference exists (never synthesized). Likes and saves require a typed `post` reference. Messages reject a post reference; like/save/comment events follow their role/post rules as defined in the contract. Collection membership uses the same typed post reference when present.
 - v2 records still require non-empty evidence IDs, and every evidence item must match the record's `source_id` and `source_record_id`. v1 JSON with v2 fields, v2 JSON with v1-only record versions, and unknown schema versions are rejected rather than reinterpreted.
 
+### S0 technical choice — v3 document/row extension (2026-12-13)
+
+Status: synthetic contract prototype only. It does not approve durable persistence, real-data import, or a Notion/phone mapping.
+
+- `schema_version: 3` adds `document` and `table_row_observation` record kinds. v1 and v2 parsing is unchanged; v3-only kinds are rejected inside older bundles, and unknown versions remain rejected.
+- A `document` records `original_text` and normalized `content` with a media type, title, language, attribution, privacy, and evidence. Retained source bytes are validated against the normalized text; a mismatch is rejected rather than silently repaired. Heading/folder text is not a semantic parent by itself.
+- A `table_row_observation` preserves ordered headers and cells, an explicit row number, selector, optional validated page ID, and typed measurements. A table title alone does not establish page identity. Measurements carry a typed metric, finite numeric value, explicit unit, and optional observed window; no unit conversion or date inference occurs.
+- Neither kind invents a message occurrence, speaker, or missing timestamp. Unknown time stays explicit. Persistence, SQL tables, CSV typed import, and measurement aggregation remain unimplemented.
+
 ## Identity, overlap, and attribution rules
 
 Use provider IDs scoped to source and account where available. Otherwise use a versioned fingerprint of meaningful identity fields with collision checks; ambiguous matches remain separate or reviewable. An occurrence index may distinguish genuinely separate identical-looking records. Text similarity alone is never an event-deduplication rule.

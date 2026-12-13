@@ -341,7 +341,7 @@ class CanonicalRecordContractTests(unittest.TestCase):
 
     def test_unknown_schema_version_rejected(self) -> None:
         raw = self.load_v2_fixture()
-        raw["schema_version"] = 3
+        raw["schema_version"] = 4
         with self.assertRaisesRegex(ValueError, "schema_version must be one of"):
             Bundle.from_dict(raw)
 

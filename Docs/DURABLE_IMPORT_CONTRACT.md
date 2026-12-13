@@ -57,6 +57,8 @@ Keep source text and canonical records in PostgreSQL under the existing architec
 
 The v3 canonical extension adds `document` and `table_row_observation` without changing v1/v2 parsing. Define a discriminator, evidence references, source identity, original/normalized text mapping, attribution, privacy scope and unknown-time behavior. A phone measurement fixture must fit the envelope even if measurement persistence ships later. No unvalidated catch-all JSON: source extensions have adapter/version-specific validation and unknown-field preservation in evidence.
 
+**Implementation update (13 December 2026):** `domain/records.py` now accepts `schema_version: 3` with `document` and `table_row_observation` records; v1/v2 dispatch, evidence-link invariants and unknown-version rejection remain intact. Documents preserve `original_text` and normalized `content` and reuse `DocumentCandidate` byte/text validation. Table rows preserve ordered headers/cells, explicit row numbers, optional validated page IDs and typed measurements with explicit units and optional windows. `tests/fixtures/synthetic/canonical_bundle_v3.json` proves a Notion document, a phone measurement row and an Instagram event coexist as different kinds. Persistence, typed CSV import and measurement aggregation remain unimplemented.
+
 ## 4. Source mapping and unresolved semantics
 
 | Source | Object and navigation identity | Rules that prevent silent data loss or false facts |

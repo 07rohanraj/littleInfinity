@@ -1,20 +1,25 @@
 {
-  "task_id": "OC-LOCAL-CAPACITY-001-FOLLOWUP",
+  "task_id": "OC-CANONICAL-V3-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "backend/src/littleinfinity/capacity/estimator.py",
-    "tests/unit/test_capacity_estimator.py",
+    "backend/src/littleinfinity/domain/records.py",
+    "tests/fixtures/synthetic/canonical_bundle_v3.json",
+    "tests/unit/test_canonical_v3_records.py",
+    "tests/unit/test_canonical_records.py",
+    "Docs/DATA_AND_RETENTION.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json"
+    "opencode/HANDOFF.json",
+    "opencode/README.md"
   ],
   "checks": [
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_capacity_estimator.py (8 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (317 passed, 2 skipped, 16 subtests at prior HEAD)"
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_canonical_v3_records.py tests/unit/test_canonical_records.py (48 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (334 passed, 2 skipped, 16 subtests at HEAD 63b5ac8)"
   ],
   "blockers": [
-    "Planning-only estimator: no provider rate card, model call, embedding generation or export upload.",
+    "v3 persistence and typed CSV import are not implemented; CSV remains evidence-only until the table-row path is wired into reviewed import.",
     "No disposable Postgres environment in this session for remaining PG-backed concurrency gates.",
-    "Another actor has uncommitted in-progress edits in the shared worktree; left untouched.",
+    "Another actor has uncommitted in-progress edits in the shared worktree (API/capacity/web); left untouched.",
     "Codex/ has local uncommitted changes owned by Codex; not edited or committed."
   ]
 }

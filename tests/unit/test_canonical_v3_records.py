@@ -1,0 +1,174 @@
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend" / "src"))
+
+from littleinfinity.domain.records import (
+    Bundle,
+    DocumentRecord,
+    EventRecord,
+    RecordKind,
+    TableRowObservationRecord,
+)
+from littleinfinity.domain.time import TimePrecision, TimezoneStatus
+
+
+class CanonicalV3RecordContractTests(unittest.TestCase):
+    v3_fixture_path = (
+        ROOT / "tests" / "fixtures" / "synthetic" / "canonical_bundle_v3.json"
+    )
+    v2_fixture_path = (
+        ROOT / "tests" / "fixtures" / "synthetic" / "canonical_bundle_v2.json"
+    )
+
+    def load_v3_fixture(self) -> dict:
+        return json.loads(self.v3_fixture_path.read_text(encoding="utf-8"))
+
+    def load_v2_fixture(self) -> dict:
+        return json.loads(self.v2_fixture_path.read_text(encoding="utf-8"))
+
+    def parsed_v3_bundle(self) -> Bundle:
+        return Bundle.from_dict(self.load_v3_fixture())
+
+    def record_by_id(self, bundle: Bundle, record_id: str):
+        for record in bundle.records:
+            if record.record_id == record_id:
+                return record
+        self.fail(f"missing synthetic record {record_id}")
+
+    def test_v3_round_trip_preserves_coexisting_kinds(self) -> None:
+        raw = self.load_v3_fixture()
+        bundle = Bundle.from_dict(raw)
+        self.assertEqual(bundle.schema_version, 3)
+        self.assertEqual(len(bundle.records), 3)
+        self.assertIsInstance(bundle.records[0], DocumentRecord)
+        self.assertIsInstance(bundle.records[1], TableRowObservationRecord)
+        self.assertIsInstance(bundle.records[2], EventRecord)
+        self.assertEqual(bundle.to_dict(), raw)
+
+    def test_v2_bundle_still_parses_after_v3_extension(self) -> None:
+        raw = self.load_v2_fixture()
+        bundle = Bundle.from_dict(raw)
+        self.assertEqual(bundle.schema_version, 2)
+        self.assertTrue(
+            all(record.record_kind is not RecordKind.DOCUMENT for record in bundle.records)
+        )
+        self.assertEqual(bundle.to_dict(), raw)
+
+    def test_document_preserves_original_and_normalized_text(self) -> None:
+        bundle = self.parsed_v3_bundle()
+        document = self.record_by_id(bundle, "rec_v3_document_001")
+        self.assertIsInstance(document, DocumentRecord)
+        self.assertEqual(document.record_kind, RecordKind.DOCUMENT)
+        self.assertEqual(document.title, "Synthetic reading notes")
+        self.assertEqual(document.original_text, document.content)
+        self.assertEqual(document.media_type, "text/markdown")
+        self.assertEqual(document.source_id, "src_v3_notion")
+        self.assertEqual(document.metadata, {"retention": "local_only"})
+
+    def test_table_row_measurements_are_typed_with_explicit_windows(self) -> None:
+        bundle = self.parsed_v3_bundle()
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertIsInstance(row, TableRowObservationRecord)
+        self.assertEqual(row.record_kind, RecordKind.TABLE_ROW_OBSERVATION)
+        self.assertEqual(row.row_number, 2)
+        self.assertEqual(row.headers, ("date", "steps", "sleep"))
+        self.assertEqual(row.cells, ("2026-02-03", "8123", "6.4"))
+        self.assertEqual(row.page_key, "0123456789abcdef0123456789abcdef")
+        steps, sleep = row.measurements
+        self.assertEqual(steps.metric, "activity.steps")
+        self.assertEqual(steps.value, 8123)
+        self.assertEqual(steps.unit, "count")
+        self.assertIsNotNone(steps.window_start)
+        self.assertEqual(steps.window_start.precision, TimePrecision.DAY)
+        self.assertEqual(sleep.value, 6.4)
+        self.assertEqual(sleep.unit, "hour")
+
+    def test_unknown_time_is_preserved_without_inference(self) -> None:
+        raw = self.load_v3_fixture()
+        row = raw["records"][1]
+        row["observed_at"] = {
+            "value": None,
+            "precision": "unknown",
+            "timezone_status": "absent",
+            "original": None,
+        }
+        for measurement in row["measurements"]:
+            measurement.pop("window_start", None)
+            measurement.pop("window_end", None)
+        bundle = Bundle.from_dict(raw)
+        parsed = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertIsNone(parsed.observed_at.value)
+        self.assertEqual(parsed.observed_at.precision, TimePrecision.UNKNOWN)
+        self.assertEqual(parsed.observed_at.timezone_status, TimezoneStatus.ABSENT)
+        self.assertTrue(
+            all(
+                measurement.window_start is None and measurement.window_end is None
+                for measurement in parsed.measurements
+            )
+        )
+
+    def test_title_alone_does_not_create_page_identity(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1].pop("page_key")
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertIsNone(row.page_key)
+        self.assertEqual(row.table_title, "Synthetic phone health")
+
+    def test_document_rejects_mismatched_normalized_text(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["content"] = "different normalized text"
+        with self.assertRaisesRegex(ValueError, "document_text_mismatch"):
+            Bundle.from_dict(raw)
+
+    def test_measurement_rejects_string_value(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["measurements"][0]["value"] = "8123"
+        with self.assertRaisesRegex(ValueError, "must be a finite number"):
+            Bundle.from_dict(raw)
+
+    def test_measurement_window_requires_both_bounds(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["measurements"][0].pop("window_end")
+        with self.assertRaisesRegex(ValueError, "supplied together"):
+            Bundle.from_dict(raw)
+
+    def test_assistant_authored_owner_actor_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["author_role"] = "assistant"
+        raw["records"][0]["actor_id"] = "self"
+        with self.assertRaisesRegex(ValueError, "must not use owner actor"):
+            Bundle.from_dict(raw)
+
+    def test_v3_only_kind_rejected_in_v2_bundle(self) -> None:
+        raw = self.load_v2_fixture()
+        document = copy.deepcopy(self.load_v3_fixture()["records"][0])
+        raw["schema_version"] = 2
+        document["schema_version"] = 2
+        raw["records"].append(document)
+        raw["evidence"].append(self.load_v3_fixture()["evidence"][0])
+        with self.assertRaisesRegex(ValueError, "must be 3 for document"):
+            Bundle.from_dict(raw)
+
+    def test_document_unknown_field_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["fabricated_time"] = "2026-02-03T00:00:00Z"
+        with self.assertRaisesRegex(ValueError, "unknown field"):
+            Bundle.from_dict(raw)
+
+    def test_record_version_must_match_bundle(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["schema_version"] = 2
+        with self.assertRaisesRegex(ValueError, "must match bundle schema_version 3"):
+            Bundle.from_dict(raw)
+
+
+if __name__ == "__main__":
+    unittest.main()
