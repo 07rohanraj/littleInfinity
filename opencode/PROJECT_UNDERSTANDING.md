@@ -1,12 +1,12 @@
 # Project understanding (agent notes)
 
-Consolidated from the repository documentation on 2026-11-29. Authoritative text remains in `Docs/`, `AGENTS.md`, `Codex/AGENT.md`, and `Codex/WORK_ORDER.md`; this file is a reading aid, not a new decision record.
+Consolidated from the repository documentation on 2026-11-29 and updated as the implementation moved. Authoritative text remains in `Docs/` and `AGENTS.md`; `opencode/archive/` preserves retired planning and handoffs. This file is a reading aid, not a new decision record.
 
 ## What littleInfinity is
 
 A private, local-first personal intelligence application for evidence-backed self-discovery. It should let the owner ask questions about historical records and see the retained evidence behind every significant claim. "What supports this?" is as important as the answer itself.
 
-The repository is still in the planning/scaffold stage: `Docs/` plus a gitignored `Data/` folder; no application scaffold, migrations, fixtures, or tests exist yet.
+The repository now contains the modular backend, React client, migrations, synthetic fixtures, and tests described in `Docs/` and documented in `opencode/README.md`; `Data/` remains private and gitignored.
 
 Product principles: evidence before interpretation; event time vs recording time vs inference time kept separate; absence of records is not proof of absence of behavior; owner can inspect, correct, exclude, and delete; local-first processing; no settled claims about personality, mental health, values, or motivation from sparse activity.
 
@@ -34,7 +34,7 @@ Standalone contradiction detection is excluded. No continuous device monitoring,
 
 ## Delegated architecture baseline
 
-From `Codex/AGENT.md` and `Docs/ARCHITECTURE_AND_STACK.md`:
+From `AGENTS.md` and `Docs/ARCHITECTURE_AND_STACK.md`:
 
 - One React 19 + TypeScript (Vite) client in `apps/web/`; one Python 3.13 + FastAPI backend package in `backend/src/littleinfinity/` with API and worker entry points sharing the same modules.
 - PostgreSQL is the durable relational store; migrations in `backend/migrations/` via Alembic. Records, evidence, provenance, corrections, and derived data must stay traceable.
@@ -43,7 +43,7 @@ From `Codex/AGENT.md` and `Docs/ARCHITECTURE_AND_STACK.md`:
 - Retrieval and analytics respect source, time, privacy, and permission constraints. A relevance sample is not a census. Generated claims cite permitted evidence and remain distinguishable from source evidence.
 - AI providers are optional replaceable adapters. No model-generated SQL, shell commands, or unrestricted tool execution. Cloud generation stays disabled unless the owner explicitly enables it.
 - Private runtime data, credentials, database, local models, imports, and backups stay outside the repository and out of Git.
-- Modular monolith only: no microservices, graph database, separate vector service, Redis, or agent orchestration framework without a measured need and a Codex architecture update.
+- Modular monolith only: no microservices, graph database, separate vector service, Redis, or agent orchestration framework without a measured need and a recorded architecture update.
 - Create directories only when the current task adds real files to them; no empty placeholder scaffolding for future features.
 
 Proposed stack details (pins and compatibility still unverified): pgvector for meaning-based retrieval, `multilingual-e5-small` (384 dimensions, 512-token limit) via Sentence Transformers on CPU, SQLAlchemy 2.1 + psycopg 3, uv + uv.lock, Node 24 + npm lockfile, Docker Compose with API/worker/PostgreSQL, restic-encrypted backups, Ruff/pytest/TypeScript/Vitest/Playwright for the stated scopes. SQLite is a credible deferred alternative, not a bug to fix; no switch is proposed without evidence.

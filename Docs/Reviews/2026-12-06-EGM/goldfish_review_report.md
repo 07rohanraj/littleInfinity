@@ -22,7 +22,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 > Internal record IDs remain stable across supported identity-policy upgrades. Versioned source keys are aliases of those IDs, not replacements for them. Before enabling a changed identity policy, define and validate how its keys reconcile with earlier supported keys, corrections and deletion-suppression entries. Preserve the minimal opaque mappings and older matching rules needed to suppress reimport of deleted records. An unresolved cross-version match is a reviewable conflict, not an automatically accepted new event. Retiring an older matching rule requires a documented migration and a stated limit on unsupported historical reimports.
 
-  Append to `IG-IMPORT-026` acceptance in `Codex/R1A_TASK_SPECS.md:105`:
+  Append to `IG-IMPORT-026` acceptance in `opencode/archive/R1A_TASK_SPECS.md:105`:
 
 > A synthetic version-1 record reimported under a changed version-2 identity rule keeps its internal ID and correction; a deleted counterpart stays suppressed; an ambiguous mapping remains unresolved without inflating accepted counts.
 
@@ -31,7 +31,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### L2 — Bind import approval to the consumed bytes [Design Critic: lifecycle] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L158), line 158; master plan lines 96–100; `Codex/R1A_TASK_SPECS.md:45–55,103–105`.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L158), line 158; master plan lines 96–100; `opencode/archive/R1A_TASK_SPECS.md:45–55,103–105`.
 - **Discrepancy Description:** The design verifies preview artifacts and retains source checksums, but does not specify what happens if a selected read-only folder changes after preview, during parsing, or before a resumed import. “Read-only” constrains the importer; it does not make the owner's files immutable. A valid old preview marker can therefore accompany new source contents or changed adapter/policy behavior.
 - **Rationale:** A verified report proves report integrity. It does not prove that a later read sees the approved source bytes or applies the same mapping and field-selection policy.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -49,7 +49,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### L3 — Order privacy changes against worker commits [Design Critic: lifecycle] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L95), lines 95–97; retention lines 207–212; `Codex/R1A_TASK_SPECS.md:95–97,163–165`.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L95), lines 95–97; retention lines 207–212; `opencode/archive/R1A_TASK_SPECS.md:95–97,163–165`.
 - **Discrepancy Description:** Immediate unavailability, invalidation of ongoing work and nonresurrection are already stated invariants. The missing contract is how a worker's final write is ordered against a concurrent deletion or exclusion. A worker can read permitted evidence, the API can commit deletion, and the worker can then commit a new derivative unless both operations share a transactional guard. Cooperative cancellation alone leaves that race open.
 - **Rationale:** Checking a policy revision before computation and requesting cancellation leaves a gap before effects commit. A single worker still races with the API process.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -67,7 +67,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### L4 — Establish deletion-journal freshness after loss [Design Critic: lifecycle] — Severity: Major
 
-- **Affected Scope:** [Retention](../../DATA_AND_RETENTION.md#L212), line 212; architecture lines 39, 116 and 139; delivery/recovery lines 87 and 106; `Codex/R1A_TASK_SPECS.md:215–217`.
+- **Affected Scope:** [Retention](../../DATA_AND_RETENTION.md#L212), line 212; architecture lines 39, 116 and 139; delivery/recovery lines 87 and 106; `opencode/archive/R1A_TASK_SPECS.md:215–217`.
 - **Discrepancy Description:** Independent journal backup, replay and quarantine are already required. However, an intact journal accompanying an old snapshot cannot prove that later deletions never occurred. No authority, sequence/checkpoint or acknowledgement rule distinguishes a stale but valid journal from the latest one after primary-vault loss. Thus the stated stale-journal rejection gate is not yet implementable as written.
 - **Rationale:** Integrity and freshness are different. An old snapshot and its old journal may both be intact. A sequence stored only in that snapshot cannot establish that no later sequence existed.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -86,7 +86,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### M1 — Track corpus membership, not just existing supports [Design Critic: memory] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L79), lines 79–81; master-plan line 188; `Codex/R1B_R4_TASK_SPECS.md:143–145`.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L79), lines 79–81; master-plan line 188; `opencode/archive/R1B_R4_TASK_SPECS.md:143–145`.
 - **Discrepancy Description:** The architecture describes dependencies on existing inputs, but does not define how a derived result depends on corpus membership. A newly imported record has no existing dependency edge to an old result. A new counterexample or denominator member could therefore leave that result apparently current.
 - **Rationale:** An insight about all eligible records depends on that set, including records not yet present. Positive evidence links alone cannot discover the addition of a new counterexample.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -104,7 +104,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### M2 — Bind query vectors to a specific embedding set [Design Critic: memory] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L68), lines 68–70, 85, 91 and 134; retention line 37; research line 41; `Codex/R1B_R4_TASK_SPECS.md:37–39`.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L68), lines 68–70, 85, 91 and 134; retention line 37; research line 41; `opencode/archive/R1B_R4_TASK_SPECS.md:37–39`.
 - **Discrepancy Description:** Stored-vector rebuild safety is specified, but the API/worker interaction does not say which embedding generation a query uses. A query queued before an active-set switch could return an old-model vector after the switch. Equal dimensions would not expose the mismatch.
 - **Rationale:** A valid vector length is not proof that query and corpus vectors share the same embedding space. Active-set switching must include in-flight queries.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -122,7 +122,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### M3 — Define the strength of generated-answer support [Design Critic: memory] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L72), lines 72–73; `Codex/R1B_R4_TASK_SPECS.md:85`; product blueprint lines 101–103.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L72), lines 72–73; `opencode/archive/R1B_R4_TASK_SPECS.md:85`; product blueprint lines 101–103.
 - **Discrepancy Description:** These are different checks. The architecture supplies the mechanical checks but does not identify who or what performs semantic support assessment, whether it occurs before display or during release evaluation, or what happens when support is uncertain. A valid citation can accompany an unsupported inference.
 - **Rationale:** Citation existence, permission and date checks are deterministic. Whether evidence supports a sentence is a separate judgment. A sampled release evaluation cannot verify every later answer.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -146,7 +146,7 @@ This resolves the findings analytically; it does not mark them fixed. All eight 
 
 ### M4 — Define exact evidence-span coordinates [Design Critic: memory] — Severity: Major
 
-- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L85), line 85; master-plan line 82; `Codex/R1B_R4_TASK_SPECS.md:37–39`.
+- **Affected Scope:** [Architecture](../../ARCHITECTURE_AND_STACK.md#L85), line 85; master-plan line 82; `opencode/archive/R1B_R4_TASK_SPECS.md:37–39`.
 - **Discrepancy Description:** The contract does not say whether chunking uses original or normalized text, which retained text revision offsets address, or what “character” means. Normalization can change length; Python and browser string indexing can also disagree for supplementary Unicode characters. Evidence highlighting can point to the wrong passage despite correct retrieval.
 - **Rationale:** Exact-span reopening needs an immutable text reference and a declared coordinate unit. Normalized and original text cannot share offsets by assumption.
 - ***AI Suggestion:*** PROPOSE FIX.
@@ -178,8 +178,8 @@ Under EGM Resolve, the next action is a human gate: comment on issue IDs, reques
 
 ## Reviewer coverage and execution limits
 
-The lifecycle reviewer completed full reads of the target, EGM persona/standard, `Codex/AGENT.md`, `Codex/WORK_ORDER.md`, `Codex/TASK_BACKLOG.md`, `Codex/COORDINATION.md`, `Codex/R1A_TASK_SPECS.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/DELIVERY_AND_RECOVERY.md` and `Docs/REFERENCE_CODE_STANDARD.md`.
+The lifecycle reviewer completed full reads of the target, EGM persona/standard, `opencode/archive/AGENT.md`, `opencode/archive/WORK_ORDER.md`, `opencode/archive/TASK_BACKLOG.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/R1A_TASK_SPECS.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/DELIVERY_AND_RECOVERY.md` and `Docs/REFERENCE_CODE_STANDARD.md`.
 
-The memory reviewer completed full reads of the target, EGM persona/standard, `Codex/AGENT.md`, `Codex/WORK_ORDER.md`, `Codex/TASK_BACKLOG.md`, `Codex/COORDINATION.md`, `Codex/R1B_R4_TASK_SPECS.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/CONNECTING_SCATTERED_INFORMATION.md` and `Docs/RESEARCH_AND_FEASIBILITY.md`.
+The memory reviewer completed full reads of the target, EGM persona/standard, `opencode/archive/AGENT.md`, `opencode/archive/WORK_ORDER.md`, `opencode/archive/TASK_BACKLOG.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/R1B_R4_TASK_SPECS.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/CONNECTING_SCATTERED_INFORMATION.md` and `Docs/RESEARCH_AND_FEASIBILITY.md`.
 
 Both initially failed because the tool reported a usage limit; each completed on its single retry. Neither inspected personal data, ran application code/tests, modified files, retrieved memory or performed external lookup. Public technical checks were performed separately by the parent. The parent checked cited contracts and classified findings; runtime behavior remains unverified.

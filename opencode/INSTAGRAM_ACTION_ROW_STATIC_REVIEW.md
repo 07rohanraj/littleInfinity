@@ -3,7 +3,7 @@
 **Queue item:** `Q-IG-011`  
 **Date:** 2026-11-29  
 **Status:** Static review for Codex; no application code, fixtures, tests, or private data were changed.  
-**Boundary:** Compared the action-row implementation and focused checks against `Codex/WORK_ORDERS/IG-ROW-011.md`, `Codex/WORK_ORDER.md`, the reconciliation decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, and `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`. No `Data/` path was accessed or enumerated. No parser, CLI, test, formatter, build, install, migration, network call, branch, commit, or push was run.
+**Boundary:** Compared the action-row implementation and focused checks against `opencode/archive/WORK_ORDERS/IG-ROW-011.md`, `opencode/archive/WORK_ORDER.md`, the reconciliation decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, and `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`. No `Data/` path was accessed or enumerated. No parser, CLI, test, formatter, build, install, migration, network call, branch, commit, or push was run.
 
 ## Summary
 
@@ -31,7 +31,7 @@ A reader therefore sees an `unknown_time` warning in the reconcile report that c
 
 `_unavailable_reason` calls `path.exists()` before it consults the manifest entry (`backend/src/littleinfinity/ingestion/adapters/instagram_json.py:315-332`). A broken symlink returns `False` from `exists()`, so the function returns `"absent"` even when inventory marked the entry `path_escape` or `non_regular` (`:130-139`). `_read_json` separately rejects non-regular files (`:195-197`), but its error is never reached in this path because the wrong reason has already been selected.
 
-This conflicts with the action-row contract's requirement for a redacted reason code for unavailable files and with the plan's distinction between absent, unreadable, non-regular, and path-escape files (`Codex/WORK_ORDERS/IG-ROW-011.md:12`, `Codex/INSTAGRAM_IMPORT_PLAN.md:94`).
+This conflicts with the action-row contract's requirement for a redacted reason code for unavailable files and with the plan's distinction between absent, unreadable, non-regular, and path-escape files (`opencode/archive/WORK_ORDERS/IG-ROW-011.md:12`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md:94`).
 
 **Impact:** An operator could "fix" the wrong problem by restoring a missing file when the actual issue is a symlink or non-regular source entry. The row counts remain null, so the failure is not silently counted as zero, but the reason is misleading.
 
@@ -53,7 +53,7 @@ The synthetic map already identifies the non-list `Media.dict` branch as unexerc
 
 The five focused tests cover core ledgers, absent and wrong-shape likes, JSON `null` roots, one invalid-time case, and CLI private outputs (`tests/unit/test_instagram_action_rows.py:54-297`). They do not cover parsed empty action arrays, invalid JSON, true permission/read failure, oversize files, non-regular files, path escape, non-object rows, wrong-shape saved posts, wrong-shape saved collections, or a second collection with a parent-level failure. The prior fixture map records these as concrete gaps (`opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md:84-91`).
 
-The invalid-time case writes an empty saved-collections array (`tests/unit/test_instagram_action_rows.py:248`) but asserts only saved-library/outcome/warning fields (`:249-266`), not that a parsed empty array produces observed zeros rather than nulls. That is the specific behavior protected by the IG-ROW-012 correction (`Codex/WORK_ORDER.md:12-14`).
+The invalid-time case writes an empty saved-collections array (`tests/unit/test_instagram_action_rows.py:248`) but asserts only saved-library/outcome/warning fields (`:249-266`), not that a parsed empty array produces observed zeros rather than nulls. That is the specific behavior protected by the IG-ROW-012 correction (`opencode/archive/WORK_ORDER.md:12-14`).
 
 **Impact:** High-risk branches are implemented but unproven by the focused oracle. In particular, a regression that turned an observed zero into unknown, or that mislabeled a non-regular/path-escape file, would not be detected by the current suite.
 
@@ -62,7 +62,7 @@ The invalid-time case writes an empty saved-collections array (`tests/unit/test_
 **Type:** Documentation / operating-procedure mismatch.  
 **Severity:** Low.
 
-`Codex/INSTAGRAM_IMPORT_PLAN.md:5` says the CLI writes `preview.json`, `manifest.json`, `saved_post_library.json`, `saved_collections.json`, and `both_liked_saved.json`. The current CLI help and implementation list seven outputs, including `outcomes.jsonl` and `reconciliation.json` (`scripts/instagram_export_preview.py:53-55`, `:69-77`), and the focused test asserts both new files exist (`tests/unit/test_instagram_action_rows.py:284-295`).
+`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:5` says the CLI writes `preview.json`, `manifest.json`, `saved_post_library.json`, `saved_collections.json`, and `both_liked_saved.json`. The current CLI help and implementation list seven outputs, including `outcomes.jsonl` and `reconciliation.json` (`scripts/instagram_export_preview.py:53-55`, `:69-77`), and the focused test asserts both new files exist (`tests/unit/test_instagram_action_rows.py:284-295`).
 
 **Impact:** An operator following the plan would not know that redacted row outcomes and scoped reconciliation are now part of every private output set. This is a Codex-owned document, so it is reported rather than edited.
 
@@ -87,4 +87,4 @@ This is a static conclusion; no parser run or generated private output was inspe
 ## Limitations
 
 - This review did not run the parser, CLI, or tests, so all findings are based on source inspection and existing cited fixtures/tests.
-- No architecture decision was made. No `Codex/` file, application code, fixture, or test was edited.
+- No architecture decision was made. No `opencode/archive/` file, application code, fixture, or test was edited.

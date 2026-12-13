@@ -1,6 +1,6 @@
 # Architecture, Stack, and Interfaces
 
-Date: 2026-11-27; technical direction confirmed by Codex on 2026-12-03  
+Date: 2026-11-27; technical direction recorded 2026-12-03
 Status: Selected technical baseline for synthetic development under Rohan's delegated architecture direction. Owner-dependent privacy, access, spending and real-import choices remain open. Stack compatibility and performance have not been verified on the target runtime. See [the master plan](PROJECT_MASTER_PLAN.md) for implementation boundaries and gates.
 
 ## Application shape

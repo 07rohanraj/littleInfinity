@@ -8,7 +8,7 @@ All names, captions, URLs, shortcodes, and timestamps below are invented. Use `e
 
 ## 1. Purpose and fixture naming
 
-The fixtures should exercise the read-only preview's selected categories without proving anything about a real account. They model shapes from `Codex/INSTAGRAM_IMPORT_PLAN.md` and the hazards in `opencode/INSTAGRAM_IMPORT_REFERENCES.md`: numbered message parts, both timestamp units, strict text repair, creator attribution, split actions, absent/unreadable categories, and local/web-only/missing media.
+The fixtures should exercise the read-only preview's selected categories without proving anything about a real account. They model shapes from `opencode/archive/INSTAGRAM_IMPORT_PLAN.md` and the hazards in `opencode/INSTAGRAM_IMPORT_REFERENCES.md`: numbered message parts, both timestamp units, strict text repair, creator attribution, split actions, absent/unreadable categories, and local/web-only/missing media.
 
 Proposed future directories, named here only:
 

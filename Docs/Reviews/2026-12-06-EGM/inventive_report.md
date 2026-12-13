@@ -15,6 +15,6 @@ No numbered advisory findings are warranted.
 
 ## Read coverage and limits
 
-The reviewer reported reading its persona, the full target and these full baseline files: `Codex/AGENT.md`, `Codex/WORK_ORDER.md`, `Codex/TASK_BACKLOG.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `Codex/COORDINATION.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DELIVERY_AND_RECOVERY.md` and `Docs/DESIGN_REVIEW.md`.
+The reviewer reported reading its persona, the full target and these full baseline files: `opencode/archive/AGENT.md`, `opencode/archive/WORK_ORDER.md`, `opencode/archive/TASK_BACKLOG.md`, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/SDLC_PLAYBOOK.md`, `opencode/archive/COORDINATION.md`, `Docs/DECISIONS.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DELIVERY_AND_RECOVERY.md` and `Docs/DESIGN_REVIEW.md`.
 
 Completed read-only strategic document audit. No files changed by the reviewer. No application code, tests, benchmarks, external-fact checks, conversation/memory lookup or personal-data inspection. This assesses high-level trade-offs, not detailed contract completeness or implementation correctness. The parent preserves this conclusion while examining narrower failure contracts separately.

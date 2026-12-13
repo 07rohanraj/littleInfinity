@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read `Codex/INSTAGRAM_IMPORT_PLAN.md`, especially its reconciliation decisions, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current preview adapter/CLI, and the synthetic fixtures. This is a read-only **preview** slice for `liked_posts`, `saved_posts`, and `saved_collections`, including nested collection media references. Keep all real personal data under `Data/` untouched; do not inspect or enumerate it.
+Read `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, especially its reconciliation decisions, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current preview adapter/CLI, and the synthetic fixtures. This is a read-only **preview** slice for `liked_posts`, `saved_posts`, and `saved_collections`, including nested collection media references. Keep all real personal data under `Data/` untouched; do not inspect or enumerate it.
 
 ## Contract and implementation
 

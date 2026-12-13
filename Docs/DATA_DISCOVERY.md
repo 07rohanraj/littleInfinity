@@ -1,7 +1,7 @@
 # Data discovery: first five actions
 
 Date: 2026-12-02
-Status: Prepared for validation of the non-Instagram source families listed below. The authorized Instagram export was inspected separately for `Codex/INSTAGRAM_IMPORT_PLAN.md`; no other personal export was inspected for this document.
+Status: Prepared for validation of the non-Instagram source families listed below. The authorized Instagram export was inspected separately for `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`; no other personal export was inspected for this document.
 
 This work follows the six immediate actions in the original specification. The first five are addressed below. Existing proposals in [Data and retention](DATA_AND_RETENTION.md) remain proposals; this document does not approve a stack, ingest personal records, or authorize archive deletion.
 

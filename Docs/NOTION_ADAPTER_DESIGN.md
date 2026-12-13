@@ -1,8 +1,8 @@
 # Notion as the first contrasting document adapter candidate
 
-**Prepared:** 11 December 2026. **Status:** implementation-ready design for synthetic development, not a decision to import real Notion content. Rohan authorized Codex to inspect `Data/` for export planning; that permission does not extend to OpenCode's raw-data access or a durable import. This document records aggregate structure only and contains no page body, title or database row value.
+**Prepared:** 11 December 2026. **Status:** implementation-ready design for synthetic development, not a decision to import real Notion content. Rohan authorized the previous agent to inspect `Data/` for export planning; that permission does not extend to OpenCode's raw-data access or a durable import. This document records aggregate structure only and contains no page body, title or database row value.
 
-Read with the [export inventory and value plan](EXPORT_VALUE_AND_INGESTION_PLAN.md), [source-neutral architecture](PROJECT_MASTER_PLAN.md), [canonical contract](DATA_AND_RETENTION.md) and [R1a package briefs](../Codex/R1A_TASK_SPECS.md). The first contrasting source can be chosen by Rohan from Notion, ChatGPT or another available export. Notion is a strong **candidate** because it has owner-useful authored notes, a small footprint and a different shape from Instagram activity.
+Read with the [export inventory and value plan](EXPORT_VALUE_AND_INGESTION_PLAN.md), [source-neutral architecture](PROJECT_MASTER_PLAN.md), [canonical contract](DATA_AND_RETENTION.md) and [R1a package briefs](../opencode/archive/R1A_TASK_SPECS.md). The first contrasting source can be chosen by Rohan from Notion, ChatGPT or another available export. Notion is a strong **candidate** because it has owner-useful authored notes, a small footprint and a different shape from Instagram activity.
 
 ## Observed format and limits
 
@@ -47,4 +47,4 @@ CSV/Markdown overlap is a measurement problem: count candidate matches, confirme
 6. Import twice yields no duplicate page; disconnect source and search still opens retained evidence; exclusion/delete removes it from search and queued enrichment.
 7. Reconciliation distinguishes selected Markdown, deferred CSV and unreadable files. It never labels an incomplete export as fully imported.
 
-**Implementation order:** `IG-CONTRACT-024` source-neutral document extension → `IG-DB-025` schema migration → `JOBS-001` safe worker → `IG-IMPORT-026` common persistence → `INTAKE-001` shared folder/ZIP reader → Notion Markdown adapter → CSV identity review. The first four gates may be developed with synthetic documents now. Real Notion sample mapping and retained-field policy are a separate owner-scoped step. OpenCode can use this design without waiting for Codex acceptance to start synthetic contract tests.
+**Implementation order:** `IG-CONTRACT-024` source-neutral document extension → `IG-DB-025` schema migration → `JOBS-001` safe worker → `IG-IMPORT-026` common persistence → `INTAKE-001` shared folder/ZIP reader → Notion Markdown adapter → CSV identity review. The first four gates may be developed with synthetic documents now. Real Notion sample mapping and retained-field policy are a separate owner-scoped step. OpenCode can use this design without a separate agent acceptance gate to start synthetic contract tests.

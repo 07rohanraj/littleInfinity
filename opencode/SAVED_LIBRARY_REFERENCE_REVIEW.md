@@ -71,20 +71,20 @@ Shape-only illustration of the accepted JSON entry (not copied from any private 
 - The target archive shape instead uses list rows with `label_values` entries such as `URL`, `Caption`, `Title`, and nested `Owner` / `Media` objects. The published parser has no rule for `label_values`, so it would extract zero items from those rows.
 - Its JSON path also would not attach collection membership from nested `Media` entries; only the HTML collection parser attaches collection names.
 
-This confirms and sharpens the preliminary inference in `Codex/INSTAGRAM_IMPORT_PLAN.md:11`.
+This confirms and sharpens the preliminary inference in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md:11`.
 
 ## Comparison to the Codex plan
 
 | Topic | Posy source fact | Codex plan requirement | Fit |
 | --- | --- | --- | --- |
-| Saved library first | Product centered on saved reels/posts, collection browsing, caption/username search. | Saved-post library is first slice: save date, creator username, collections, caption search, original link (`Codex/INSTAGRAM_IMPORT_PLAN.md:17`). | Strong interaction reference; adapt field semantics, not its parser. |
-| Collection identity | Flat `collection_name` strings, semicolon-joined; `categorize.py` treats mapped names as authoritative for categories. | Collection snapshots with name/type/privacy/update time and member post keys; no member time fabricated; rename/merge needs review (`Codex/INSTAGRAM_IMPORT_PLAN.md:51`, `:67`). | Use collections as a browse facet and evidence-bearing relationship, not as an automatic category or stable ID. |
-| Search | Local exact substring over caption, username, collection, hashtags, URL; filters for category/collection/type. | Exact filtered search with author/text-role filters before results; no hashtag-based personality claims (`Codex/INSTAGRAM_IMPORT_PLAN.md:23`, `:72`, `:85`). | Reuse the filter/empty-state pattern; keep search server-side over retained evidence with creator attribution. |
-| Storage | Mirrored flat JSON/CSV plus browser `localStorage` overrides. | PostgreSQL with source accounts, import batches, file manifests, evidence, entities, events, corrections, source policy (`Codex/INSTAGRAM_IMPORT_PLAN.md:56-70`, `:83`). | Does not fit as durable storage; no manifest, hashes, stable IDs, transactions, or audit trail. |
-| Provenance | Flat `source_file` basename; timestamped run logs. | Relative selectors, SHA-256, parser/policy versions, attempted/accepted/skipped/failed counts, stable source keys (`Codex/INSTAGRAM_IMPORT_PLAN.md:42`, `:63`, `:70`). | Insufficient for the full-preview/vault gates. |
-| Media | Does not download; optional local inbox filing by shortcode; generated SVG covers. | `media_ref` with original URI and `local` / `web_only` / `missing`, no automatic download (`Codex/INSTAGRAM_IMPORT_PLAN.md:68`, `:79`). | Good “no scraping/no auto-download” posture; missing availability inventory. |
-| Multi-category ingestion | Ignores everything except saved-related files. | First import also needs likes, messages, comments, overlap, and policy boundaries (`Codex/INSTAGRAM_IMPORT_PLAN.md:27-35`, `:44-54`). | Independent adapter is required. |
-| License | MIT. | Architecture is framework-specific and requires canonical evidence traceability (`Codex/AGENT.md:21-31`). | MIT permits learning; vendoring would not avoid substantial adaptation. |
+| Saved library first | Product centered on saved reels/posts, collection browsing, caption/username search. | Saved-post library is first slice: save date, creator username, collections, caption search, original link (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:17`). | Strong interaction reference; adapt field semantics, not its parser. |
+| Collection identity | Flat `collection_name` strings, semicolon-joined; `categorize.py` treats mapped names as authoritative for categories. | Collection snapshots with name/type/privacy/update time and member post keys; no member time fabricated; rename/merge needs review (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:51`, `:67`). | Use collections as a browse facet and evidence-bearing relationship, not as an automatic category or stable ID. |
+| Search | Local exact substring over caption, username, collection, hashtags, URL; filters for category/collection/type. | Exact filtered search with author/text-role filters before results; no hashtag-based personality claims (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:23`, `:72`, `:85`). | Reuse the filter/empty-state pattern; keep search server-side over retained evidence with creator attribution. |
+| Storage | Mirrored flat JSON/CSV plus browser `localStorage` overrides. | PostgreSQL with source accounts, import batches, file manifests, evidence, entities, events, corrections, source policy (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:56-70`, `:83`). | Does not fit as durable storage; no manifest, hashes, stable IDs, transactions, or audit trail. |
+| Provenance | Flat `source_file` basename; timestamped run logs. | Relative selectors, SHA-256, parser/policy versions, attempted/accepted/skipped/failed counts, stable source keys (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:42`, `:63`, `:70`). | Insufficient for the full-preview/vault gates. |
+| Media | Does not download; optional local inbox filing by shortcode; generated SVG covers. | `media_ref` with original URI and `local` / `web_only` / `missing`, no automatic download (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:68`, `:79`). | Good “no scraping/no auto-download” posture; missing availability inventory. |
+| Multi-category ingestion | Ignores everything except saved-related files. | First import also needs likes, messages, comments, overlap, and policy boundaries (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:27-35`, `:44-54`). | Independent adapter is required. |
+| License | MIT. | Architecture is framework-specific and requires canonical evidence traceability (`opencode/archive/AGENT.md:21-31`). | MIT permits learning; vendoring would not avoid substantial adaptation. |
 
 ## Local search and collection interaction ideas worth adapting
 
@@ -107,4 +107,4 @@ Independently implement the adapter in the existing ingestion layer, while borro
 
 ## Checks not run
 
-No Posy code was executed; no repository tests, builds, installs, or network calls beyond reading the listed primary GitHub URLs. No `Data/` path was opened or enumerated. No application code, architecture, dependency, decision, `Codex/`, or `Docs/` file was changed.
+No Posy code was executed; no repository tests, builds, installs, or network calls beyond reading the listed primary GitHub URLs. No `Data/` path was opened or enumerated. No application code, architecture, dependency, decision, `opencode/archive/`, or `Docs/` file was changed.

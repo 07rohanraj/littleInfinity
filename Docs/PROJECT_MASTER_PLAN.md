@@ -1,13 +1,13 @@
 # littleInfinity master product and architecture plan
 
 **Prepared:** 3 December 2026  
-**Status:** Codex technical blueprint for staged implementation. Product/privacy choices listed in section 13 remain Rohan's decisions. This is a plan, not evidence that the application or its security has been implemented.
+**Status:** Technical blueprint for staged implementation. Product/privacy choices listed in section 13 remain Rohan's decisions. This is a plan, not evidence that the application or its security has been implemented.
 
 ## 1. Purpose and source of truth
 
 littleInfinity is a private, local-first application that turns selected personal exports into durable, searchable, attributable evidence. It should help Rohan find records, see what changed over time, and inspect support for any interpretation. It must keep working after an approved source archive is disconnected. An archive is an input; a retained vault is the product's memory. An AI model is optional and never the source of truth.
 
-This document proposes **system boundaries, delivery order, and acceptance gates**. [Product blueprint](PRODUCT_BLUEPRINT.md) defines the eleven feature intentions and screen journeys; [data and retention](DATA_AND_RETENTION.md) defines evidence, identity, and deletion semantics; [architecture and stack](ARCHITECTURE_AND_STACK.md) gives the selected technical baseline; [Instagram import plan](../Codex/INSTAGRAM_IMPORT_PLAN.md) documents that source's mapping; the [SDLC playbook](SDLC_PLAYBOOK.md) describes delivery quality. If two documents disagree, preserve data, record the conflict, and make an evidence-backed correction in the relevant design document. Codex's [suggestions](../Codex/WORK_ORDER.md) and [backlog](../Codex/TASK_BACKLOG.md) are available to OpenCode but do not control when it may work.
+This document proposes **system boundaries, delivery order, and acceptance gates**. [Product blueprint](PRODUCT_BLUEPRINT.md) defines the eleven feature intentions and screen journeys; [data and retention](DATA_AND_RETENTION.md) defines evidence, identity, and deletion semantics; [architecture and stack](ARCHITECTURE_AND_STACK.md) gives the selected technical baseline; [Instagram import plan](../opencode/archive/INSTAGRAM_IMPORT_PLAN.md) documents that source's mapping; the [SDLC playbook](SDLC_PLAYBOOK.md) describes delivery quality. If two documents disagree, preserve data, record the conflict, and make an evidence-backed correction in the relevant design document. Archived [suggestions](../opencode/archive/WORK_ORDER.md) and [backlog](../opencode/archive/TASK_BACKLOG.md) remain available as historical planning context but do not control when work may proceed.
 The [reference code standard](REFERENCE_CODE_STANDARD.md) names the external full-stack and importer patterns to adapt during scaffold work; it does not change the architecture or work-order priority.
 
 **Design principle:** freeze responsibilities and evidence rules early; version source mappings, interfaces, models, and migrations as new evidence appears. No plan can guarantee that an uninspected export, dependency, or future model will never require change.
@@ -133,7 +133,7 @@ Cloud generation is a separate adapter behind explicit owner enablement, per-cat
 
 ## 9. Build order with required exit gates
 
-The original 20 Instagram tasks remain identifiable by ID; the missing platform, privacy, recovery and second-source work is added as explicit prerequisite packages in [the backlog](../Codex/TASK_BACKLOG.md). The [foundation/R1a task briefs](../Codex/R1A_TASK_SPECS.md) give scope, implementation and acceptance details for packages 1–29. The full work-item and review process is in [SDLC playbook](SDLC_PLAYBOOK.md).
+The original 20 Instagram tasks remain identifiable by ID; the missing platform, privacy, recovery and second-source work is added as explicit prerequisite packages in [the backlog](../opencode/archive/TASK_BACKLOG.md). The [foundation/R1a task briefs](../opencode/archive/R1A_TASK_SPECS.md) give scope, implementation and acceptance details for packages 1–29. The full work-item and review process is in [SDLC playbook](SDLC_PLAYBOOK.md).
 
 | Phase | Work packages, in dependency order | Exit gate and product result |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ The original 20 Instagram tasks remain identifiable by ID; the missing platform,
 | 5. Private text/control | `IG-TEXT-029` → `IG-ALIAS-030` → `PRIV-001` → `IG-SEARCH-032` | Attributed text, alias review, exclusion/correction/deletion, scoped exact search |
 | 6. Product interface | `IG-API-033` → `IG-UI-034` → `IG-UI-035` → `IG-UI-036` | End-to-end import review, saved library, search and timeline on versioned API |
 | 7. Recovery and R1a | `BACKUP-001` → `SOURCE2-001` → `INSIGHT-001` → `IG-QA-037` → `RELEASE-001` | Verified restore, second contrasting source, one defensible insight, acceptance report and local release |
-| 8. Later releases | R1b packages 30–40 → R2 packages 41–47 → R3 packages 48–52 → optional R4 packages 53–56 in `Codex/TASK_BACKLOG.md` | Each feature earns support from real use and reference evaluation; optional AI remains opt-in |
+| 8. Later releases | R1b packages 30–40 → R2 packages 41–47 → R3 packages 48–52 → optional R4 packages 53–56 in `opencode/archive/TASK_BACKLOG.md` | Each feature earns support from real use and reference evaluation; optional AI remains opt-in |
 
 OpenCode may change implementation order or define tasks when doing so advances a useful, reviewable product slice. A blocked package does not prevent independent work; personal-data, security and release decisions still apply to the relevant action. `IG-SAVED-031` can be implemented before message-text retention is decided; real text import cannot. The second-source adapter begins with a permissioned sample and source contract; do not reuse the Instagram parser or infer source semantics from filenames.
 
@@ -175,7 +175,7 @@ OpenCode may change implementation order or define tasks when doing so advances 
 
 ### Later release work packages
 
-The following are **epics** mapped to numbered future packages 30–56 in [the backlog](../Codex/TASK_BACKLOG.md) and expanded in the [later-release task briefs](../Codex/R1B_R4_TASK_SPECS.md), not permission to start a real-data or cloud task. Split a package into reviewable work orders with the [SDLC template](SDLC_PLAYBOOK.md) when its input evidence and owner choices are available. Reuse the R1a account, evidence, policy, job, API, and UI contracts; do not create a second history store or a second agent application.
+The following are **epics** mapped to numbered future packages 30–56 in [the backlog](../opencode/archive/TASK_BACKLOG.md) and expanded in the [later-release task briefs](../opencode/archive/R1B_R4_TASK_SPECS.md), not permission to start a real-data or cloud task. Split a package into reviewable work orders with the [SDLC template](SDLC_PLAYBOOK.md) when its input evidence and owner choices are available. Reuse the R1a account, evidence, policy, job, API, and UI contracts; do not create a second history store or a second agent application.
 
 | Release and sequence | Concrete deliverable | Dependency and acceptance gate |
 | --- | --- | --- |
@@ -213,6 +213,6 @@ An implementation may adjust a parser for a new export shape, a patch version fo
 | Second contrasting source and permission | No source chosen; inspect only an explicitly authorized sample | Claiming R1a |
 | Evidence quality/performance | Synthetic reference set first; then a small owner-approved private sample and measured benchmarks | Real-data quality and release claims |
 
-Rohan's request delegates architecture planning and synthetic development. It does not itself authorize cloud processing, spending, public deployment, deleting archives or opening a new personal-data category. Codex should present the concrete retained-field proposal and operating profile for final choice after synthetic import/search/recovery flows are reviewable.
+Rohan's request delegates architecture planning and synthetic development. It does not itself authorize cloud processing, spending, public deployment, deleting archives or opening a new personal-data category. OpenCode should present the concrete retained-field proposal and operating profile for final choice after synthetic import/search/recovery flows are reviewable.
 
 **Proposed private-field defaults for that review:** keep saved/liked action type, raw time, validated post link/key, creator attribution/caption, collection snapshot and provenance for a searchable library; never label creator text as Rohan's. For message/comment evidence, preserve original and safely normalized text, raw time/unit, thread/selector and sender attribution **only for categories Rohan chooses to retain**. Keep shared content and another person's words separate; exclude third-party text from owner claims and external AI by default. Copy no media bytes by default; store only safe availability metadata until Rohan opts into selected copies. These are proposed field choices, not permission to persist the real export.

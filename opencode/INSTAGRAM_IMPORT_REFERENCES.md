@@ -67,7 +67,7 @@ The “Verified” column records facts visible in official Meta text or the cit
 
 ## 4. Recommendation: build a small Python adapter; reuse patterns, not packages
 
-Build the Instagram import support as a focused adapter in the architecture's existing `backend/src/littleinfinity/ingestion/adapters/` location. Do not change the modular monolith, add a JavaScript runtime dependency, or vendor a parser without a separate Codex/owner decision. The existing adapter contract already calls for `detect → preview → stream source records + diagnostics`; these repositories are evidence for that design, not a reason to alter it. Use the repository copy `Docs/ARCHITECTURE_AND_STACK.md` as the architecture baseline.
+Build the Instagram import support as a focused adapter in the architecture's existing `backend/src/littleinfinity/ingestion/adapters/` location. Do not change the modular monolith, add a JavaScript runtime dependency, or vendor a parser without a separate opencode/archive/owner decision. The existing adapter contract already calls for `detect → preview → stream source records + diagnostics`; these repositories are evidence for that design, not a reason to alter it. Use the repository copy `Docs/ARCHITECTURE_AND_STACK.md` as the architecture baseline.
 
 Recommended design boundaries:
 
@@ -80,7 +80,7 @@ Recommended design boundaries:
 License implications:
 
 - The two MIT projects permit reuse and modification with license/copyright notices preserved. Copying substantial code into the repository would require attribution and a compliance decision.
-- The broad JavaScript parser is `AGPL-3.0-only`; copying or adapting it could create AGPL obligations for a derivative application, especially if served over a network. Do not vendor or translate it into the Python adapter without explicit Codex/owner approval.
+- The broad JavaScript parser is `AGPL-3.0-only`; copying or adapting it could create AGPL obligations for a derivative application, especially if served over a network. Do not vendor or translate it into the Python adapter without explicit opencode/archive/owner approval.
 - Learning defensive rules from public source code and writing an independent Python implementation is the lower-risk route. This note is research, not legal advice.
 
 ## 5. Research limits
@@ -89,4 +89,4 @@ License implications:
 - Meta Help Center direct fetches were blocked; official statements were taken from indexed excerpts of the cited Meta pages.
 - Repository activity, stars, issues, and CI state are snapshots from 2026-11-29. Tests in those projects were not executed locally.
 - The three projects are recent and lightly adopted; two had no code activity after a single September 2026 day and one after October 2026. They are useful format evidence, not proof of long-term maintenance.
-- No application code, project decision, `Codex/` file, dependency set, or architecture contract was changed.
+- No application code, project decision, `opencode/archive/` file, dependency set, or architecture contract was changed.

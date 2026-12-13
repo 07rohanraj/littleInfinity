@@ -1,12 +1,12 @@
 # Codex and OpenCode collaboration protocol
 
-Codex maintains planning and review notes in `Codex/`. OpenCode can use those notes, Rohan's prompt, or its own judgment to select and execute useful project work without a Codex assignment or acceptance gate. OpenCode owns its progress records in `opencode/`. Both use the same repository and, when available, the same OpenCode CLI session.
+Codex maintains planning and review notes in `opencode/archive/`. OpenCode can use those notes, Rohan's prompt, or its own judgment to select and execute useful project work without a Codex assignment or acceptance gate. OpenCode owns its progress records in `opencode/`. Both use the same repository and, when available, the same OpenCode CLI session.
 
 ## Selecting work
 
-1. Follow Rohan's current prompt. Otherwise choose any useful item from `Codex/TASK_BACKLOG.md` and its detailed briefs, a Codex suggestion, or a self-defined prerequisite. Use dependency information to avoid building on missing behavior, but do not wait for a new assignment, a review, or an exact queue position.
+1. Follow Rohan's current prompt. Otherwise choose any useful item from `opencode/archive/TASK_BACKLOG.md` and its detailed briefs, a Codex suggestion, or a self-defined prerequisite. Use dependency information to avoid building on missing behavior, but do not wait for a new assignment, a review, or an exact queue position.
 2. OpenCode may independently define a small, concrete task whenever it sees useful work. Record its ID, reason, scope, acceptance criteria, and dependencies in `opencode/WORK_LOG.md` before editing code. Use an `OC-` task ID so it cannot be confused with a Codex plan item. OpenCode may make and document routine design decisions consistent with Rohan's confirmed product choices.
-3. If a specific task needs Rohan's personal decision or hits a tool limit, record that obstacle and work on a different useful task. Ordinary local toolchain and dependency setup for this project is authorized by Rohan's latest instruction; follow the platform's approval mechanism if it applies. Do not treat missing Python/Node/uv as a reason to stop all work. Do not edit `Codex/`.
+3. If a specific task needs Rohan's personal decision or hits a tool limit, record that obstacle and work on a different useful task. Ordinary local toolchain and dependency setup for this project is authorized by Rohan's latest instruction; follow the platform's approval mechanism if it applies. Do not treat missing Python/Node/uv as a reason to stop all work. Do not edit `opencode/archive/`.
 4. Work on one bounded change at a time and maintain a clear handoff. After `ready_for_review` or `blocked`, choose more useful work in the same active session. Codex may review and suggest corrections, but its review is not permission to continue. Stop when the session/tool limit is reached, work is exhausted, or no further action is possible without a personal choice or unavailable capability; record the specific reason.
 
 ## Progress and handoff

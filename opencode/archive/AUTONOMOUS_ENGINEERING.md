@@ -4,7 +4,7 @@
 
 ## Current execution and file ownership
 
-- Codex/root: checkpoint/commits, recovery/portable export, common durable processing/import integration, critical audit fixes and final verification.
+- opencode/archive/root: checkpoint/commits, recovery/portable export, common durable processing/import integration, critical audit fixes and final verification.
 - Codex identity reviewer/implementer: new identity modules and additive migration `20261213_000006`; no shared vault/job edits.
 - Codex UI implementer: `apps/web/` only; synthetic fixture/build verification.
 - Codex independent reviewer: read-only audit. OpenCode may take other bounded tasks; avoid concurrent writes to owned files. Existing staged OpenCode notes must not be included accidentally in unrelated commits.

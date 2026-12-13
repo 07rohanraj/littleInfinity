@@ -7,10 +7,9 @@
 | Role | Accountable for | Handoff |
 | --- | --- | --- |
 | Rohan, product owner | User value, acceptable retained information, device access, external AI/cost policy, release acceptance and any archive cleanup | Gives a decision on a concrete proposal with visible consequences |
-| Codex, planning/review partner | Complex architecture, contracts, risk review and suggested work | Maintains `Codex/` plans and offers corrections after reviewing evidence |
-| OpenCode, implementation agent | Selects and builds useful slices, makes routine design choices, checks code and records progress | Updates `opencode/WORK_LOG.md` and `opencode/HANDOFF.json`; can continue without Codex assignment or review |
+| OpenCode, engineering agent | Selects and builds useful slices, owns architecture/contracts within project direction, self-reviews, checks code and records progress | Updates `opencode/WORK_LOG.md` and `opencode/HANDOFF.json`; no separate agent assignment or review gate |
 
-One bounded change is active per agent workspace. OpenCode can select useful work on its own and solve ordinary setup needs without a Codex prompt. Handoff flags are progress signals; review needs actual code, output and checks. A CLI session ending does not automatically restart itself. Personal-data, spending and release choices remain Rohan's.
+One bounded change is active. OpenCode can select useful work on its own and solve ordinary setup needs. Handoff flags are progress signals; review needs actual code, output and checks. A CLI session ending does not automatically restart itself. Personal-data, spending and release choices remain Rohan's.
 
 ## 2. Lifecycle for each feature or work package
 
@@ -21,7 +20,7 @@ One bounded change is active per agent workspace. OpenCode can select useful wor
 | Design | Component boundary, migration/change impact, failure modes, threat and recovery notes; ADR for a consequential change | Does this fit the master architecture without hidden coupling? |
 | Build | Small code/fixture/docs change in the established path; version contract/policy changes | Is the change isolated, reviewable and reversible? |
 | Verify | Focused unit/contract checks, then integration/security/e2e as the change requires; record exact commands/results | Does evidence cover behavior and a meaningful failure case? |
-| Review | Codex compares deliverable with acceptance criteria and privacy/evidence rules; files reviewed, not just handoff text | Are claims supported, and are corrections needed? |
+| Review | OpenCode self-reviews against acceptance criteria and privacy/evidence rules; the owner may accept or request changes | Are claims supported, and are corrections needed? |
 | Release | Only after release gate: lockfiles, migrations, backup/restore, smoke checks, version manifest and explicit deployment authority | Can the owner recover and trust the release? |
 | Observe and learn | Redacted diagnostics, user feedback, measured latency/coverage, defect classification | Did the feature help, and what should change next? |
 
@@ -29,13 +28,13 @@ This is an iterative SDLC: each phase produces a usable, checkable increment. Th
 
 ## 3. Work-item template and state
 
-Every backlog item or independent `OC-` task should state: **ID; user outcome; current evidence; scope and non-scope; dependency IDs; data classification; files/modules likely touched; exact contract changes; normal/empty/error flows; acceptance examples; focused checks; migration and rollback effect; unresolved decision; reviewer.** A large item is split before implementation when it spans unrelated boundaries or cannot be reviewed as one change.
+Every backlog item or independent `OC-` task should state: **ID; user outcome; current evidence; scope and non-scope; dependency IDs; data classification; files/modules likely touched; exact contract changes; normal/empty/error flows; acceptance examples; focused checks; migration and rollback effect; unresolved decision; owner acceptance or self-review evidence.** A large item is split before implementation when it spans unrelated boundaries or cannot be reviewed as one change.
 
-Possible state sequence: `planned → working → ready_for_review → accepted` or `changes_requested`; `blocked` records a specific obstacle but does not prevent other work. “Ready for review” does not mean safe for real data. The work log records delivered tasks even after the single `HANDOFF.json` flag moves to a newer task. Codex may record an independent review; OpenCode does not wait for that review to continue.
+Possible state sequence: `planned → working → ready_for_review → accepted` or `changes_requested`; `blocked` records a specific obstacle but does not prevent other work. “Ready for review” does not mean safe for real data. The work log records delivered tasks even after the single `HANDOFF.json` flag moves to a newer task. The owner may record acceptance or request changes; OpenCode does not wait to continue independent work.
 
 **Definition of ready:** the work is bounded, prerequisites are met, synthetic fixtures exist or can be created, data permissions are known, and acceptance conditions include at least one adverse case. If a required product/privacy decision is open, the synthetic part may proceed but the real-data part is blocked.
 
-**Definition of done:** behavior matches a versioned contract; all affected normal/error/edge cases pass focused tests; no raw personal data enters Git/logs/screenshots; docs and generated types reflect the change; a reviewer has accepted the deliverable; deployment/migration effects and rollback are stated. A release has additional gates in section 6.
+**Definition of done:** behavior matches a versioned contract; all affected normal/error/edge cases pass focused tests; no raw personal data enters Git/logs/screenshots; docs and generated types reflect the change; self-review evidence is recorded and, where required, the owner has accepted the deliverable; deployment/migration effects and rollback are stated. A release has additional gates in section 6.
 
 ## 4. Design, contracts and traceability
 
@@ -60,7 +59,7 @@ Possible state sequence: `planned → working → ready_for_review → accepted`
 
 Use synthetic fixtures in Git. Private approved real-sample checks, when authorized, stay outside Git and produce only redacted measurements in documentation. Run narrow checks during development; broaden at integration and release gates. Do not add a test merely because a line of code changed—test an invariant or a plausible failure. Report unrun checks. The first proposed reference set is 30 diverse questions; deterministic expected results must pass. Semantic top-10 recall of at least 90% for clearly answerable cases is a proposed threshold, not a measured result, and does not replace citation-support review.
 
-The quality report for a phase contains: scope and versions; exact commands/environment; pass/fail and skipped checks; reconciliation equations; sample selection; measured resources; known defects; privacy/retention decision state; reviewer; go/no-go. Keep raw personal content out of that report.
+The quality report for a phase contains: scope and versions; exact commands/environment; pass/fail and skipped checks; reconciliation equations; sample selection; measured resources; known defects; privacy/retention decision state; reviewer/owner; go/no-go. Keep raw personal content out of that report.
 
 ## 6. Release gates
 
@@ -85,7 +84,7 @@ Record a threat note for each new trust boundary: untrusted export → parser; b
 
 ## 8. Change and release management
 
-Current agent collaboration is file/work-log based. Branch, commit, push, PR, deployment and publication remain separate actions requiring their applicable authorization. When a Git review workflow is established, use small changes, a concise review description, synthetic-only CI and explicit reviewer sign-off; no self-approved release of privacy-critical work.
+Current agent collaboration is file/work-log based. Branch, commit, push, PR, deployment and publication remain separate actions requiring their applicable authorization. When a Git review workflow is established, use small changes, a concise review description, synthetic-only CI and explicit owner acceptance for privacy-critical releases; do not self-approve a release.
 
 An accepted release records Git revision, schema version, parser/policy versions, dependency locks, image digests, model/tokenizer revision, migration state, backup ID and reference-check result. Store personal data and secrets outside the artifact. Before upgrade, take and verify a backup, rehearse migration on a restored copy, then apply with an explicit rollback/restore decision. Security patches update lockfiles and run relevant checks; a library major change or database swap requires an ADR and compatibility test.
 
@@ -93,6 +92,6 @@ After a long pause: restore a known-good backup in isolation, verify deletion jo
 
 ## 9. Governance of unresolved choices
 
-Codex prepares a concrete option table and recommendation for each Rohan decision, including user effect, privacy/storage/cost consequence and reversible fallback. Rohan chooses once the proposal is reviewable; the answer is written to `Docs/DECISIONS.md` and linked from affected work. Until then use conservative synthetic defaults. OpenCode may continue independent tasks that do not depend on the unresolved choice.
+OpenCode prepares a concrete option table and recommendation for each Rohan decision, including user effect, privacy/storage/cost consequence and reversible fallback. Rohan chooses once the proposal is reviewable; the answer is written to `Docs/DECISIONS.md` and linked from affected work. Until then use conservative synthetic defaults. OpenCode may continue independent tasks that do not depend on the unresolved choice.
 
 At present the open personal choices are: retained message/comment/third-party text and copied media; purpose/timing of archive removal; laptop-only versus remote access; optional cloud AI and spending; and second source. Ordinary local runtime installation is authorized. These open choices do not stop synthetic development or independent product work.

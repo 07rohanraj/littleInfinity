@@ -18,7 +18,7 @@
 
 [Knowledge Engine proposal](KNOWLEDGE_ENGINE_DESIGN.md) defines classification, extraction, consolidation, temporal evolution, incremental processing and knowledge views within the existing PostgreSQL application, with research comparisons, inventory-based cost scenarios and acceptance gates.
 
-[Architecture implementation handoff](../Codex/ARCHITECTURE_IMPLEMENTATION_HANDOFF_2026-12-13.md) records the implemented retained-document path, worker corrections, canonical feature coverage and bounded OpenCode tasks.
+[Architecture implementation handoff](../opencode/archive/ARCHITECTURE_IMPLEMENTATION_HANDOFF_2026-12-13.md) records the implemented retained-document path, worker corrections, canonical feature coverage and bounded OpenCode tasks.
 
 [Notion document adapter design](NOTION_ADAPTER_DESIGN.md) turns one contrasting source candidate into a synthetic-first contract and acceptance plan without treating CSV rows as confirmed page duplicates.
 
@@ -26,9 +26,9 @@
 
 [Reference code standard](REFERENCE_CODE_STANDARD.md) identifies the external project patterns and coding conventions that implementers should adapt when the scaffold is built.
 
-[Whole-project task list](../Codex/TASK_BACKLOG.md) names the 56 known work packages from the current preview through the optional historical Twin, including dependencies and completion evidence. The active [work order](../Codex/WORK_ORDER.md) still decides what OpenCode is doing now.
-The [foundation and R1a task briefs](../Codex/R1A_TASK_SPECS.md) expand the first 29 packages into implementation scope and review checks.
-The [R1b–R4 task briefs](../Codex/R1B_R4_TASK_SPECS.md) do the same for the remaining 27 packages, while marking source and AI decisions that must be checked when those releases become ready.
+[Whole-project task list](../opencode/archive/TASK_BACKLOG.md) names the 56 known work packages from the current preview through the optional historical Twin, including dependencies and completion evidence. The archived [work order](../opencode/archive/WORK_ORDER.md) and backlog are historical planning context; current work is tracked in `opencode/HANDOFF.json` and `opencode/WORK_LOG.md`.
+The [foundation and R1a task briefs](../opencode/archive/R1A_TASK_SPECS.md) expand the first 29 packages into implementation scope and review checks.
+The [R1b–R4 task briefs](../opencode/archive/R1B_R4_TASK_SPECS.md) do the same for the remaining 27 packages, while marking source and AI decisions that must be checked when those releases become ready.
 
 [Recommended baseline for approval](APPROVAL_PROPOSAL.md) summarizes proposed owner choices and assumptions. **The technical architecture is selected for synthetic development; privacy, access and real-use choices remain pending. There is prototype code but no working personal-data application yet.**
 

@@ -5,7 +5,7 @@ Status: Historical preparation sequence. The owner subsequently requested a cons
 
 ## Basis and objective
 
-This plan follows the [project charter](PROJECT_CHARTER.md) and the repository's [product and data specification](../Digital_Self_Product_and_Data_Specification.docx), version 0.1. The specification is a planning draft: its architecture, schema, stack, and UI proposals need evaluation. Its references to a repository not yet existing are historical; this repository and its Docs folder now exist.
+This plan follows the [project charter](PROJECT_CHARTER.md) and the repository's [product and data specification](Digital_Self_Product_and_Data_Specification.docx), version 0.1. The specification is a planning draft: its architecture, schema, stack, and UI proposals need evaluation. Its references to a repository not yet existing are historical; this repository and its Docs folder now exist.
 
 Prepare the product definition, design decisions, and a reproducible development foundation while exports are pending. The current work remains exploration and planning; implementation follows the decisions we reach together. Do not interpret “decide everything” as freezing assumptions that require real samples. The aim is to reduce avoidable rework and make necessary changes inexpensive.
 

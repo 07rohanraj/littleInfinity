@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read `Codex/WORK_ORDERS/IG-TEXT-014.md`, the current Instagram adapter, and its two focused unit test modules. IG-TEXT-014 passed 14 focused tests. Codex found three edge cases affecting operator trust; keep this a narrow correction. No `Data/` access.
+Read `opencode/archive/WORK_ORDERS/IG-TEXT-014.md`, the current Instagram adapter, and its two focused unit test modules. IG-TEXT-014 passed 14 focused tests. Codex found three edge cases affecting operator trust; keep this a narrow correction. No `Data/` access.
 
 ## Corrections
 

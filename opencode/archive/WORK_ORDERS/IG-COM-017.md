@@ -5,7 +5,7 @@
 
 ## Evidence and decision
 
-Read `Codex/INSTAGRAM_IMPORT_PLAN.md`, especially text-row decision 5 and the scoped v5 real-export note, the current adapter, and the focused Instagram tests. Codex's local structure-only review found five post-comment rows with a `Time` field, four also with `Media Owner`, but no `Comment` field. The current text-required rule marks those as failed and omits comment-event candidates. Codex decided these are event-only candidates with missing text explicitly warned, no fabricated text.
+Read `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, especially text-row decision 5 and the scoped v5 real-export note, the current adapter, and the focused Instagram tests. Codex's local structure-only review found five post-comment rows with a `Time` field, four also with `Media Owner`, but no `Comment` field. The current text-required rule marks those as failed and omits comment-event candidates. Codex decided these are event-only candidates with missing text explicitly warned, no fabricated text.
 
 ## Implementation
 

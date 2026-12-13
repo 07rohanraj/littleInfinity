@@ -2,7 +2,7 @@
 
 **Date:** 12 December 2026. **Status:** design proposal, not an implemented feature or approval to enable a provider. Prepared from project documentation, reported aggregate inventories and public research. No personal exports were uploaded, no advanced extractor was implemented, and no model/hardware benchmark was run for this proposal.
 
-**Implementation update, 13 December:** the retained-document path, coarse account-epoch freshness, synthetic/manual derivative evidence/parent links and rejection primitives now have code and integration tests. Advanced extraction, consolidation, temporal claims, summaries and model backfills remain proposals. See [the implementation handoff](../Codex/ARCHITECTURE_IMPLEMENTATION_HANDOFF_2026-12-13.md) for delivered components, delegated acceptance criteria and verification limits.
+**Implementation update, 13 December:** the retained-document path, coarse account-epoch freshness, synthetic/manual derivative evidence/parent links and rejection primitives now have code and integration tests. Advanced extraction, consolidation, temporal claims, summaries and model backfills remain proposals. See [the implementation handoff](../opencode/archive/ARCHITECTURE_IMPLEMENTATION_HANDOFF_2026-12-13.md) for delivered components, delegated acceptance criteria and verification limits.
 
 ## 1. Recommendation and decision boundary
 
@@ -25,7 +25,7 @@ Start with classification metadata, explicit statements, conservative consolidat
 
 ### Documentation fit and conflicts resolved for this proposal
 
-The review covered the current `Docs/` design set and historical/review documents, the original DOCX specification, governing `Codex/` instructions/work order/backlog, relevant feature briefs and recorded implementation handoffs. Primary inputs were the master plan, stack, data/retention, feature handoff, import contract, decision log, export plan, capture status, SDLC/recovery guidance and EGM findings. Supporting materials include the charter, preparation/discovery plans, product/approval/readiness/scaffold documents, research/reference standards and completion roadmap. Historical statuses are not treated as current execution evidence.
+The review covered the current `Docs/` design set and historical/review documents, the original DOCX specification, governing `opencode/archive/` instructions/work order/backlog, relevant feature briefs and recorded implementation handoffs. Primary inputs were the master plan, stack, data/retention, feature handoff, import contract, decision log, export plan, capture status, SDLC/recovery guidance and EGM findings. Supporting materials include the charter, preparation/discovery plans, product/approval/readiness/scaffold documents, research/reference standards and completion roadmap. Historical statuses are not treated as current execution evidence.
 
 | Existing work | Knowledge Engine responsibility | Avoided duplication |
 | --- | --- | --- |

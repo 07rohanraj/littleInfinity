@@ -11,13 +11,13 @@
 | Preview integrity | Independent verifier, versioned bundle writer, mutation/interruption tests | The marker and hashes check one published output generation; tests cover altered/missing artifacts and failed staging. Hashes establish internal consistency, not authenticity of the source or correctness of retained fields. |
 | Canonical contract | v1/v2 records/time code, examples, synthetic round-trip and negative tests | v2 distinguishes message, comment, like, save and collection records. Two semantic defects remain in `IG-CONTRACT-024-C1`; do not use this version as an accepted database contract yet. |
 | Read path and screen | In-memory exact search/timeline, synthetic tests, `apps/web/preview/index.html` | The read path is a developer prototype. The HTML page clearly labels synthetic data and inactive import. There is no running API, React client, session, PostgreSQL vault, worker, backup or connected screen. |
-| Operating progress | `opencode/WORK_LOG.md`, `HANDOFF.json`, `Codex/TASK_BACKLOG.md`, status docs | OpenCode reported 107 passing focused tests for the latest contract handoff. This audit did not rerun them. `PLAT-001` is currently flagged blocked; that attempt is not recorded in the work log. Several status paragraphs are older than the handoff. |
+| Operating progress | `opencode/WORK_LOG.md`, `HANDOFF.json`, `opencode/archive/TASK_BACKLOG.md`, status docs | OpenCode reported 107 passing focused tests for the latest contract handoff. This audit did not rerun them. `PLAT-001` is currently flagged blocked; that attempt is not recorded in the work log. Several status paragraphs are older than the handoff. |
 
 ## Findings, viewed from different failure modes
 
 ### 1. Meaning and attribution — high before durable import
 
-`records.py` currently requires a post on every comment, while `Codex/INSTAGRAM_IMPORT_PLAN.md` permits an event-only comment when no target is known and forbids inventing one. It also allows `owner_confirmed` text with a nonowner actor or author role. These are direct contract defects. `IG-CONTRACT-024-C1` in `Codex/WORK_ORDER.md` is the correction and must precede persistence.
+`records.py` currently requires a post on every comment, while `opencode/archive/INSTAGRAM_IMPORT_PLAN.md` permits an event-only comment when no target is known and forbids inventing one. It also allows `owner_confirmed` text with a nonowner actor or author role. These are direct contract defects. `IG-CONTRACT-024-C1` in `opencode/archive/WORK_ORDER.md` is the correction and must precede persistence.
 
 The current `search_exact` and `project_timeline` filter on `author_role` but do not return or filter `text_role`. A v2 `owner_candidate` message has `author_role: user` in the synthetic fixture, so a caller filtering for `user` cannot tell candidate from reviewed owner. This is safe only while the path stays a labeled prototype. Before an API or owner-statement screen is connected, add an explicit reviewed-attribution filter/output, test provisional and third-party examples, and exclude creator/shared text from owner claims. Apply this at `IG-ALIAS-030`/`IG-SEARCH-032`; do not treat `author_role=user` as owner confirmation.
 
@@ -43,7 +43,7 @@ The first user value is a saved-post library with clear creator attribution and 
 
 ### 7. Status and review discipline — medium now
 
-At the start of this audit, `Docs/WHERE_WE_ARE.md`, `Codex/TASK_BACKLOG.md` and `Codex/FEATURE_ROLLOUT_PLAN.md` still described earlier handoffs; Codex updated those summaries. `opencode/README.md` remains stale. The live `HANDOFF.json` flags `PLAT-001` as blocked, but `opencode/WORK_LOG.md` ends with `IG-CONTRACT-024`. OpenCode should backfill its own blocked-task log entry and refresh its README at the next safe boundary. Keep handed off, reviewed and accepted states distinct.
+At the start of this audit, `Docs/WHERE_WE_ARE.md`, `opencode/archive/TASK_BACKLOG.md` and `opencode/archive/FEATURE_ROLLOUT_PLAN.md` still described earlier handoffs; Codex updated those summaries. `opencode/README.md` remains stale. The live `HANDOFF.json` flags `PLAT-001` as blocked, but `opencode/WORK_LOG.md` ends with `IG-CONTRACT-024`. OpenCode should backfill its own blocked-task log entry and refresh its README at the next safe boundary. Keep handed off, reviewed and accepted states distinct.
 
 ## Decisions and execution order
 
@@ -53,4 +53,4 @@ At the start of this audit, `Docs/WHERE_WE_ARE.md`, `Codex/TASK_BACKLOG.md` and 
 4. At `IG-IMPORT-026`/`INTAKE-001`, prove repeated import, incomplete preview, private generation cleanup, and inbox-independent evidence. At `IG-ALIAS-030`/`IG-SEARCH-032`, prove reviewed-owner filtering before user-facing owner claims.
 5. Keep the first saved-library pilot and later R1a release gates distinct. Real retention, second-source inspection, backup location, remote access and cloud use remain Rohan's choices at their stated gates.
 
-All 56 packages remain available to OpenCode through `Codex/WORK_ORDER.md` and the two detailed task-spec files; OpenCode may also define its own work. This audit records risks and suggested acceptance checks. Rohan has separately authorized ordinary local development setup, while personal-data access, external deployment and spending retain their own choices.
+All 56 packages remain available to OpenCode through `opencode/archive/WORK_ORDER.md` and the two detailed task-spec files; OpenCode may also define its own work. This audit records risks and suggested acceptance checks. Rohan has separately authorized ordinary local development setup, while personal-data access, external deployment and spending retain their own choices.

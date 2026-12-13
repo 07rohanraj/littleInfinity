@@ -3,7 +3,7 @@
 **Queue item:** `Q-IG-007`  
 **Date:** 2026-11-29  
 **Status:** Revised proposal for Codex review; not an architecture change.  
-**Basis:** `Codex/INSTAGRAM_IMPORT_PLAN.md` (adapter boundary and “Reconciliation decisions for the full preview”), current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `opencode/INSTAGRAM_PREVIEW_REVIEW_ADDENDUM.md`.
+**Basis:** `opencode/archive/INSTAGRAM_IMPORT_PLAN.md` (adapter boundary and “Reconciliation decisions for the full preview”), current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `opencode/INSTAGRAM_PREVIEW_REVIEW_ADDENDUM.md`.
 
 ## Scope
 

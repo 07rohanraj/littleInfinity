@@ -1,6 +1,6 @@
 # CORE-DB-JOBS-C1 worker + durable job design note (doc-only)
 
-This note records required semantics to satisfy `Codex/WORK_ORDER.md` `CORE-DB-JOBS-C1` before enabling real job processing. No code in this file changes runtime behavior.
+This note records required semantics to satisfy `opencode/archive/WORK_ORDER.md` `CORE-DB-JOBS-C1` before enabling real job processing. No code in this file changes runtime behavior.
 
 ## Non-negotiables
 - Do **not** mark a job `done` until the handler’s effects and checkpoint/terminal state commit in the same logical outcome as defined below (committed effects before `done`).

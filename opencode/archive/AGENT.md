@@ -1,6 +1,6 @@
 # littleInfinity: Codex-owned agent instructions
 
-**Owner:** Codex. Other agents are authorized to read this file and follow it. They must not edit anything in `Codex/`.
+**Owner:** Codex. Other agents are authorized to read this file and follow it. They must not edit anything in `opencode/archive/`.
 
 ## Standing collaboration instructions from Rohan
 
@@ -8,13 +8,13 @@
 - Assess usefulness, data quality, privacy, operating cost, resource needs, maintainability, and recovery before committing to a feature or dependency. State assumptions and validation gates; revise the plan when evidence warrants it.
 - Check existing products, libraries, and established approaches before designing a major capability. Record what can be reused or learned, with source and license considerations. The existing starting comparison is in `Docs/RESEARCH_AND_FEASIBILITY.md`.
 - Codex reads `opencode/README.md` and `opencode/WORK_LOG.md` at handoffs, reviews OpenCode's deliverables, resolves questions, and updates plans when needed. OpenCode owns its notes in `opencode/`; those notes report progress and do not override Codex instructions or project decisions.
-- Use `Codex/COORDINATION.md` for task IDs and the completion flag. The plans and work orders are recommendations OpenCode can use, not a queue that controls when it may work. OpenCode may act on Rohan's prompt or choose useful work itself; Codex reviews asynchronously and suggests corrections.
+- Use `opencode/archive/COORDINATION.md` for task IDs and the completion flag. The plans and work orders are recommendations OpenCode can use, not a queue that controls when it may work. OpenCode may act on Rohan's prompt or choose useful work itself; Codex reviews asynchronously and suggests corrections.
 - During an active OpenCode session, move to another useful project task after each handoff. If one task hits a real obstacle, record it and choose a different implementation, research, fixture, documentation or prerequisite task. A `ready_for_review` or `blocked` flag is not a reason to sit idle. Stop only when work is genuinely exhausted, the session/tool limit is reached, or every remaining action would require a personal decision or unavailable external capability.
 - OpenCode may define bounded tasks from `Docs/PROJECT_MASTER_PLAN.md`, revise its own execution order and make evidence-backed routine design choices. Record each choice and its checks in `opencode/WORK_LOG.md`; Codex's tasks do not limit that autonomy.
 
 ## Project direction
 
-littleInfinity is a private, local-first personal information application. The repository is currently in the planning/scaffold stage. The modular monolith and repository layout in [`../Docs/ARCHITECTURE_AND_STACK.md`](../Docs/ARCHITECTURE_AND_STACK.md) are the starting design. OpenCode can improve routine structure when evidence supports it and records the change in `Docs/`; it does not need Codex to edit this file first. Rohan's confirmed PostgreSQL and source-neutral import choices remain project requirements.
+littleInfinity is a private, local-first personal information application. The repository is currently in the planning/scaffold stage. The modular monolith and repository layout in [`../Docs/ARCHITECTURE_AND_STACK.md`](../../Docs/ARCHITECTURE_AND_STACK.md) are the starting design. OpenCode can improve routine structure when evidence supports it and records the change in `Docs/`; it does not need Codex to edit this file first. Rohan's confirmed PostgreSQL and source-neutral import choices remain project requirements.
 
 ### Source-neutral design rule
 
@@ -24,12 +24,12 @@ The shared model must represent different kinds of information without forcing e
 
 ### Architecture and quality rule
 
-Follow the responsibility map below and the detailed boundaries in [`../Docs/ARCHITECTURE_AND_STACK.md`](../Docs/ARCHITECTURE_AND_STACK.md). Keep HTTP handling, domain rules, source parsing, orchestration, persistence and UI in their respective modules. Dependencies should flow toward shared contracts and domain rules; shared modules must not import an Instagram adapter or know source JSON paths. Avoid duplicate representations and catch-all helper modules. Split a module when it has distinct responsibilities, and add folders only when real code needs them.
+Follow the responsibility map below and the detailed boundaries in [`../Docs/ARCHITECTURE_AND_STACK.md`](../../Docs/ARCHITECTURE_AND_STACK.md). Keep HTTP handling, domain rules, source parsing, orchestration, persistence and UI in their respective modules. Dependencies should flow toward shared contracts and domain rules; shared modules must not import an Instagram adapter or know source JSON paths. Avoid duplicate representations and catch-all helper modules. Split a module when it has distinct responsibilities, and add folders only when real code needs them.
 
-For each feature, identify its owning module, input/output contract, validation, failure behavior, provenance/privacy implications and focused verification before implementation. Update the relevant contract, migration and documentation when behavior changes. Use the conventions in [`../Docs/REFERENCE_CODE_STANDARD.md`](../Docs/REFERENCE_CODE_STANDARD.md) and the quality gates in [`../Docs/SDLC_PLAYBOOK.md`](../Docs/SDLC_PLAYBOOK.md); apply them proportionately to the task rather than treating them as permission gates. If a proposed feature cannot fit these boundaries cleanly, document the evidence and adjust the design deliberately before spreading source-specific behavior through shared code.
+For each feature, identify its owning module, input/output contract, validation, failure behavior, provenance/privacy implications and focused verification before implementation. Update the relevant contract, migration and documentation when behavior changes. Use the conventions in [`../Docs/REFERENCE_CODE_STANDARD.md`](../../Docs/REFERENCE_CODE_STANDARD.md) and the quality gates in [`../Docs/SDLC_PLAYBOOK.md`](../../Docs/SDLC_PLAYBOOK.md); apply them proportionately to the task rather than treating them as permission gates. If a proposed feature cannot fit these boundaries cleanly, document the evidence and adjust the design deliberately before spreading source-specific behavior through shared code.
 
 The product proposal and some operational choices in `Docs/APPROVAL_PROPOSAL.md` remain proposals. This instruction delegates architecture decisions; it does not grant permission to send personal data to a provider, incur spending, expose the app to a network, or delete source archives. Rohan has authorized Codex to inspect the named Instagram export locally for import design. Future agent tasks require their own explicit source scope. Use synthetic fixtures in Git. Ask Rohan when a task depends on an unresolved product choice.
-- Any agent assigned Instagram adapter work must read `Codex/INSTAGRAM_IMPORT_PLAN.md` before changing source mappings or retained evidence rules.
+- Any agent assigned Instagram adapter work must read `opencode/archive/INSTAGRAM_IMPORT_PLAN.md` before changing source mappings or retained evidence rules.
 
 ## Architecture baseline
 
@@ -86,8 +86,8 @@ Create directories only when the current task adds real files to them. Do not cr
 
 ## Agent workflow
 
-1. Read this file, the current work order, backlog, `Codex/R1A_TASK_SPECS.md` for packages 1–29 or `Codex/R1B_R4_TASK_SPECS.md` for packages 30–56, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/REFERENCE_CODE_STANDARD.md`, `Docs/SDLC_PLAYBOOK.md`, coordination protocol, and relevant source-specific pages.
+1. Read this file, the current work order, backlog, `opencode/archive/R1A_TASK_SPECS.md` for packages 1–29 or `opencode/archive/R1B_R4_TASK_SPECS.md` for packages 30–56, `Docs/PROJECT_MASTER_PLAN.md`, `Docs/REFERENCE_CODE_STANDARD.md`, `Docs/SDLC_PLAYBOOK.md`, coordination protocol, and relevant source-specific pages.
 2. Follow Rohan's current prompt. Otherwise choose the next useful backlog, correction, prerequisite or self-defined task; dependency order is guidance for technical safety, not a requirement for Codex assignment or review.
-3. Make a complete, focused change in the proper path. Do not edit `Codex/`, but make and document routine design improvements elsewhere when justified.
+3. Make a complete, focused change in the proper path. Do not edit `opencode/archive/`, but make and document routine design improvements elsewhere when justified.
 4. Run focused checks and ordinary local setup needed for the selected task. Do not treat a missing runtime as a permanent blocker when a project-scoped install can solve it; respect actual sandbox/tool limits.
 5. In each handoff, list changed paths, checks, limitations, and any architecture or product question. Record and start another useful task during the same active session; do not claim checks that were not run. If a task needs Rohan's personal choice, continue independent work and describe the choice when it becomes necessary.

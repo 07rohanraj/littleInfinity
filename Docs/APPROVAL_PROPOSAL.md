@@ -4,7 +4,7 @@ Date: 2026-11-27
 Status: **Recommended; awaiting Rohan's approval.**  
 Scope of the original 2026-11-27 proposal: documentation and research. Synthetic preview code and a technical execution blueprint were added later; see [current status](WHERE_WE_ARE.md) and [master plan](PROJECT_MASTER_PLAN.md). This proposal is not a report of an implemented personal-data application.
 
-Codex has selected the technical architecture for synthetic development under Rohan's delegated technical-lead direction. This does not approve the remaining owner-dependent retention, access, spending, cloud, real-import or release choices in this proposal.
+The technical architecture for synthetic development has been selected under Rohan's delegated technical-lead direction. This does not approve the remaining owner-dependent retention, access, spending, cloud, real-import or release choices in this proposal.
 On 3 December 2026, Rohan explicitly selected PostgreSQL as the database family and a source-neutral export upload/folder intake with separate source adapters. P04's database family is therefore confirmed; its exact version and supporting library revisions remain subject to compatibility checks. Other owner-dependent choices remain open; see [decisions](DECISIONS.md).
 
 ## Review amendments

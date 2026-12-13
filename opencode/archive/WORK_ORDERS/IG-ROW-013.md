@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`, `Codex/WORK_ORDERS/IG-ROW-011.md`, `Codex/WORK_ORDERS/IG-ROW-012.md`, the current adapter/CLI, and the focused action-row tests. The authorized real-export run had zero action-row failures, but the review found edge cases that could mislead an operator on a different export. Keep this task within the action-row preview.
+Read `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`, `opencode/archive/WORK_ORDERS/IG-ROW-011.md`, `opencode/archive/WORK_ORDERS/IG-ROW-012.md`, the current adapter/CLI, and the focused action-row tests. The authorized real-export run had zero action-row failures, but the review found edge cases that could mislead an operator on a different export. Keep this task within the action-row preview.
 
 ## Corrections
 

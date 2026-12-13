@@ -1,6 +1,6 @@
 # Export value and ingestion plan
 
-**Prepared:** 10 December 2026. **Scope of inspection:** Rohan asked Codex to inspect `Data/` to plan useful information from each export. I used directory/file metadata, ZIP central-directory listings, aggregate counts and selected JSON schema keys. I did not copy personal text, photos, messages, page titles, addresses or filenames into this document, run an import, or authorize OpenCode to access raw exports. The source files remain untouched. `Data/instagram_analysis` is prior private analysis output, not an independent source.
+**Prepared:** 10 December 2026. **Scope of inspection:** Rohan asked the previous agent to inspect `Data/` to plan useful information from each export. I used directory/file metadata, ZIP central-directory listings, aggregate counts and selected JSON schema keys. I did not copy personal text, photos, messages, page titles, addresses or filenames into this document, run an import, or authorize OpenCode to access raw exports. The source files remain untouched. `Data/instagram_analysis` is prior private analysis output, not an independent source.
 
 This plan extends the [source-neutral architecture](PROJECT_MASTER_PLAN.md), [data and retention rules](DATA_AND_RETENTION.md), [feature handoff](FEATURE_ARCHITECTURE_HANDOFF.md) and [whole-project roadmap](PROJECT_COMPLETION_ROADMAP.md). Source priorities here are recommendations to validate with Rohan's useful questions. A source-specific real import still needs retained-field choices, bounded preview, reconciliation, privacy controls and a verified backup/restore.
 
@@ -62,7 +62,7 @@ Every item needs source ID, stable source key or reviewable collision, immutable
 
 ### C. Instagram: activity and conversations
 
-Use the [Instagram import plan](../Codex/INSTAGRAM_IMPORT_PLAN.md) as the detailed source mapping. Prioritize saved posts, collections, likes and comments for a first useful library; messages may be retained only under Rohan's field/third-party choices. Keep like and save as distinct events, collection membership as a snapshot relationship, creator captions as creator content, and message sender as provisional until reviewed. Handle all split message parts, unknown event times, missing media and source-row reconciliation. Optional media bytes are a separate choice; safe relative references and availability can be retained without copying media.
+Use the [Instagram import plan](../opencode/archive/INSTAGRAM_IMPORT_PLAN.md) as the detailed source mapping. Prioritize saved posts, collections, likes and comments for a first useful library; messages may be retained only under Rohan's field/third-party choices. Keep like and save as distinct events, collection membership as a snapshot relationship, creator captions as creator content, and message sender as provisional until reviewed. Handle all split message parts, unknown event times, missing media and source-row reconciliation. Optional media bytes are a separate choice; safe relative references and availability can be retained without copying media.
 
 **Useful first feature:** caption/creator/collection saved-post search and like/save overlap; later scoped exact message/comment search. **Proof:** repeat import, duplicate-looking action, no post target for comment, uncertain sender, missing timestamp, disconnected inbox, correction and deletion cases.
 
@@ -99,7 +99,7 @@ Small service categories above are still present in the archive; “defer” mea
 
 ## 5. Build sequence and acceptance evidence
 
-1. **Fix the durable foundation first:** close the [OpenCode job corrections](../Codex/OPEN_CODE_FIX_ORDER_2026-12-10.md), run isolated PostgreSQL migration/concurrency tests and keep real import disabled until a truthful worker exists.
+1. **Fix the durable foundation first:** close the [OpenCode job corrections](../opencode/archive/OPEN_CODE_FIX_ORDER_2026-12-10.md), run isolated PostgreSQL migration/concurrency tests and keep real import disabled until a truthful worker exists.
 2. **Create a private, read-only export inventory:** identify every top-level container/service, overlap between ZIP/unpacked copies, format/version, file size, likely categories and unreadable files. Store only redacted aggregate coverage in project docs. Do not extract large ZIPs merely to count entries.
 3. **Choose one useful cross-source reference set:** write 20–30 questions with Rohan; privately annotate a small sample of expected records/roles/time. Do not put sample text in Git. This determines adapter order and which fields/media are worth retaining.
 4. **Choose retained fields per source:** start with original approved text and minimal source/time/role/provenance; select third-party message/mail, location, health, financial and binary media separately. Keep cloud use disabled. Estimate storage under selected scope before import.

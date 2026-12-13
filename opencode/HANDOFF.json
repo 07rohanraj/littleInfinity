@@ -1,18 +1,32 @@
 {
-  "task_id": "OC-JOBS-GATE-SCRIPT-001",
+  "task_id": "OC-MERGE-CODEX-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "scripts/run_jobs_postgres_gate.ps1",
-    "opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md",
-    "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json"
+    "AGENTS.md",
+    "opencode/README.md",
+    "opencode/PROJECT_UNDERSTANDING.md",
+    "opencode/archive/ (all former Codex documents plus archive README)",
+    "Docs/ active references and retirement decision",
+    "scripts/continue_opencode.ps1",
+    "backend/src/littleinfinity/ingestion/pipeline/documents.py",
+    "backend/src/littleinfinity/intelligence/classification.py",
+    "backend/src/littleinfinity/privacy/identity.py",
+    "backend/src/littleinfinity/storage/vault.py",
+    "backend/src/littleinfinity/capacity/estimator.py",
+    "tests/integration/test_document_unit_replay.py",
+    "tests/integration/test_processing_cursor_freshness.py",
+    "tests/integration/test_identity_view_freshness.py",
+    "tests/unit/test_capacity_estimator.py"
   ],
   "checks": [
-    "Ran scripts/run_jobs_postgres_gate.ps1 against an isolated PostgreSQL18 database: 6 passed (jobs gate 5 + concurrency 1), 2m20s.",
-    "Script selected backend/.venv Python, ran Alembic upgrade/downgrade/upgrade, set both database URL env vars, and used repository-relative absolute paths."
+    "Focused SQLite freshness/replay suite: 14 passed, 14 skipped",
+    "Same suites on isolated PostgreSQL18: 28 passed",
+    "Broader replay/freshness/import/retrieval suite on PostgreSQL18: 64 passed, 2 skipped",
+    "Relative-link check across active Docs/opencode pages: 0 broken links; archive links: 0 broken links"
   ],
   "blockers": [
-    "The script covers the jobs gate/concurrency, not the document-import or recovery tests.",
-    "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
+    "The full PostgreSQL suite was not rerun after the merge; the last recorded full run before retirement was 502 tests and 23 subtests with 7 expected skips.",
+    "The archive is historical context and is not kept in sync with current contracts.",
+    "No real Data/ source was inspected or processed."
   ]
 }

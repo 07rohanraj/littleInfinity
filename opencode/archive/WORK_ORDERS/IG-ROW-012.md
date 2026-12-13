@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read the completed `Codex/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and `tests/unit/test_instagram_action_rows.py`. The five IG-ROW-011 focused tests passed, but the report currently marks both aggregate ledgers unknown when any action source file is unavailable. That loses known nested collection counts when an unrelated likes or saves file is absent.
+Read the completed `opencode/archive/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and `tests/unit/test_instagram_action_rows.py`. The five IG-ROW-011 focused tests passed, but the report currently marks both aggregate ledgers unknown when any action source file is unavailable. That loses known nested collection counts when an unrelated likes or saves file is absent.
 
 ## Correction
 

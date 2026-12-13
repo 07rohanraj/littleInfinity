@@ -1,6 +1,6 @@
 # Reference code standard and reuse plan
 
-**Selected:** 3 December 2026. **Owner:** Codex. **Scope:** Code structure and development practice for littleInfinity. Read with the [architecture](ARCHITECTURE_AND_STACK.md), [master plan](PROJECT_MASTER_PLAN.md), and [SDLC playbook](SDLC_PLAYBOOK.md). This selects references; it does not claim a template has been installed or copied into this repository.
+**Selected:** 3 December 2026. **Owner:** OpenCode engineering workspace. **Scope:** Code structure and development practice for littleInfinity. Read with the [architecture](ARCHITECTURE_AND_STACK.md), [master plan](PROJECT_MASTER_PLAN.md), and [SDLC playbook](SDLC_PLAYBOOK.md). This selects references; it does not claim a template has been installed or copied into this repository.
 
 ## 1. Reference projects and the decision
 
@@ -35,7 +35,7 @@ Create files when a work item needs them. Avoid `utils.py`, `helpers.ts`, or a g
 - **Data and migrations:** one PostgreSQL schema with source and policy provenance, named constraints, parameterized queries, reviewed Alembic revisions, transaction boundaries and idempotent writes. No schema updates hidden in app startup, and no raw source JSON as the only canonical representation.
 - **Security and privacy:** no production passwords or personal data in tracked `.env`; only `.env.example` placeholders. Keep uploads, database files, logs, backups and models outside Git. Do not adopt the template's public SaaS defaults (email flows, first superuser accounts, long-lived JWT browser auth, telemetry, Adminer, public reverse proxy or FastAPI Cloud) for a one-owner loopback product. Use the local session and policy design in our master plan.
 - **Verification:** Pytest for domain/adapter and persistence behavior, Vitest for meaningful UI logic, Playwright for critical user journeys, and synthetic-only CI. Run the smallest relevant checks during a task and the broader gate at integration/release. A test must exercise an invariant or plausible failure, including privacy and recovery where applicable.
-- **Review:** each work item identifies changed contract, fixture, migration, failure behavior and user-visible state. Record exact commands and results. Keep generated files, local databases, secrets and personal exports out of commits. Read `Codex/WORK_ORDER.md` before expanding scope.
+- **Review:** each work item identifies changed contract, fixture, migration, failure behavior and user-visible state. Record exact commands and results. Keep generated files, local databases, secrets and personal exports out of commits. Read `AGENTS.md` and the relevant current `Docs/` contract before expanding scope.
 
 The official template's [MIT license](https://github.com/fastapi/full-stack-fastapi-template/blob/master/LICENSE) and HPI's [MIT license](https://github.com/karlicoss/HPI/blob/master/LICENSE) permit reuse subject to their notices. For any **actual copied source or substantial configuration**, first record upstream repository/revision/path, local changes and license in a third-party notice, then retain the required copyright/license text in the delivered artifact. Merely learning a structure or workflow does not mean the upstream project has been copied. Review transitive dependency licenses separately when adding packages.
 

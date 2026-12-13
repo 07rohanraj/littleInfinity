@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read the current adapter, focused Instagram row tests, `Codex/WORK_ORDERS/IG-ROW-013.md`, `Codex/WORK_ORDERS/IG-TEXT-014.md`, and `Codex/WORK_ORDERS/IG-TEXT-015.md`. Those tasks changed inventory, action-row, and text-row output semantics, but the version constants still say `inventory-only-1`, `action-rows-1`, and `text-rows-1`. Parser version still says `instagram-preview-4-text-rows` despite later output changes. Version labels must distinguish this output from the earlier private v3 run.
+Read the current adapter, focused Instagram row tests, `opencode/archive/WORK_ORDERS/IG-ROW-013.md`, `opencode/archive/WORK_ORDERS/IG-TEXT-014.md`, and `opencode/archive/WORK_ORDERS/IG-TEXT-015.md`. Those tasks changed inventory, action-row, and text-row output semantics, but the version constants still say `inventory-only-1`, `action-rows-1`, and `text-rows-1`. Parser version still says `instagram-preview-4-text-rows` despite later output changes. Version labels must distinguish this output from the earlier private v3 run.
 
 ## Implementation
 

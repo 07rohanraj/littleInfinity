@@ -1,9 +1,9 @@
 # R1a implementation brief
 
 Date: 2026-11-29  
-Status: Historical decision-ready brief. Not approved product scope, not a report of measured behavior. No code was written for this brief. Later instructions allow OpenCode to select work and perform ordinary local setup without a new Codex order; older assignment/installation gates in this brief are superseded.
+Status: Historical decision-ready brief. Not approved product scope, not a report of measured behavior. No code was written for this brief. Later instructions allow OpenCode to select work and perform ordinary local setup without a separate agent order; older assignment/installation gates in this brief are superseded.
 
-This brief builds on the blocker inventory in [R1A_READINESS_REVIEW.md](R1A_READINESS_REVIEW.md) (MD1–MD11, C1–C5); it does not repeat that inventory. R1a is proposed in [DESIGN_REVIEW.md#L27](DESIGN_REVIEW.md#L27), [APPROVAL_PROPOSAL.md#L22](APPROVAL_PROPOSAL.md#L22), and [PRODUCT_BLUEPRINT.md#L32](PRODUCT_BLUEPRINT.md#L32). Architecture is delegated in [Codex/AGENT.md#L15](../Codex/AGENT.md#L15) and [ARCHITECTURE_AND_STACK.md](ARCHITECTURE_AND_STACK.md).
+This brief builds on the blocker inventory in [R1A_READINESS_REVIEW.md](R1A_READINESS_REVIEW.md) (MD1–MD11, C1–C5); it does not repeat that inventory. R1a is proposed in [DESIGN_REVIEW.md#L27](DESIGN_REVIEW.md#L27), [APPROVAL_PROPOSAL.md#L22](APPROVAL_PROPOSAL.md#L22), and [PRODUCT_BLUEPRINT.md#L32](PRODUCT_BLUEPRINT.md#L32). Architecture is delegated in [opencode/archive/AGENT.md#L15](../opencode/archive/AGENT.md#L15) and [ARCHITECTURE_AND_STACK.md](ARCHITECTURE_AND_STACK.md).
 
 ## 1. User value and first journey
 
@@ -51,9 +51,9 @@ Useful offline because exact retrieval, deterministic counts, attribution, and c
 | Category | Content |
 | --- | --- |
 | **Confirmed choices** | Docs in `Docs/`; explore before implementing; owner suggestions evaluated; source data separated with deletion behavior still open; semantic representation is a candidate, not a settled requirement; knowledge must survive import removal and accept new adapters ([DECISIONS.md#L5](DECISIONS.md#L5), [DECISIONS.md#L45](DECISIONS.md#L45)). |
-| **Delegated technical direction** | React/TypeScript client, Python/FastAPI backend package, PostgreSQL, modular monolith, isolated adapters, scoped retrieval/analytics, provider disabled, no model-generated SQL/tools ([Codex/AGENT.md#L19](../Codex/AGENT.md#L19)). |
+| **Delegated technical direction** | React/TypeScript client, Python/FastAPI backend package, PostgreSQL, modular monolith, isolated adapters, scoped retrieval/analytics, provider disabled, no model-generated SQL/tools ([opencode/archive/AGENT.md#L19](../opencode/archive/AGENT.md#L19)). |
 | **Assumptions, not measurements** | 8 GB CPU-first laptop, loopback-only, PostgreSQL/pgvector fit, `multilingual-e5-small` quality for Hindi/English mixing, version compatibility, 100k-chunk latency targets, and v1 retained-field coverage ([APPROVAL_PROPOSAL.md#L52](APPROVAL_PROPOSAL.md#L52), [RESEARCH_AND_FEASIBILITY.md#L37](RESEARCH_AND_FEASIBILITY.md#L37), [DELIVERY_AND_RECOVERY.md#L59](DELIVERY_AND_RECOVERY.md#L59)). No measurement has been run. |
-| **Owner decisions** | MD1–MD10 in the [readiness review](R1A_READINESS_REVIEW.md#L14): baseline approval, three open questions, data agreement, R1a sources/permissions, insight rule, evaluation targets, hardware, install authorization, backup target/secret custody/conflict rule, login bootstrap. MD11 needs Codex confirmation. |
+| **Owner decisions** | MD1–MD10 in the [readiness review](R1A_READINESS_REVIEW.md#L14): baseline approval, three open questions, data agreement, R1a sources/permissions, insight rule, evaluation targets, hardware, install authorization, backup target/secret custody/conflict rule, login bootstrap. MD11 needs owner confirmation. |
 
 Per-slice dependencies: S0 needs the retained-field agreement (MD8); S1 needs version pins and the persistence decision (MD7, MD11); S1b needs model pinning and measured multilingual retrieval (MD6, MD7); S2 needs named sources and field-level sample coverage (MD3); S3 needs the exact insight rule and evaluation targets (MD4, MD5); S4 needs backup target, recovery-secret custody, and restore scope (MD9). Real parser coverage and resource profile cannot be validated before small approved samples and target-device checks exist.
 
@@ -70,7 +70,7 @@ This section uses only the verified scope, fit assessment, and license metadata 
 
 ## 6. Recommended immediate coding task
 
-**S0 — canonical record contract and synthetic fixture only.** This is bounded and does not depend on MD7, MD11, backup, network, or personal data. If Codex prefers the API/client shell first, that is MD11's call; this task is the safer default because it defines the contract every later slice needs.
+**S0 — canonical record contract and synthetic fixture only.** This is bounded and does not depend on MD7, MD11, backup, network, or personal data. If the owner prefers the API/client shell first, that is MD11's call; this task is the safer default because it defines the contract every later slice needs.
 
 Exact paths:
 
@@ -96,9 +96,9 @@ Defaults below apply only to reversible scaffolding; they are not approval of pr
 | MD9 backup target, secret custody, conflict rule | No cleanup; preserve newest three verified snapshots once implemented | Deletion cleanup and recovery-versus-erasure conflicts stay unresolved |
 | MD10 login bootstrap/recovery | Defer authentication until a later slice; loopback only | Not suitable for any networked deployment; lost-passphrase behavior still undecided |
 | MD7 install and pin authorization | No installs; stdlib-only contract task | Lockfiles, model files, and image digests remain unpinned |
-| MD11 DB/worker in first slice | Defer both; health view can report `database not configured` | Differs from stage 1 wording in [DELIVERY_AND_RECOVERY.md#L17](DELIVERY_AND_RECOVERY.md#L17); Codex must confirm |
+| MD11 DB/worker in first slice | Defer both; health view can report `database not configured` | Differs from stage 1 wording in [DELIVERY_AND_RECOVERY.md#L17](DELIVERY_AND_RECOVERY.md#L17); the owner must confirm |
 | MD5 evaluation targets | Synthetic checks only; 90% top-10 target not claimed | Semantic quality remains unmeasured until a reference sample is approved |
 
 ## Handoff
 
-Changed path: `Docs/R1A_IMPLEMENTATION_BRIEF.md`. Checked: all documents named in the work order, plus `opencode/WORK_LOG.md`. Not run: tests, builds, installs, migrations, benchmarks. No `Codex/` edit, no `Data/` inspection, no real content copied, no implementation started. Unresolved: MD1–MD11 above; Codex review and next work order required.
+Changed path: `Docs/R1A_IMPLEMENTATION_BRIEF.md`. Checked: all documents named in the work order, plus `opencode/WORK_LOG.md`. Not run: tests, builds, installs, migrations, benchmarks. No `opencode/archive/` edit, no `Data/` inspection, no real content copied, no implementation started. Unresolved: MD1–MD11 above; owner decision on MD11 is required.

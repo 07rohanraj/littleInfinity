@@ -1,6 +1,6 @@
 # Notion, ChatGPT, Instagram and WhatsApp preservation
 
-Rohan authorized complete local capture of these four source exports on 12 December 2026, with particular care for Notion. This extends earlier inventory-only scope for Codex's current task. Personal outputs stay in the Git-ignored `Data/_preserved_private/` directory. No external processing or original deletion is part of this task.
+Rohan authorized complete local capture of these four source exports on 12 December 2026, with particular care for Notion. This extends the earlier inventory-only scope for the authorized capture task. Personal outputs stay in the Git-ignored `Data/_preserved_private/` directory. No external processing or original deletion is part of this task.
 
 The capture utility preserves every source file as compressed chunks with its relative path, size and SHA-256 digest. It reconstructs every retained file and ZIP member, compares the bytes by digest, rereads the original files, and checks the database integrity before publishing a `.sqlite` capture. A `.partial.sqlite` file is unfinished. Original exports remain available. These captures are interim evidence stores for future PostgreSQL import; they are on the same drive and do not constitute an independent recovery backup.
 

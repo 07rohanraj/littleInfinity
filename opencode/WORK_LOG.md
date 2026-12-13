@@ -7,20 +7,20 @@
 - Repository root listing and Git state: branch `main`, documentation-only history; `.gitignore` was the only untracked file at first check.
 - `Docs/README.md`, `PROJECT_CHARTER.md`, `PRODUCT_BLUEPRINT.md`, `APPROVAL_PROPOSAL.md`, `DESIGN_REVIEW.md`, `DECISIONS.md`, `ARCHITECTURE_AND_STACK.md`, `DATA_AND_RETENTION.md`, `CONNECTING_SCATTERED_INFORMATION.md`, `DELIVERY_AND_RECOVERY.md`, `PRE_DATA_PLAN.md`, `RESEARCH_AND_FEASIBILITY.md`.
 - Original planning specification `Digital_Self_Product_and_Data_Specification.docx` (text extraction of the early sections; no file added to Git).
-- `AGENTS.md`, then `Codex/AGENT.md` and `Codex/WORK_ORDER.md` after the `Codex/` directory became available. These are now treated as authoritative for workflow and architecture.
+- `AGENTS.md`, then `opencode/archive/AGENT.md` and `opencode/archive/WORK_ORDER.md` after the `opencode/archive/` directory became available. These are now treated as authoritative for workflow and architecture.
 
 ### Observed
 
 - No application code, scaffold, migrations, fixtures, config, or tests exist yet.
 - The product baseline and review amendments are unapproved; three owner questions and several empirical checks remain open.
 - `Data/` contains personal exports; only top-level names and sizes were inspected, never contents.
-- During the session, `Digital_Self_Product_and_Data_Specification.docx` moved from the repository root into `Docs/` by another actor; this agent did not move it. `Docs/README.md` still links to `../Digital_Self_Product_and_Data_Specification.docx`, so that link may need a Codex/owner correction.
+- During the session, `Digital_Self_Product_and_Data_Specification.docx` moved from the repository root into `Docs/` by another actor; this agent did not move it. `Docs/README.md` still links to `../Digital_Self_Product_and_Data_Specification.docx`, so that link may need a opencode/archive/owner correction.
 
 ### Did
 
 - Acknowledged that Codex supplies plans and instructions and that this agent follows them.
 - Created `opencode/` as an agent-owned notes folder, with this index, a project-understanding summary, a non-sensitive data inventory, and this log.
-- Left `Codex/` untouched.
+- Left `opencode/archive/` untouched.
 
 ### Did not do / not verified
 
@@ -31,14 +31,14 @@
 
 ### Next
 
-Wait for the owner's assignment or Codex's current work order. Follow Codex instructions exactly; before implementation, re-read `AGENTS.md`, `Codex/AGENT.md`, `Codex/WORK_ORDER.md`, and the relevant `Docs/` page. Report any needed architecture or product change back to the owner/Codex instead of changing it unilaterally.
+Wait for the owner's assignment or Codex's current work order. Follow Codex instructions exactly; before implementation, re-read `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/WORK_ORDER.md`, and the relevant `Docs/` page. Report any needed architecture or product change back to the owner/Codex instead of changing it unilaterally.
 
 ## 2026-11-29 — Assigned task: R1a implementation brief
 
 ### Progress
 
-- Checked `Codex/WORK_ORDER.md`: status changed to **Assigned**, objective is a decision-ready R1a implementation brief; no application coding in this order.
-- Re-read the work order's full reading list: `AGENTS.md`, `Codex/AGENT.md`, `Docs/README.md`, `Docs/R1A_READINESS_REVIEW.md`, `Docs/APPROVAL_PROPOSAL.md`, `Docs/DESIGN_REVIEW.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/CONNECTING_SCATTERED_INFORMATION.md`, `Docs/ARCHITECTURE_AND_STACK.md`, `Docs/DELIVERY_AND_RECOVERY.md`, `Docs/DECISIONS.md`, `Docs/RESEARCH_AND_FEASIBILITY.md`, and this log.
+- Checked `opencode/archive/WORK_ORDER.md`: status changed to **Assigned**, objective is a decision-ready R1a implementation brief; no application coding in this order.
+- Re-read the work order's full reading list: `AGENTS.md`, `opencode/archive/AGENT.md`, `Docs/README.md`, `Docs/R1A_READINESS_REVIEW.md`, `Docs/APPROVAL_PROPOSAL.md`, `Docs/DESIGN_REVIEW.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DATA_AND_RETENTION.md`, `Docs/CONNECTING_SCATTERED_INFORMATION.md`, `Docs/ARCHITECTURE_AND_STACK.md`, `Docs/DELIVERY_AND_RECOVERY.md`, `Docs/DECISIONS.md`, `Docs/RESEARCH_AND_FEASIBILITY.md`, and this log.
 - Wrote `Docs/R1A_IMPLEMENTATION_BRIEF.md` with the seven required sections: user journey, feature mechanics, synthetic/real slices and gates, feasibility categories, existing-solution ideas with license implications, a bounded first coding task, and blocking questions with defaults.
 - Kept the readiness review as the blocker inventory and linked to it instead of duplicating MD1–MD11/C1–C5.
 
@@ -47,15 +47,15 @@ Wait for the owner's assignment or Codex's current work order. Follow Codex inst
 - Changed paths: `Docs/R1A_IMPLEMENTATION_BRIEF.md`; this `opencode/WORK_LOG.md` entry.
 - Checked: document cross-references and consistency with the delegated architecture; no new factual claims about existing products beyond the recorded comparison.
 - Not run: tests, builds, installs, migrations, benchmarks (work order forbids them for this documentation task).
-- Boundaries kept: `Codex/` untouched, `Data/` uninspected, no real content copied, no scaffold or code written.
-- Unresolved for Codex/owner: MD1–MD11 from `Docs/R1A_READINESS_REVIEW.md`; especially baseline approval, the three owner questions, retained-field agreement, source pair/permissions, insight rule, backup choices, install authorization, and whether DB/worker belong in the first slice. Recommended first coding task is S0 (canonical record contract plus synthetic fixture), subject to Codex approval.
+- Boundaries kept: `opencode/archive/` untouched, `Data/` uninspected, no real content copied, no scaffold or code written.
+- Unresolved for opencode/archive/owner: MD1–MD11 from `Docs/R1A_READINESS_REVIEW.md`; especially baseline approval, the three owner questions, retained-field agreement, source pair/permissions, insight rule, backup choices, install authorization, and whether DB/worker belong in the first slice. Recommended first coding task is S0 (canonical record contract plus synthetic fixture), subject to Codex approval.
 - Next: stop here; Codex reviews the brief and issues the next work order.
 
 ## 2026-11-29 — Assigned task: S0 canonical record contract and synthetic fixture
 
 ### Progress
 
-- Checked `Codex/WORK_ORDER.md`: status is now **Assigned — S0 canonical record contract and synthetic fixture**. Read the required documents before coding.
+- Checked `opencode/archive/WORK_ORDER.md`: status is now **Assigned — S0 canonical record contract and synthetic fixture**. Read the required documents before coding.
 - Created a framework-independent v1 contract in `backend/src/littleinfinity/domain/` with `validation.py`, `time.py`, and `records.py`; package `__init__.py` files only at `littleinfinity/` and `littleinfinity/domain/`.
 - Added `contracts/examples/canonical_record_v1.json` and `tests/fixtures/synthetic/minimal_bundle.json` with synthetic conversation/conversation-reply content only.
 - Added `tests/unit/test_canonical_records.py` using stdlib `unittest`.
@@ -88,7 +88,7 @@ Result: `Ran 10 tests in 0.036s` / `OK`. Covered valid synthetic round trip, mis
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md`, `AGENTS.md`, and `Codex/AGENT.md`; status is **Assigned — S0 review corrections. Complete before S1.**
+- Re-read `opencode/archive/WORK_ORDER.md`, `AGENTS.md`, and `opencode/archive/AGENT.md`; status is **Assigned — S0 review corrections. Complete before S1.**
 - Added the v1 source-origin evidence-link invariant to `backend/src/littleinfinity/domain/records.py`: every referenced evidence item must match the event's `source_id` and `source_record_id`. Mismatches fail bundle validation with the record, evidence ID, field, expected value, actual value, and the invariant name. Cross-record links are not inferred.
 - Updated `tests/fixtures/synthetic/minimal_bundle.json` so every synthetic record has its own matching evidence item with truthful retained text, source selector, source record identity, and provenance. `rec_synth_unknown_time` now has absent `occurred_at` and `recorded_at`; `imported_at` remains known and explicit-offset in every record.
 - Kept `contracts/examples/canonical_record_v1.json` unchanged because its single record and evidence already match the invariant and use a known explicit-offset `imported_at`.
@@ -105,7 +105,7 @@ Result: final run `Ran 14 tests in 0.153s` / `OK`; an identical second run repor
 ### Final handoff
 
 - Changed paths: `backend/src/littleinfinity/domain/records.py`, `tests/fixtures/synthetic/minimal_bundle.json`, `tests/unit/test_canonical_records.py`, `Docs/DATA_AND_RETENTION.md`, and this `opencode/WORK_LOG.md` entry.
-- Not changed: `Codex/`, `Data/`, `contracts/examples/canonical_record_v1.json`, and git history; no branch, commit, push, install, build, formatter, or S1 work was performed.
+- Not changed: `opencode/archive/`, `Data/`, `contracts/examples/canonical_record_v1.json`, and git history; no branch, commit, push, install, build, formatter, or S1 work was performed.
 - Unverified: no database, API, UI, worker, real adapter, provider, or real-data behavior was tested; only the synthetic contract module above.
 - Stop here for Codex review before S1.
 
@@ -113,7 +113,7 @@ Result: final run `Ran 14 tests in 0.153s` / `OK`; an identical second run repor
 
 ### Progress
 
-- Re-read `AGENTS.md`, `Codex/AGENT.md`, and `Codex/WORK_ORDER.md`; current status is **Assigned — S0 review corrections. Complete before S1.**
+- Re-read `AGENTS.md`, `opencode/archive/AGENT.md`, and `opencode/archive/WORK_ORDER.md`; current status is **Assigned — S0 review corrections. Complete before S1.**
 - Added a v1 source-origin evidence-link invariant in `backend/src/littleinfinity/domain/records.py`: every evidence ID referenced by an event must resolve to evidence with the same `source_id` and `source_record_id`. `Bundle.from_dict` rejects cross-source or cross-record links with an error naming the record, evidence ID, field, expected value, and actual value.
 - Relaxed `recorded_at` so unknown/absent source recording times are accepted. Kept `imported_at` as a required known timestamp with `second` precision and `explicit_offset` timezone status.
 - Rebuilt `tests/fixtures/synthetic/minimal_bundle.json` so every record has its own matching evidence item with truthful synthetic retained text, selector, and provenance. `rec_synth_unknown_time` now has unknown/absent `occurred_at` and `recorded_at` while retaining a known explicit-offset import time.
@@ -130,7 +130,7 @@ Result: final run `Ran 14 tests in 0.153s` / `OK`; an identical earlier run also
 ### Final handoff
 
 - Changed paths: `backend/src/littleinfinity/domain/records.py`, `tests/fixtures/synthetic/minimal_bundle.json`, `tests/unit/test_canonical_records.py`, `Docs/DATA_AND_RETENTION.md`, and this `opencode/WORK_LOG.md` entry.
-- Boundaries kept: `Codex/` untouched, `Data/` not inspected, no dependencies installed, no branch/commit/push/history changes, no S1 work.
+- Boundaries kept: `opencode/archive/` untouched, `Data/` not inspected, no dependencies installed, no branch/commit/push/history changes, no S1 work.
 - Limitations: S0 remains a stdlib contract prototype. No database, API, UI, worker, provider, real adapter, benchmark, or real-data processing was added.
 - Stop here for Codex review before S1.
 
@@ -138,7 +138,7 @@ Result: final run `Ran 14 tests in 0.153s` / `OK`; an identical earlier run also
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`S1A-001`, status `Assigned — S1a synthetic read path`), `Codex/AGENT.md`, `AGENTS.md`, and `Codex/COORDINATION.md`; worked only on the assigned slice.
+- Re-read `opencode/archive/WORK_ORDER.md` (`S1A-001`, status `Assigned — S1a synthetic read path`), `opencode/archive/AGENT.md`, `AGENTS.md`, and `opencode/archive/COORDINATION.md`; worked only on the assigned slice.
 - Added a framework-independent retrieval package at `backend/src/littleinfinity/retrieval/`:
   - `lexical.py` provides typed `SearchExcerpt`, `SearchHit`, and `search_exact`; it performs case-insensitive exact-phrase substring matching over linked evidence text, applies source/author/date filters, checks `privacy.local_search` before matching, and returns stable record/evidence order. Its module docstring states it is not semantic retrieval.
   - `timeline.py` provides typed `TimelineEntry`, `TimelineGroup`, `UNKNOWN_DATE_KEY`, `declared_local_date`, and `project_timeline`; it groups by declared local date, uses `TemporalValue.original` for explicit offsets, keeps unknown-offset records on their declared local date with timezone `unknown`, and places null occurrence times in the `unknown` bucket. It also skips records not permitted for local search and preserves source, author, actor, precision, timezone, and evidence IDs.
@@ -167,7 +167,7 @@ Result: `Ran 10 tests in 0.090s` / `OK`. An earlier run of the same command was 
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`S1B-001`, status `Assigned — synthetic read-path demo`), `AGENTS.md`, `Codex/AGENT.md`, `Codex/COORDINATION.md`, R1a brief sections 1–3, the S1a retrieval package, and the synthetic fixture. Set `opencode/HANDOFF.json` to `working` before implementation.
+- Re-read `opencode/archive/WORK_ORDER.md` (`S1B-001`, status `Assigned — synthetic read-path demo`), `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, R1a brief sections 1–3, the S1a retrieval package, and the synthetic fixture. Set `opencode/HANDOFF.json` to `working` before implementation.
 - Added `scripts/demo_synthetic_read.py`. It uses only `tests/fixtures/synthetic/minimal_bundle.json`, validates it with `Bundle.from_dict`, calls the existing `search_exact` and `project_timeline`, and prints JSON with `synthetic_demo: true` and `semantic_search: unavailable`. It accepts a positional query plus `--source`, `--date`, and `--author`; invalid source/date/author values and a missing fixture return exit code 2 with a clear stderr message. Search/timeline logic remains in the retrieval package.
 - Added `tests/integration/test_synthetic_read_demo.py` using stdlib `unittest` and `subprocess`. It runs the script as a CLI, verifies linked retained evidence, at least one timeline group and the original local date group, confirms the excluded record/evidence never appears, checks filters, and checks invalid input errors.
 - Updated `Docs/README.md` with a developer-prototype demo command, explicitly labeled as not an implemented R1a product.
@@ -190,7 +190,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`S2A-001`, status `Assigned — runtime and scaffold feasibility gate`), `Codex/AGENT.md`, `Codex/COORDINATION.md`, `AGENTS.md`, `Docs/ARCHITECTURE_AND_STACK.md`, `Docs/APPROVAL_PROPOSAL.md`, `Docs/DELIVERY_AND_RECOVERY.md`, `Docs/R1A_IMPLEMENTATION_BRIEF.md`, and this work log. Kept `opencode/HANDOFF.json` at `S2A-001` / `working` during the task.
+- Re-read `opencode/archive/WORK_ORDER.md` (`S2A-001`, status `Assigned — runtime and scaffold feasibility gate`), `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, `AGENTS.md`, `Docs/ARCHITECTURE_AND_STACK.md`, `Docs/APPROVAL_PROPOSAL.md`, `Docs/DELIVERY_AND_RECOVERY.md`, `Docs/R1A_IMPLEMENTATION_BRIEF.md`, and this work log. Kept `opencode/HANDOFF.json` at `S2A-001` / `working` during the task.
 - Completed read-only local runtime/path probes and primary-source dependency/support research. Did not inspect `Data/`, credentials, or personal directory contents.
 - Recorded the distinction between usable local tools and merely registered/off-PATH installations: Python 3.12.10 and Node 22.16.0/npm 10.9.2 are usable; Python 3.13 metadata exists but `py -3.13` fails; `uv` is not on PATH; Node 24 is not available; Docker CLI exists but its daemon is unreachable; PostgreSQL 17.2 exists off PATH while PostgreSQL 18 was not found at the checked standard location.
 - Created `Docs/SCAFFOLD_RUNTIME_PLAN.md` with the local inventory, recommended isolated baseline-matching toolchain, exact dependency pins and lockfile method, bounded S2b file/run/check proposal, architecture-change implications, blocker/default decision, and source links.
@@ -207,8 +207,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `Docs/SCAFFOLD_RUNTIME_PLAN.md`, `opencode/WORK_LOG.md`, and `opencode/HANDOFF.json`.
-- Boundaries kept: no `Codex/` edit, no `Data/` inspection, no real data, no application/scaffold code, no installs, no global PATH change, no branch/commit/push, and no git-history change.
-- Unresolved for Codex/owner: MD11 and tool-install authorization. The plan defaults to deferring PostgreSQL, migrations, and the worker from S2b, with health reporting them as not configured.
+- Boundaries kept: no `opencode/archive/` edit, no `Data/` inspection, no real data, no application/scaffold code, no installs, no global PATH change, no branch/commit/push, and no git-history change.
+- Unresolved for opencode/archive/owner: MD11 and tool-install authorization. The plan defaults to deferring PostgreSQL, migrations, and the worker from S2b, with health reporting them as not configured.
 - No architecture change was made. The plan states the exact `Docs/ARCHITECTURE_AND_STACK.md` and `Docs/APPROVAL_PROPOSAL.md` updates that would be required only if a runtime baseline change is approved.
 - Next: Codex reviews the plan and chooses the S2b route.
 
@@ -220,7 +220,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`UI-001`), `AGENTS.md`, `Codex/AGENT.md`, `Codex/COORDINATION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DESIGN_REVIEW.md`, `Docs/R1A_IMPLEMENTATION_BRIEF.md`, and this work log. Set `opencode/HANDOFF.json` to `UI-001` / `working` before implementation.
+- Re-read `opencode/archive/WORK_ORDER.md` (`UI-001`), `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, `Docs/PRODUCT_BLUEPRINT.md`, `Docs/DESIGN_REVIEW.md`, `Docs/R1A_IMPLEMENTATION_BRIEF.md`, and this work log. Set `opencode/HANDOFF.json` to `UI-001` / `working` before implementation.
 - Created `apps/web/preview/index.html`, a self-contained responsive preview with local CSS and minimal local JavaScript. It includes Home, Search, and Timeline views; the project desktop three-column layout; stacked narrow-screen layout; native buttons for navigation and evidence selection; semantic landmarks/labels; and `:focus-visible` styling.
 - Home shows the sample-data notice, import invitation and expandable sample import summary, two source/coverage cards, and one descriptive evidence-backed observation with explicit limits. Search shows exact-phrase/source/date controls, synthetic retained excerpts with source/author/time precision, a contextual evidence panel, source-evidence/interpretation separation, and a disabled narrative AI answer. Timeline shows dated records, source badges, a separate unknown-date section, and unknown coverage limits.
 - Created `apps/web/preview/README.md` with direct-open instructions, interactive controls, and the boundary between illustrative R1a layout and working functionality.
@@ -233,8 +233,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Interaction checks confirmed initial Home view, import preview expansion with `aria-expanded`, view switching to Search and Timeline, three visible watercolor results, evidence-panel updates from a search result and the unknown-date jump, and return to Home.
 - Keyboard review confirmed native buttons for all navigation and evidence controls, a skip link, `aria-current` on the active view, and a visible `:focus-visible` CSS rule. No automated keyboard-event sequence was run.
 - Screenshots were captured with `chrome.exe --headless=new --screenshot`; final PNGs were verified as 1440x1000 (`294200` bytes) and 390x844 (`102090` bytes).
-- Screenshot limitation: this model could not visually read the PNG attachments, so visual confirmation of final rendering remains for Codex/owner review. Layout was checked with headless browser DOM geometry and interaction output instead; no visual pass is claimed.
-- Not run: unit tests, builds, formatters, installs, migrations, server, external calls, branch, commit, push, or `Codex/` edits.
+- Screenshot limitation: this model could not visually read the PNG attachments, so visual confirmation of final rendering remains for opencode/archive/owner review. Layout was checked with headless browser DOM geometry and interaction output instead; no visual pass is claimed.
+- Not run: unit tests, builds, formatters, installs, migrations, server, external calls, branch, commit, push, or `opencode/archive/` edits.
 
 ### Final handoff
 
@@ -246,11 +246,11 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`IG-RESEARCH-001`), `AGENTS.md`, `Codex/AGENT.md`, `Codex/COORDINATION.md`, `Docs/ARCHITECTURE_AND_STACK.md`, and this work log. Overwrote the completed `UI-001` handoff with `IG-RESEARCH-001` / `working` before research; did not continue or modify `UI-001`.
+- Re-read `opencode/archive/WORK_ORDER.md` (`IG-RESEARCH-001`), `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, `Docs/ARCHITECTURE_AND_STACK.md`, and this work log. Overwrote the completed `UI-001` handoff with `IG-RESEARCH-001` / `working` before research; did not continue or modify `UI-001`.
 - Researched public Meta Help Center pages for export availability, HTML/JSON format, selectable date range and categories, storage/media-quality effects, unsent-message omissions, deletion windows, and loss of export access after profile deletion. Direct Help Center fetches returned HTTP 400, so official text was verified from indexed excerpts of the same Meta URLs; the Meta Newsroom article was fetched directly.
 - Verified three public repositories from their READMEs, licenses, source files, tests where present, GitHub metadata, commits, and CI metadata: `rmaatougui/instagram-export-parser` (broad JSON/HTML report parser, AGPL-3.0-only), `RobinOehler/unfollowtool-export-parsers` (followers/following variants, MIT), and `SoumiryaSarangi/DM-Rewind` (DM JSON/HTML viewer, MIT with bundled BSD-3-Clause/OFL 1.1 components). Recorded exact supported formats/features, maintenance snapshots, licenses, and reusable lessons.
 - Created `opencode/INSTAGRAM_IMPORT_REFERENCES.md` with official-source links, project analysis, a hazard table for split message files, timestamp units, encoding, media URI paths, duplicate identity, and source attribution, plus a build-vs-reuse recommendation. The hazard table separates verified public facts from hypotheses Codex must check in Rohan's export.
-- Did not open, enumerate, quote, or process `Data/` or any private export. Did not add private details to the note or Git. Did not edit `Codex/`, application code, project docs, dependencies, or architecture.
+- Did not open, enumerate, quote, or process `Data/` or any private export. Did not add private details to the note or Git. Did not edit `opencode/archive/`, application code, project docs, dependencies, or architecture.
 
 ### Checks
 
@@ -269,17 +269,17 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`IG-DOC-002`), `AGENTS.md`, `Codex/AGENT.md`, `Codex/COORDINATION.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, the completed `opencode/INSTAGRAM_IMPORT_REFERENCES.md`, and this work log. Overwrote the prior `IG-RESEARCH-001` handoff with `IG-DOC-002` / `working` before drafting.
+- Re-read `opencode/archive/WORK_ORDER.md` (`IG-DOC-002`), `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the completed `opencode/INSTAGRAM_IMPORT_REFERENCES.md`, and this work log. Overwrote the prior `IG-RESEARCH-001` handoff with `IG-DOC-002` / `working` before drafting.
 - Created `opencode/INSTAGRAM_PREVIEW_UX.md` as a short, reviewable proposal for the first read-only import preview screen. It covers plain-language category labels, source counts, export coverage, actor-match badges, missing media, safe text repair, and the separation of Rohan's words from other senders' messages and creators' captions.
 - Added four preview states: unrecognized export, partial/read-error export, available records with exclusions, and clean preview. Each state avoids treating an absent category as no activity and avoids claiming complete account history.
 - Listed seven decisions Rohan must make before any later durable import, explicitly stating that this research request and preview do not grant import, media-copy, external-AI, or cloud consent.
 - Added seven acceptance questions focused on accurate counts, state distinctions, authorship boundaries, disclosed transforms/missing media, and the absence of enabled import consent.
-- Did not inspect or enumerate `Data/` or any private export, and did not quote or copy personal content. Did not change architecture, `Codex/`, `Docs/`, application code, dependencies, or decisions.
+- Did not inspect or enumerate `Data/` or any private export, and did not quote or copy personal content. Did not change architecture, `opencode/archive/`, `Docs/`, application code, dependencies, or decisions.
 
 ### Checks
 
 - No private data source, credential, export, or personal content was accessed or included.
-- The proposal was checked against `Codex/INSTAGRAM_IMPORT_PLAN.md` for the first-import category policy, source-count and evidence expectations, actor/time/media rules, and the requirement to keep preview separate from vault import.
+- The proposal was checked against `opencode/archive/INSTAGRAM_IMPORT_PLAN.md` for the first-import category policy, source-count and evidence expectations, actor/time/media rules, and the requirement to keep preview separate from vault import.
 - No tests, builds, installs, formatters, migrations, server, external service calls, branch, commit, or push were run.
 - No architecture, product decision, or durable-import consent was changed or inferred.
 
@@ -292,7 +292,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`IG-DOC-003`) and the current `opencode/INSTAGRAM_PREVIEW_UX.md` and `Codex/INSTAGRAM_IMPORT_PLAN.md`. Overwrote the prior `IG-DOC-002` handoff with `IG-DOC-003` / `working` before editing.
+- Re-read `opencode/archive/WORK_ORDER.md` (`IG-DOC-003`) and the current `opencode/INSTAGRAM_PREVIEW_UX.md` and `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`. Overwrote the prior `IG-DOC-002` handoff with `IG-DOC-003` / `working` before editing.
 - Replaced the top-banner promise “Nothing has been saved” with “Nothing has been imported into the durable vault,” qualified media-copy wording, noted that temporary local preview artifacts may be written, and applied the same precise wording to related category, missing-media, decision, and acceptance lines.
 - Replaced the identity-claim badge with **Possible match to you** based on the current profile name as a candidate, added **Confirmed as you** as a later explicit state, and updated category/author-claim wording so possible or uncertain matches are context only until Rohan confirms the alias or stronger evidence is found.
 - Preserved the reviewed five-section structure and made no new product or architecture decisions. No other file was substantively revised.
@@ -302,7 +302,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 - Searched the revised note for the removed phrases and remaining save/copy/match claims; only the intended durable-vault wording and explicit uncertain-match decision wording remain.
 - No tests, builds, installs, formatters, migrations, server, external service calls, branch, commit, or push were run.
-- No architecture, `Codex/`, `Docs/`, application code, dependency, or decision changes were made.
+- No architecture, `opencode/archive/`, `Docs/`, application code, dependency, or decision changes were made.
 
 ### Final handoff
 
@@ -313,18 +313,18 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (`IG-DOC-004`), `AGENTS.md`, `Codex/AGENT.md`, the current `opencode/INSTAGRAM_PREVIEW_UX.md`, and the updated `Codex/INSTAGRAM_IMPORT_PLAN.md`. Overwrote the prior `IG-DOC-003` handoff with `IG-DOC-004` / `working` before editing.
+- Re-read `opencode/archive/WORK_ORDER.md` (`IG-DOC-004`), `AGENTS.md`, `opencode/archive/AGENT.md`, the current `opencode/INSTAGRAM_PREVIEW_UX.md`, and the updated `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`. Overwrote the prior `IG-DOC-003` handoff with `IG-DOC-004` / `working` before editing.
 - Moved **Posts you saved** to the first row of the category table and described the later saved-post library as searching retained creator captions and usernames, showing the original post link and save date from the export, labelling captions as creator text, and not treating title as a primary search path.
 - Added the Codex-plan count of 714 posts present in both liked and saved export records while keeping like and save separate actions with their own dates. Stated that the original link may later fail and cannot be assumed to open on Instagram.
 - Preserved the `IG-DOC-003` durable-vault, uncertainty, preview-state, authorship, and consent wording and the short five-section structure. Added one acceptance question for the saved-post-first review point.
-- Did not inspect or enumerate `Data/` or any private source. The 714 count came only from `Codex/INSTAGRAM_IMPORT_PLAN.md`. No personal content was quoted or copied.
+- Did not inspect or enumerate `Data/` or any private source. The 714 count came only from `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`. No personal content was quoted or copied.
 
 ### Checks
 
 - Verified the revised category table, saved-library wording, 714 overlap line, and added acceptance question by reading the edited sections.
 - Confirmed the removed `IG-DOC-003` phrases remained absent and no claim was added that an Instagram link still opens.
 - No tests, builds, installs, formatters, migrations, server, external service calls, branch, commit, or push were run.
-- No architecture, `Codex/`, `Docs/`, application code, dependency, or decision changes were made.
+- No architecture, `opencode/archive/`, `Docs/`, application code, dependency, or decision changes were made.
 
 ### Final handoff
 
@@ -335,11 +335,11 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- After Codex accepted `IG-DOC-004`, took the first ready queued item from `Codex/QUEUE.md` and overwrote the `IG-DOC-004` handoff with `Q-IG-001` / `working` before review.
-- Read only `Codex/INSTAGRAM_IMPORT_PLAN.md`, `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `scripts/instagram_export_preview.py`. Did not inspect or enumerate `Data/`, execute the script, run tests, or change application code.
+- After Codex accepted `IG-DOC-004`, took the first ready queued item from `opencode/archive/QUEUE.md` and overwrote the `IG-DOC-004` handoff with `Q-IG-001` / `working` before review.
+- Read only `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `scripts/instagram_export_preview.py`. Did not inspect or enumerate `Data/`, execute the script, run tests, or change application code.
 - Created `opencode/INSTAGRAM_PREVIEW_CODE_REVIEW.md` with file/line references and suggested fixes. Confirmed defects: mixed-precision UTC window ordering, unhandled malformed profile shape, missing seconds-timestamp fallback for messages, sorting by raw saved timestamp, global `available` status despite absent categories, non-actionable diagnostics without a per-file manifest, incomplete aggregate resource limits, and unhandled CLI exceptions.
 - Recorded privacy and path-safety positives, including aggregate-only stdout, `Data/`-scoped in-repo private output, root containment on source reads, preserved original text, and candidate-only owner matching. Separated remaining privacy/path/resource ideas into future hardening rather than confirmed defects.
-- No personal content was quoted or copied. No architecture, `Codex/`, `Docs/`, application code, dependency, or decision was changed.
+- No personal content was quoted or copied. No architecture, `opencode/archive/`, `Docs/`, application code, dependency, or decision was changed.
 
 ### Checks
 
@@ -356,8 +356,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-002` from `Codex/QUEUE.md` after `Q-IG-001` was reviewed and overwrote the prior handoff with `Q-IG-002` / `working` before writing.
-- Re-read `Codex/WORK_ORDER.md`, `Codex/QUEUE.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, and `opencode/INSTAGRAM_IMPORT_REFERENCES.md`; worked only on the queued specification.
+- Took `Q-IG-002` from `opencode/archive/QUEUE.md` after `Q-IG-001` was reviewed and overwrote the prior handoff with `Q-IG-002` / `working` before writing.
+- Re-read `opencode/archive/WORK_ORDER.md`, `opencode/archive/QUEUE.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, and `opencode/INSTAGRAM_IMPORT_REFERENCES.md`; worked only on the queued specification.
 - Created `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`. It names fully invented JSON shapes for split message parts, both timestamp units, strict text repair, duplicate messages, share-with-content, owner-name ambiguity including a casefold candidate and a lookalike name, liked/saved overlap, saved collections, comments, absent and unreadable categories, and local/web-only/missing media references.
 - Specified expected redacted summary counts and statuses for a core fixture plus three named variants: absent liked category, unreadable liked shape, and media paths. Current-preview media behavior is separated from the future full-preview media-availability target.
 - During self-review, added the casefold alias to the message shape and corrected the saved-library collection selector to the current adapter's collection-level selector while retaining the member-specific selector on the collection row.
@@ -367,7 +367,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Checked message, action, collection, and comment counts against the current adapter's counting logic, including casefold owner matching, seconds fallback, share exclusion, invalid URL/time handling, and latest-window formatting.
 - Verified the specification contains invented names, captions, shortcodes, and `example.invalid` URLs only. No fixture directories, JSON files, or tests were created.
 - No `Data/` path was opened or enumerated. No script, test, formatter, build, install, migration, server, external call, branch, commit, or push was run.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, or decision change was made.
 
 ### Final handoff
 
@@ -379,8 +379,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-003` from `Codex/QUEUE.md` after `Q-IG-002` was reviewed and overwrote the prior handoff with `Q-IG-003` / `working` before beginning.
-- Re-read the current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `scripts/instagram_export_preview.py`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, the earlier `opencode/INSTAGRAM_PREVIEW_CODE_REVIEW.md`, and the synthetic fixture specification. Did not inspect or enumerate `Data/`, execute the script, edit code, or add tests.
+- Took `Q-IG-003` from `opencode/archive/QUEUE.md` after `Q-IG-002` was reviewed and overwrote the prior handoff with `Q-IG-003` / `working` before beginning.
+- Re-read the current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `scripts/instagram_export_preview.py`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the earlier `opencode/INSTAGRAM_PREVIEW_CODE_REVIEW.md`, and the synthetic fixture specification. Did not inspect or enumerate `Data/`, execute the script, edit code, or add tests.
 - Created `opencode/INSTAGRAM_PREVIEW_REVIEW_ADDENDUM.md`. It records only the still-open confirmed gaps, a concise disposition of C1–C8, and scope notes for collection membership identity, safe local output, and path/media hardening.
 - Confirmed C1–C5 and C7 are resolved in the current code; C6 remains the full-preview reconciliation gate; C8 is fixed for structured CLI failures but not for transaction-wide output replacement.
 - Added three still-open findings: A1 per-file manifest/reconciliation and attempted-versus-accepted count semantics; A2 saved-collection status can report `available` despite invalid/skipped membership entries; A3 private outputs are replaced per file rather than as one transaction.
@@ -392,7 +392,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Static review used only current source files and Codex plan text; line references were taken from the files as read. No runtime behavior was claimed or observed.
 - Re-read the edited specification sections to verify the two-slip correction and count reconciliation.
 - No script, test, formatter, build, install, migration, server, external call, branch, commit, or push was run.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, or decision change was made.
 
 ### Final handoff
 
@@ -404,9 +404,9 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-004` from `Codex/QUEUE.md` after `Q-IG-003` was reviewed and overwrote the prior handoff with `Q-IG-004` / `working` before beginning.
+- Took `Q-IG-004` from `opencode/archive/QUEUE.md` after `Q-IG-003` was reviewed and overwrote the prior handoff with `Q-IG-004` / `working` before beginning.
 - Read only primary `theacmajor/posy` GitHub sources: repository page and commit history, README, `parser.py`, `store.py`, `indexer.py`, `categorize.py`, `config.py`, `package.json`, `main.py`, and `LICENSE`. No third-party summaries or private sources were used.
-- Created `opencode/SAVED_LIBRARY_REFERENCE_REVIEW.md`. It records exact HTML/JSON shapes Posy accepts, local storage/dashboard behavior, maintenance and MIT license evidence, a comparison with `Codex/INSTAGRAM_IMPORT_PLAN.md`, and ideas worth adapting.
+- Created `opencode/SAVED_LIBRARY_REFERENCE_REVIEW.md`. It records exact HTML/JSON shapes Posy accepts, local storage/dashboard behavior, maintenance and MIT license evidence, a comparison with `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, and ideas worth adapting.
 - Confirmed from source that Posy's JSON parser expects `string_map_data` / `string_list_data` with `Saved on` / `Saved On`, `href`, and epoch `timestamp`; it has no rule for `label_values` rows, so the published parser would not handle a `saved_posts.json` / `saved_collections.json` archive. Its JSON path also does not attach nested collection membership.
 - Recommended ideas-only reuse: collection-first browsing, exact caption/username search, grid/list views, honest empty states, and no automatic fetching. Reuse of the parser or flat JSON/CSV plus `localStorage` storage does not fit the plan's PostgreSQL evidence, manifest, identity, policy, and reconciliation requirements.
 
@@ -415,7 +415,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Source facts are separated from labelled inferences and linked to primary repository URLs; no Posy code was copied or executed.
 - No `Data/` path was opened or enumerated; no export content or personal collection names from Posy's config were copied into the note.
 - No application tests, builds, installs, formatters, migrations, server, external service calls, branch, commit, or push were run. The only network reads were the listed primary GitHub URLs.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, or decision change was made.
 
 ### Final handoff
 
@@ -427,8 +427,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-005` from `Codex/QUEUE.md` after `Q-IG-004` was reviewed. Set `opencode/HANDOFF.json` to `Q-IG-005` / `working` before beginning.
-- Re-read `Codex/QUEUE.md`, `Codex/WORK_ORDER.md`, `Codex/COORDINATION.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `opencode/INSTAGRAM_PREVIEW_REVIEW_ADDENDUM.md`.
+- Took `Q-IG-005` from `opencode/archive/QUEUE.md` after `Q-IG-004` was reviewed. Set `opencode/HANDOFF.json` to `Q-IG-005` / `working` before beginning.
+- Re-read `opencode/archive/QUEUE.md`, `opencode/archive/WORK_ORDER.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, and `opencode/INSTAGRAM_PREVIEW_REVIEW_ADDENDUM.md`.
 - Created `opencode/INSTAGRAM_RECONCILIATION_PROPOSAL.md` as a review-only contract for a later full preview. It defines source-file/source-row/attempted/accepted/skipped/failed/unavailable semantics, a per-file manifest, a per-record outcome stream, redacted diagnostics, checksum and version references, canonical event versus non-event counts, and a reviewer sum check before inbox removal.
 - Noted that the current adapter and plan already contain the collection counters from A2; the proposal treats C6/A1 manifest reconciliation and A3 complete output-set commit as the remaining full-preview gates.
 - Used only invented paths, checksums, shortcodes, selectors, reason codes, and arithmetic. No private export value or real personal content was quoted or copied.
@@ -438,7 +438,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Checked the proposal against the queue wording for all required elements: per-file manifest, per-record outcomes, attempted/accepted/intentionally skipped/failed/unavailable files, source checksums, parser and policy versions, redacted diagnostics, invented examples, source-row versus canonical-event distinction, and reviewer sum verification before inbox removal.
 - Reconciled the invented arithmetic example: 16 attempted source rows = 13 accepted + 2 skipped + 1 failed; accepted rows produce 11 canonical events plus separate non-event records.
 - No `Data/` path was opened or enumerated. No script, test, formatter, build, install, migration, server, network call, branch, commit, or push was run.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, fixture, test, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, fixture, test, or decision change was made.
 
 ### Final handoff
 
@@ -450,8 +450,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-006` from `Codex/QUEUE.md` after `Q-IG-005` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-006` / `working` before beginning.
-- Read the queue item, `Codex/WORK_ORDER.md`, `Codex/COORDINATION.md`, and the full `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`. Checked the existing synthetic fixture location before creating directories.
+- Took `Q-IG-006` from `opencode/archive/QUEUE.md` after `Q-IG-005` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-006` / `working` before beginning.
+- Read the queue item, `opencode/archive/WORK_ORDER.md`, `opencode/archive/COORDINATION.md`, and the full `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md`. Checked the existing synthetic fixture location before creating directories.
 - Created only the `preview_core` JSON tree under `tests/fixtures/synthetic/instagram/preview_core/`: profile, both message parts, liked list, saved list, saved collections, post comments, and reel comments.
 - Used only invented names, captions, URLs, shortcodes, dates, and selectors from the specification. The mojibake repair case remains a literal JSON `\u0082` escape in the message and saved caption. No variant fixtures were created.
 - No spec ambiguity was identified, so no new parser rule was inferred or added.
@@ -461,7 +461,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Verified the fixture tree contains exactly the eight expected JSON files and re-read the two files containing `\u0082` escapes to confirm the escape was preserved.
 - Checked the written shapes and values against section 2 of the fixture specification, including the two message parts, both timestamp units, share and malformed cases, liked/saved overlap, collection member selector layout, and both comment file roots.
 - No `Data/` path was opened or enumerated. No parser/test run, build, install, formatter, migration, server, network call, branch, commit, or push was performed.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, or decision change was made.
 
 ### Final handoff
 
@@ -473,8 +473,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-007` from `Codex/QUEUE.md` after `Q-IG-006` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-007` / `working` before beginning.
-- Read the updated adapter boundary and “Reconciliation decisions for the full preview” in `Codex/INSTAGRAM_IMPORT_PLAN.md`, plus the existing `opencode/INSTAGRAM_RECONCILIATION_PROPOSAL.md`. Did not edit `Codex/`, application code, fixtures, or `Data/`.
+- Took `Q-IG-007` from `opencode/archive/QUEUE.md` after `Q-IG-006` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-007` / `working` before beginning.
+- Read the updated adapter boundary and “Reconciliation decisions for the full preview” in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, plus the existing `opencode/INSTAGRAM_RECONCILIATION_PROPOSAL.md`. Did not edit `opencode/archive/`, application code, fixtures, or `Data/`.
 - Revised the proposal so every discovered file is inventoried with relative path, byte size, category, discovery/selection state, and inventory status, while only selected files are hashed, parsed, and given row outcomes. Excluded files now record `checksum_status: not_computed_by_policy`.
 - Split reconciliation into separate top-level and nested collection-media ledgers, each using `attempted = eligible + intentionally_skipped + failed`. The examples now show a valid collection parent eligible while a nested member fails, without combining denominators.
 - Replaced preview `accepted`/canonical-event language with eligible preview candidates and deterministic source keys. The durable import equation is documented as a separate later stage with corrections and conflict detection.
@@ -486,7 +486,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Re-read the revised proposal and searched it for stale share-skip and old accepted/canonical-event arithmetic; only the intended negative statements remain.
 - Confirmed the revised examples cover selected, excluded, and unavailable file manifests; eligible share-bearing messages; separate collection parent/nested failure ledgers; intentional skip; failed row; and unavailable file.
 - No `Data/` path was opened or enumerated. No parser, test, build, install, formatter, migration, server, network call, branch, commit, or push was run.
-- No architecture, `Codex/`, `Docs/`, application code, dependency, fixture, or decision change was made.
+- No architecture, `opencode/archive/`, `Docs/`, application code, dependency, fixture, or decision change was made.
 
 ### Final handoff
 
@@ -498,7 +498,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Took `Q-IG-008` from `Codex/QUEUE.md` after `Q-IG-007` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-008` / `working` before beginning.
+- Took `Q-IG-008` from `opencode/archive/QUEUE.md` after `Q-IG-007` was reviewed and set `opencode/HANDOFF.json` to `Q-IG-008` / `working` before beginning.
 - Read sections 4–6 of `opencode/INSTAGRAM_SYNTHETIC_FIXTURE_SPEC.md` and the existing `preview_core` files. Created the three variant roots as self-contained trees so the CLI can be pointed at each root. No `Data/` path was accessed.
 - `preview_absent_likes` copies the core tree but omits `liked_posts.json`. `preview_unreadable_likes` copies the core tree but replaces only `liked_posts.json` with `{"unexpected": "shape"}`. `preview_media_paths` copies the core tree, adds `message_3.json`, and adds one placeholder file for the local photo reference; the web-only video and missing file reference have no local file.
 - No spec ambiguity was identified. The queue phrase “placeholder media” was implemented as one small text placeholder at the local photo path because the spec says media paths are references only and expects local/web-only/missing availability; no new parser rule was inferred.
@@ -536,7 +536,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 - Verified tree contents by file listing: absent likes has 7 files and no `liked_posts.json`; unreadable likes has 8 files with the specified object shape; media paths has 9 JSON files plus 1 placeholder media file, with no `media/files/missing_file.jpg`.
 - Re-read the unreadable likes file and media-path message; they match the fixture specification exactly. All copied synthetic files use the existing invented values only.
 - No `Data/` path was opened or enumerated. No parser, test, build, install, formatter, migration, server, network call, branch, commit, or push was run.
-- No `Codex/`, `Docs/`, application code, dependency, architecture, or decision change was made.
+- No `opencode/archive/`, `Docs/`, application code, dependency, architecture, or decision change was made.
 
 ### Final handoff
 
@@ -549,12 +549,12 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Progress
 
 - Set `opencode/HANDOFF.json` to `IG-INV-010` / `working` before implementation.
-- Read `Codex/WORK_ORDER.md`, `Codex/AGENT.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, the reconciliation proposal, the adapter, the CLI, the work log, and the synthetic fixture tree listing. No `Data/` path was accessed.
+- Read `opencode/archive/WORK_ORDER.md`, `opencode/archive/AGENT.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the reconciliation proposal, the adapter, the CLI, the work log, and the synthetic fixture tree listing. No `Data/` path was accessed.
 - Added an inventory-only manifest builder to `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`. It walks the resolved export root without following directory symlinks, bounds traversal by file count and depth, inventories discovered files plus absent expected selected paths, and records root-relative POSIX path, byte size when known, category, discovery, selection, inventory status, checksum status, source SHA-256, parser version, inventory policy version, and redacted code diagnostics.
 - Selected categories are profile, messages matching `message_*.json` under the activity messages folder, liked posts, saved posts, saved collections, post comments, and reel comments. All other discovered files are `excluded_by_policy` and are not opened or hashed. Selected regular files inside the root are hashed with streaming SHA-256 under existing per-file and total-byte limits; failures and symlinks/non-regular/path-escape cases produce explicit unavailable statuses without reading content outside the root.
 - Bumped `PARSER_VERSION` from `instagram-preview-1` to `instagram-preview-2-inventory`. The adapter now returns the inventory manifest as a fifth value and adds only inventory counts to the redacted CLI summary.
 - Updated `scripts/instagram_export_preview.py` to write `manifest.json` with `phase: inventory_only` into the optional private output directory alongside the existing private preview files. No `reconciled` status, row outcomes, reconciliation report, PostgreSQL write, or completion marker was added; those remain later slices.
-- No new tests, dependencies, database work, network/media fetch, or UI work were added. `Codex/` was not changed.
+- No new tests, dependencies, database work, network/media fetch, or UI work were added. `opencode/archive/` was not changed.
 
 ### Checks
 
@@ -576,7 +576,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Progress
 
 - Set `opencode/HANDOFF.json` to `IG-INV-010` / `working` before the correction.
-- Re-read `Codex/WORK_ORDER.md` and the current inventory traversal code and CLI error boundary. No `Data/` path was accessed.
+- Re-read `opencode/archive/WORK_ORDER.md` and the current inventory traversal code and CLI error boundary. No `Data/` path was accessed.
 - Added an `onerror` callback to the inventory `os.walk` call that re-raises traversal errors instead of allowing `os.walk` to silently skip unreadable directories. The adapter still lets the CLI catch `OSError` and emit only the redacted exception class name.
 - Added a root validation inside `_inventory_export` so a missing or non-directory root raises `ValueError` before any manifest entries are produced. This prevents a superficially valid inventory if the private helper is called directly.
 - Kept the change inside the inventory-only slice: no parsing policy, private output layout, dependency, test, database, network, or UI change was made.
@@ -598,11 +598,11 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Confirmed `Codex/WORK_ORDER.md` marks `IG-INV-010` completed and reviewed, then took the first incomplete queued item, `Q-IG-009`, from `Codex/QUEUE.md`. Set `opencode/HANDOFF.json` to `Q-IG-009` / `working` before beginning.
-- Re-read `Codex/AGENT.md`, `Codex/QUEUE.md`, `Codex/COORDINATION.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current Instagram adapter and CLI, the revised reconciliation proposal, the synthetic fixture specification, and the v1 domain record contract. No `Data/` path was accessed.
+- Confirmed `opencode/archive/WORK_ORDER.md` marks `IG-INV-010` completed and reviewed, then took the first incomplete queued item, `Q-IG-009`, from `opencode/archive/QUEUE.md`. Set `opencode/HANDOFF.json` to `Q-IG-009` / `working` before beginning.
+- Re-read `opencode/archive/AGENT.md`, `opencode/archive/QUEUE.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current Instagram adapter and CLI, the revised reconciliation proposal, the synthetic fixture specification, and the v1 domain record contract. No `Data/` path was accessed.
 - Created `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`. It maps profile, messages, liked posts, saved posts, saved collections, post comments, and reel comments from source fields to current private preview output, intended durable evidence/event/entity fields, and fields that would be lost if the archive were removed while private outputs were retained.
 - The audit cites local code and document line numbers rather than proposing a new architecture decision. It records twelve concrete gaps: absent row-level message/comment/profile output, no liked-only output, no outcomes/reconciliation files, mixed parent/nested collection denominators, zero rather than unknown unavailable-file row counts, unseparated share roles, unrepresented message media references, missing text-transform version, unconfirmed owner alias state, no validated durable bundle, no completion marker/transaction-wide replacement, and stale output-count documentation in the plan.
-- Kept the queue boundaries: no application code, test, dependency, database, network, UI, Git history, or `Codex/` change was made.
+- Kept the queue boundaries: no application code, test, dependency, database, network, UI, Git history, or `opencode/archive/` change was made.
 
 ### Checks
 
@@ -612,7 +612,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Limitation: this is a static review, not a runtime verification of private output files or a sanctioned change to `Codex/INSTAGRAM_IMPORT_PLAN.md`; the stale plan output description is flagged for Codex.
+- Limitation: this is a static review, not a runtime verification of private output files or a sanctioned change to `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`; the stale plan output description is flagged for Codex.
 - Architecture conflict: none identified; the audit does not make an architecture decision.
 - Next: stop here for Codex review.
 
@@ -620,7 +620,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Confirmed `Codex/WORK_ORDER.md` still marks `IG-INV-010` completed and reviewed, and that `Codex/QUEUE.md` marks `Q-IG-009` completed and reviewed. Took `Q-IG-010` as the first incomplete queue item and set `opencode/HANDOFF.json` to `Q-IG-010` / `working` before beginning.
+- Confirmed `opencode/archive/WORK_ORDER.md` still marks `IG-INV-010` completed and reviewed, and that `opencode/archive/QUEUE.md` marks `Q-IG-009` completed and reviewed. Took `Q-IG-010` as the first incomplete queue item and set `opencode/HANDOFF.json` to `Q-IG-010` / `working` before beginning.
 - Read the four synthetic roots under `tests/fixtures/synthetic/instagram/`, the current preview adapter, the synthetic fixture specification, and `opencode/INSTAGRAM_RECONCILIATION_PROPOSAL.md`. No `Data/` path or private source was accessed.
 - Created `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`. It maps every selected category's JSON array and row selector, gives the top-level and nested selector forms, identifies the nested `Media` field index and the two media entries, and cites exact fixture and adapter lines.
 - The map records existing coverage for structurally valid rows, field-invalid rows, duplicate message rows, share-bearing messages, absent `liked_posts.json`, wrong-shape “unreadable” likes, excluded media, local/web/missing message media references, and the one valid-plus-invalid nested collection pair.
@@ -644,7 +644,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Progress
 
 - Set `opencode/HANDOFF.json` to `IG-ROW-011` / `working` before implementation.
-- Read `Codex/WORK_ORDER.md`, `Codex/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter and CLI, and the four synthetic Instagram roots. No `Data/` path was accessed.
+- Read `opencode/archive/WORK_ORDER.md`, `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter and CLI, and the four synthetic Instagram roots. No `Data/` path was accessed.
 - Added redacted `outcomes.jsonl` records for every visited liked, saved, and saved-collection top-level row plus every visited nested collection media row. Each attempted row carries a batch-local `ROW-*` key, category, ledger, relative path, selector, terminal disposition, reason/warning codes where applicable, parser version, action policy version, and a manifest checksum reference only when the manifest has a computed checksum.
 - Added file-level unavailable outcomes for absent, unreadable, wrong-shape, invalid-JSON, oversize, non-regular, and path-escape selected files. These outcomes use `source_row_key: null`, `selector: null`, and `terminal_disposition: null`; parsed JSON `null` roots now follow the wrong-shape/unavailable path for likes, saves, and collections.
 - Kept structurally valid liked/saved rows eligible when their action timestamp is missing or invalid. They emit `unknown_time`, preserve the raw timestamp in private saved-library output, set `saved_at_utc` to `null`, and do not invent a normalized date. Invalid URLs and malformed rows fail without candidates; repeated rows remain separate attempts; nested collection members still have no fabricated timestamp.
@@ -673,7 +673,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Progress
 
 - Set `opencode/HANDOFF.json` to `IG-ROW-012` / `working` before implementation.
-- Read the completed `Codex/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and `tests/unit/test_instagram_action_rows.py`. No `Data/` path was accessed and `Q-IG-011` was not started.
+- Read the completed `opencode/archive/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and `tests/unit/test_instagram_action_rows.py`. No `Data/` path was accessed and `Q-IG-011` was not started.
 - Corrected per-category ledger availability: an absent or wrong-shape likes/saves file nulls only its `top_level` ledger, while its `nested_media_refs` ledger remains the structural zero; an unavailable saved-collections file nulls both ledgers. Parsed empty arrays keep their observed zero counts because only unavailable files are nulled.
 - Derived `totals_by_ledger.top_level` from the three top-level category ledgers, null if any is unknown. Derived `totals_by_ledger.nested_media_refs` from the saved-collections nested ledger only, null only when saved-collections is unavailable. Equation checks remain separate and the scoped status remains `partial` or `incomplete`.
 - Updated only the focused synthetic assertions for absent likes, wrong-shape likes, and JSON `null` action roots. They now require liked top-level nulls, liked/saves nested structural zeros, preserved collection nested counts of `2 = 1 eligible + 0 skipped + 1 failed`, and null nested totals only when saved-collections is unavailable. Existing redaction, candidate-count, unknown-time, CLI-output, and five-case data-integrity assertions were retained.
@@ -689,29 +689,29 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `tests/unit/test_instagram_action_rows.py`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Architecture conflict: none identified. No `Codex/` file was changed.
+- Architecture conflict: none identified. No `opencode/archive/` file was changed.
 - Next: stop here for Codex review of the ledger-independence correction. `Q-IG-011` remains queued.
 
 ## 2026-11-29 — Q-IG-011 action-row contract static review
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `Q-IG-011` / `working` before beginning. Confirmed `Codex/WORK_ORDER.md` marks `IG-ROW-012` completed and reviewed, then took the first incomplete queued item, `Q-IG-011`, from `Codex/QUEUE.md`.
-- Read `Codex/QUEUE.md`, `Codex/COORDINATION.md`, the completed `Codex/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter and CLI, `tests/unit/test_instagram_action_rows.py`, and the synthetic action-row fixtures. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `Q-IG-011` / `working` before beginning. Confirmed `opencode/archive/WORK_ORDER.md` marks `IG-ROW-012` completed and reviewed, then took the first incomplete queued item, `Q-IG-011`, from `opencode/archive/QUEUE.md`.
+- Read `opencode/archive/QUEUE.md`, `opencode/archive/COORDINATION.md`, the completed `opencode/archive/WORK_ORDERS/IG-ROW-011.md`, the reconciliation decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter and CLI, `tests/unit/test_instagram_action_rows.py`, and the synthetic action-row fixtures. No `Data/` path was accessed or enumerated.
 - Created `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`. It records four correctness/completeness findings: an `unknown_time` counter that can be orphaned from failed outcomes, an unavailability-reason ordering issue for broken symlinks, unrepresented malformed `Media.dict` shapes, and focused coverage gaps for required unavailability/observed-zero branches.
-- Recorded one low-severity documentation mismatch for Codex: `Codex/INSTAGRAM_IMPORT_PLAN.md:5` still lists five private outputs while the CLI and focused test now include `outcomes.jsonl` and `reconciliation.json`.
+- Recorded one low-severity documentation mismatch for Codex: `opencode/archive/INSTAGRAM_IMPORT_PLAN.md:5` still lists five private outputs while the CLI and focused test now include `outcomes.jsonl` and `reconciliation.json`.
 - Reported no concrete privacy leak in the reviewed scope, with citations for outcome schema fields, fixed reason codes, redacted CLI stdout/errors, private-output location enforcement, and relative-path/checksum-reference usage.
 - Verified statically that the scoped phase/status, covered/not-yet-evaluated categories, separate ledgers, ledger independence, equation checks, inventory-only manifest, and absence of a completion marker match the work orders. No architecture decision was made.
 
 ### Checks
 
 - Static review only. No parser, CLI, test, formatter, lint/type check, install, build, migration, network call, UI action, branch, commit, or push was run.
-- No synthetic fixture, application code, test, `Codex/` file, or `Data/` content was changed. All findings cite current local code, tests, fixtures, or plan lines; runtime behavior was not claimed or observed.
+- No synthetic fixture, application code, test, `opencode/archive/` file, or `Data/` content was changed. All findings cite current local code, tests, fixtures, or plan lines; runtime behavior was not claimed or observed.
 
 ### Final handoff
 
 - Changed paths: `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Architecture conflict: none identified. The stale import-plan output list is reported for Codex because OpenCode does not edit `Codex/`.
+- Architecture conflict: none identified. The stale import-plan output list is reported for Codex because OpenCode does not edit `opencode/archive/`.
 - Next: stop here for Codex review of the cited findings. No new task was started.
 
 ## 2026-11-29 — IG-ROW-013 action-ledger edge corrections
@@ -719,7 +719,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Progress
 
 - Set `opencode/HANDOFF.json` to `IG-ROW-013` / `working` before implementation.
-- Read `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`, the completed `Codex/WORK_ORDERS/IG-ROW-011.md` and `Codex/WORK_ORDERS/IG-ROW-012.md`, the current adapter/CLI, and the focused action-row tests. No `Data/` path was accessed or enumerated.
+- Read `opencode/INSTAGRAM_ACTION_ROW_STATIC_REVIEW.md`, the completed `opencode/archive/WORK_ORDERS/IG-ROW-011.md` and `opencode/archive/WORK_ORDERS/IG-ROW-012.md`, the current adapter/CLI, and the focused action-row tests. No `Data/` path was accessed or enumerated.
 - Failed liked/saved outcomes that also have an unknown action time now carry `warnings: ["unknown_time"]` and `time_status: "unknown"`. `reconciliation.json` derives `warning_counts` from emitted outcomes, so every warning is traceable to an attempted outcome.
 - `_unavailable_reason` now checks manifest `inventory_status` and `discovery` before `path.exists()`. Non-regular, path-escape, oversize, unavailable, and absent inventory states keep their redacted reason codes; a broken symlink is no longer reported as absent solely because `exists()` is false.
 - A saved-collection `Media` field whose `dict` is not a list now emits a redacted `unavailable_nested_container` outcome at the field selector with no source-row key, no member count, and a fixed `nested_container_unavailable` reason. The count appears as `unavailable_nested_containers`, nested coverage becomes `incomplete`, and overall scoped status becomes `incomplete`; visited media rows keep their observed counts and balanced equations.
@@ -737,18 +737,18 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `tests/unit/test_instagram_action_rows.py`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Architecture conflict: none identified. No `Codex/` file was changed.
+- Architecture conflict: none identified. No `opencode/archive/` file was changed.
 - Next: stop here for Codex review. `Q-IG-012` is the queued next task after this handoff.
 
 ## 2026-11-29 — Q-IG-012 text-row policy proposal
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `Q-IG-012` / `working` before beginning. Confirmed `Codex/WORK_ORDER.md` marks `IG-ROW-013` completed and reviewed, then took `Q-IG-012` from `Codex/QUEUE.md`.
-- Read the queue item, the source-policy and reconciliation sections of `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current adapter's profile/message/comment parsing paths, the synthetic profile/message/comment fixtures, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, and the reconciliation proposal's outcome contract. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `Q-IG-012` / `working` before beginning. Confirmed `opencode/archive/WORK_ORDER.md` marks `IG-ROW-013` completed and reviewed, then took `Q-IG-012` from `opencode/archive/QUEUE.md`.
+- Read the queue item, the source-policy and reconciliation sections of `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current adapter's profile/message/comment parsing paths, the synthetic profile/message/comment fixtures, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, and the reconciliation proposal's outcome contract. No `Data/` path was accessed or enumerated.
 - Created `opencode/INSTAGRAM_TEXT_ROW_POLICY_PROPOSAL.md`. It proposes top-level selectors, eligible/failed rules, unknown sender/time handling, share payload roles, provisional owner identity, redacted outcome fields, a concrete synthetic case matrix, focused-test gaps, and eight decisions for Codex.
 - Kept identity and retention unresolved: owner-name matches remain `candidate_unconfirmed`, lookalike aliases are not confirmed, and no vault write or media-copy policy was chosen on Rohan's behalf.
-- No application code, fixture, `Codex/` file, or decision record was changed. No architecture decision was made.
+- No application code, fixture, `opencode/archive/` file, or decision record was changed. No architecture decision was made.
 
 ### Checks
 
@@ -765,11 +765,11 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `Q-IG-013` / `working` before beginning. Read `Codex/AGENT.md`, the current `Codex/WORK_ORDER.md`, and `Codex/QUEUE.md`; confirmed Q-IG-013 was the next queued item after Q-IG-012 was reviewed as input.
-- Read `Codex/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_TEXT_ROW_POLICY_PROPOSAL.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter's profile/message/comment paths, and the current domain/time contracts. No `Data/` path was accessed or enumerated.
-- Created `opencode/INSTAGRAM_TEXT_EVIDENCE_RETENTION_BRIEF.md`. It maps profile, message, share, and comment fields to the minimum local evidence needed for exact search, attribution, date display, correction, and later reimport; separates owner-candidate, third-party, creator, shared, and alias evidence; and lists unresolved Codex/Rohan decisions.
+- Set `opencode/HANDOFF.json` to `Q-IG-013` / `working` before beginning. Read `opencode/archive/AGENT.md`, the current `opencode/archive/WORK_ORDER.md`, and `opencode/archive/QUEUE.md`; confirmed Q-IG-013 was the next queued item after Q-IG-012 was reviewed as input.
+- Read `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_DATA_FLOW_AUDIT.md`, `opencode/INSTAGRAM_TEXT_ROW_POLICY_PROPOSAL.md`, `opencode/INSTAGRAM_ROW_LEDGER_FIXTURE_MAP.md`, the current adapter's profile/message/comment paths, and the current domain/time contracts. No `Data/` path was accessed or enumerated.
+- Created `opencode/INSTAGRAM_TEXT_EVIDENCE_RETENTION_BRIEF.md`. It maps profile, message, share, and comment fields to the minimum local evidence needed for exact search, attribution, date display, correction, and later reimport; separates owner-candidate, third-party, creator, shared, and alias evidence; and lists unresolved opencode/archive/Rohan decisions.
 - Kept all product/retention decisions open: no vault write, identity confirmation, external AI permission, media copy, boilerplate rule, candidate-search gate, or archive cleanup was decided on Rohan's behalf.
-- No application code, fixture, `Codex/` file, or decision record was changed. No architecture decision was made.
+- No application code, fixture, `opencode/archive/` file, or decision record was changed. No architecture decision was made.
 
 ### Checks
 
@@ -779,19 +779,19 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `opencode/INSTAGRAM_TEXT_EVIDENCE_RETENTION_BRIEF.md`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Architecture conflict: none identified. The brief creates no contract and authorizes no retention or implementation until Codex/Rohan decides.
+- Architecture conflict: none identified. The brief creates no contract and authorizes no retention or implementation until opencode/archive/Rohan decides.
 - Next: stop here for Codex review. No further queued item was started.
 
 ## 2026-11-29 — IG-TEXT-014 redacted profile and comment rows
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `IG-TEXT-014` / `working` before beginning. Read `Codex/AGENT.md`, the assigned `Codex/WORK_ORDER.md`, `Codex/QUEUE.md`, the approved text-row decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, both prior text briefs, and the current adapter/CLI/tests. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `IG-TEXT-014` / `working` before beginning. Read `opencode/archive/AGENT.md`, the assigned `opencode/archive/WORK_ORDER.md`, `opencode/archive/QUEUE.md`, the approved text-row decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, both prior text briefs, and the current adapter/CLI/tests. No `Data/` path was accessed or enumerated.
 - Bumped the preview parser to `instagram-preview-4-text-rows`, added `text-rows-1` policy version, and extended `outcomes.jsonl` / `reconciliation.json` for `profile`, `post_comments`, and `reel_comments` alongside action categories. Reconciliation `phase` is now `selected_rows_partial`, covered categories are explicit, and `messages` is the only not-yet-evaluated selected category.
 - Profile parsing now visits every `profile_user[]` row with exact `#/profile_user/{index}` selectors. Nonempty string `Name.value` rows are eligible unconfirmed alias candidates; non-object, missing-name, and invalid-name rows fail with fixed codes. The original first-row current-name match remains provisional for aggregate message counts; no identity is confirmed.
 - Post and reel comments now emit one attempted outcome per visited row with exact `#/{index}` and `#/comments_reels_comments/{index}` selectors. Nonempty text uses `comment_content_unreviewed`; empty text is eligible with `empty_text` and no text candidate; invalid/missing time is eligible with `unknown_time` and no UTC time; malformed/missing/non-string comment text fails with fixed codes. No media URL or creator attribution is inferred.
 - Added text row ledgers, alias/comment candidate counts, warning/outcome traceability, null top-level counts for missing/unreadable/JSON-null/wrong-root files, and combined top-level totals. Nested collection totals, observed-zero behavior, inventory-only manifest, no completion marker, saved-library/overlap outputs, resource bounds, and redacted CLI behavior were preserved.
-- No message rows, durable text evidence, PostgreSQL writes, media fetch, network, `Codex/` file, synthetic fixture byte changes, architecture change, or product decision was added.
+- No message rows, durable text evidence, PostgreSQL writes, media fetch, network, `opencode/archive/` file, synthetic fixture byte changes, architecture change, or product decision was added.
 
 ### Checks
 
@@ -810,7 +810,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `IG-TEXT-015` / `working` before beginning. Read `Codex/AGENT.md`, the assigned `Codex/WORK_ORDER.md`, `Codex/WORK_ORDERS/IG-TEXT-014.md`, `Codex/QUEUE.md`, the current adapter, CLI context, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `IG-TEXT-015` / `working` before beginning. Read `opencode/archive/AGENT.md`, the assigned `opencode/archive/WORK_ORDER.md`, `opencode/archive/WORK_ORDERS/IG-TEXT-014.md`, `opencode/archive/QUEUE.md`, the current adapter, CLI context, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated.
 - Corrected comment candidate semantics: every eligible post/reel comment now increments `comment_event_candidates`, including empty-string comments; only eligible nonempty strings increment the new `comment_text_candidates`. The empty-text warning, distinct selectors, unreviewed payload role, and row ledgers are unchanged. Core now reports four event candidates and three text candidates. These remain preview-only counts.
 - Corrected inventory handling for selected `*.json` paths that exist as directories. Such paths are inventoried during traversal with `inventory_status: "non_regular"` and `discovery: "discovered"` instead of being synthesized as `expected_selected_missing`. This covers fixed selected paths and discovered `message_*.json` paths; children inside those directories continue to be inventoried as excluded, and `os.walk(followlinks=False)` plus resolved-path checks still prevent symlink escapes.
 - Added a shared `_category_status` helper so aggregate statuses say `absent` only for truly absent selected files. Existing non-regular, path-escape, wrong-shape, unreadable, and oversize files keep their precise `unavailable_reason` and now report a non-absent `unavailable` status. Applied consistently to profile, comments, liked/saved actions, and saved collections; valid-file `partial`/`available` aggregates were not changed.
@@ -833,7 +833,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `IG-VER-016` / `working` before beginning. Read the assigned `Codex/WORK_ORDER.md`, `Codex/AGENT.md`, the prior IG-ROW-013 / IG-TEXT-014 / IG-TEXT-015 work orders, the current adapter, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `IG-VER-016` / `working` before beginning. Read the assigned `opencode/archive/WORK_ORDER.md`, `opencode/archive/AGENT.md`, the prior IG-ROW-013 / IG-TEXT-014 / IG-TEXT-015 work orders, the current adapter, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated.
 - Bumped labels only: parser `instagram-preview-4-text-rows` -> `instagram-preview-5-selected-rows`, inventory `inventory-only-1` -> `inventory-only-2`, action rows `action-rows-1` -> `action-rows-2`, and text rows `text-rows-1` -> `text-rows-2`. The same constants already flow through selected manifest entries, outcomes, summary, and reconciliation, so no output-layout or propagation rewrite was needed.
 - Updated only focused assertions that pinned old strings. Added checks that summary, manifest, reconciliation, and each attempted outcome use the current parser version, selected manifest entries use the current inventory policy, reconciliation policy references use current action/text policies, and attempted outcomes use the action policy for action categories and the text policy for profile/comment categories.
 - Version IDs changed because observable output semantics changed across selected inventory, action-row, and text-row work. Earlier private output remains an earlier version of the preview, not corrupted data; this task neither rewrote it nor claimed any migration.
@@ -856,7 +856,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `Q-IG-014` / `working` before beginning. Read `Codex/QUEUE.md`, `Codex/WORK_ORDER.md`, `opencode/README.md`, the current Instagram adapter, CLI, both focused Instagram row test modules, and the message/text decisions plus recorded aggregates in `Codex/INSTAGRAM_IMPORT_PLAN.md`. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `Q-IG-014` / `working` before beginning. Read `opencode/archive/QUEUE.md`, `opencode/archive/WORK_ORDER.md`, `opencode/README.md`, the current Instagram adapter, CLI, both focused Instagram row test modules, and the message/text decisions plus recorded aggregates in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`. No `Data/` path was accessed or enumerated.
 - Created `opencode/INSTAGRAM_MESSAGE_ROW_SCALING_AUDIT.md`. It cites current code and plan lines while describing current message handling, memory and output-staging risks, row/file bounds, source-key instability, redaction constraints, share-role handling, provisional sender identity, and coverage-claim risk.
 - The audit uses only recorded aggregate figures from the plan (161 message parts, 4,911 owner-candidate messages of at least 30 characters, about 300 of at least 80, 557 nonempty comments, and the earlier 17,023-line action outcome run). It does not re-measure or infer a total message population.
 - Suggested bounded approaches for Codex to decide: incremental private JSONL staging, explicit per-file/total row caps with redacted overflow outcomes, preview-only key candidates, fixed sender-status codes, separate payload roles, focused synthetic cases, and a new version label if message rows are later implemented. No implementation or product decision was made.
@@ -876,11 +876,11 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `IG-COM-017` / `working` before beginning. Read the assigned `Codex/WORK_ORDER.md`, `Codex/AGENT.md`, `Codex/QUEUE.md`, text-row decision 5 and the scoped v5 real-export note in `Codex/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated; the five observed shapes were used only as approved evidence, not copied.
+- Set `opencode/HANDOFF.json` to `IG-COM-017` / `working` before beginning. Read the assigned `opencode/archive/WORK_ORDER.md`, `opencode/archive/AGENT.md`, `opencode/archive/QUEUE.md`, text-row decision 5 and the scoped v5 real-export note in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, the current adapter, and both focused Instagram row test modules. No `Data/` path was accessed or enumerated; the five observed shapes were used only as approved evidence, not copied.
 - Comment rows with dict `string_map_data` and string `Comment.value` remain eligible, including empty text with `empty_text`. Absent or non-string comment text now stays eligible as an event-only comment when `Time` or `Media Owner` exists, using `missing_comment_text` or `invalid_comment_text` warnings, no `comment_content_unreviewed` role, and no text candidate. A row with no string comment and no evidence field fails with `missing_comment_evidence`. Invalid `Time.timestamp` remains a separate `unknown_time` warning; no date or media target is invented.
 - Added summary counters for `missing_comment_text`, `invalid_comment_text`, `missing_comment_evidence`, and kept `empty_text`/`invalid_time`; comment status is `partial` for any of those or malformed rows. `comment_event_candidates` counts all eligible comment rows; `comment_text_candidates` counts only eligible nonempty string rows. Warning totals remain derived from emitted outcomes and are asserted against outcomes in the new focused case.
 - Bumped parser version to `instagram-preview-6-comment-evidence` and text-row policy to `text-rows-3`. Inventory policy `inventory-only-2` and action policy `action-rows-2` were unchanged; manifest inventory phase, `selected_rows_partial`, seven private output files, no completion marker, and messages-unevaluated boundary were preserved.
-- No message rows, durable text, PostgreSQL writes, media fetch, network, `Codex/` edit, fixture-byte edit, or architecture/product decision was added.
+- No message rows, durable text, PostgreSQL writes, media fetch, network, `opencode/archive/` edit, fixture-byte edit, or architecture/product decision was added.
 
 ### Checks
 
@@ -899,8 +899,8 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Confirmed `Codex/WORK_ORDER.md` marks `IG-COM-017` completed and reviewed, and `Codex/QUEUE.md` lists `Q-IG-015` next. Set `opencode/HANDOFF.json` to `Q-IG-015` / `working` before beginning. No `Data/` path was accessed or enumerated.
-- Reviewed the current CLI writer, `preview_export` seven-item return shape, outcome append sites, reconciliation counter derivation, focused action/text tests, and the message-row scaling decision at `Codex/INSTAGRAM_IMPORT_PLAN.md:135-139`.
+- Confirmed `opencode/archive/WORK_ORDER.md` marks `IG-COM-017` completed and reviewed, and `opencode/archive/QUEUE.md` lists `Q-IG-015` next. Set `opencode/HANDOFF.json` to `Q-IG-015` / `working` before beginning. No `Data/` path was accessed or enumerated.
+- Reviewed the current CLI writer, `preview_export` seven-item return shape, outcome append sites, reconciliation counter derivation, focused action/text tests, and the message-row scaling decision at `opencode/archive/INSTAGRAM_IMPORT_PLAN.md:135-139`.
 - Created `opencode/INSTAGRAM_OUTCOME_STREAMING_REVIEW.md`. It proposes an optional outcome sink: the CLI streams redacted JSONL directly to a private temporary file, the sink maintains warning/outcome counts and cap counters incrementally, and a default in-memory list sink preserves the current adapter return contract for small synthetic tests.
 - The review specifies 25,000 message rows per part and 250,000 emitted outcome lines per preview, fail-closed `row_limit_reached` handling, cleanup on parse/row-limit/staging failure, and no replacement of previous outputs on failure. It keeps the seven output files and no completion marker, and identifies sequential `os.replace` as the still-open non-atomic window.
 - The review also notes that outcome streaming alone does not bound the current `message_times` list or the saved-library/collection payloads; message-time aggregation is called out as a separate prerequisite before real message-row outcomes.
@@ -920,7 +920,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Set `opencode/HANDOFF.json` to `IG-STREAM-018` / `working` before beginning. Read the current work order, backlog task 1, `Codex/AGENT.md`, the message-row scaling decision, the outcome streaming review, the adapter/CLI, and focused tests. No `Data/` path was accessed or enumerated.
+- Set `opencode/HANDOFF.json` to `IG-STREAM-018` / `working` before beginning. Read the current work order, backlog task 1, `opencode/archive/AGENT.md`, the message-row scaling decision, the outcome streaming review, the adapter/CLI, and focused tests. No `Data/` path was accessed or enumerated.
 - Added `backend/src/littleinfinity/ingestion/adapters/instagram_outcome_sink.py` with a counting base sink, in-memory list sink, file sink, discard sink, and `RowLimitExceeded`. Each emitted record is already redacted by the existing outcome helpers; counters update incrementally from the same emitted record. Defaults are 25,000 message rows per part and 250,000 emitted selected-row outcomes per preview.
 - Extended `preview_export` with optional sink and test-injectable limit parameters. The seven-item return shape is preserved: default callers get the in-memory outcome list; sink callers receive an empty list while counters come from the sink. Message rows are still unevaluated; the adapter only counts raw rows per part to enforce the cap.
 - Refactored `scripts/instagram_export_preview.py` to validate the destination before creating a private temporary JSONL file, stream outcomes directly to that file, stage the other six outputs as before, and replace seven targets only after parse and staging succeed. The old full JSONL string builder is gone. No private directory uses a discard/counting sink and writes no output files.
@@ -944,7 +944,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` (now `IG-MSG-019`) using file read, confirmed assignment to backlog task 2. Set `opencode/HANDOFF.json` to `IG-MSG-019` / `working` before edits. No `Data/` path accessed.
+- Re-read `opencode/archive/WORK_ORDER.md` (now `IG-MSG-019`) using file read, confirmed assignment to backlog task 2. Set `opencode/HANDOFF.json` to `IG-MSG-019` / `working` before edits. No `Data/` path accessed.
 - Added `MESSAGE_ROWS_POLICY_VERSION="message-rows-1"`, parser `instagram-preview-8-message-rows`, and message outcome helper in adapter. Emitted one top-level outcome per message array item (`messages/<index>`), used existing sink/caps, batch-local keys, and split message ledger/candidates into reconciliation.
 - Message roles: `sender_status` `owner_candidate|other_sender|unknown_sender` from current profile candidate only; raw sender/name never in outcomes. Payload roles `message_content_unreviewed`, `shared_content`, `media_ref`, `empty_text` (source-level). Time `known|unknown` with `unknown_time` warning when invalid/missing. `message_times` replaced by constant-memory min/max.
 - File/unreadable/wrong-root (`messages` not a list) message parts now emit `unavailable_file` outcomes, set message category unavailable, null message ledger in reconciliation, mark report incomplete, and add fixed diagnostics codes. Aggregate message counts remain for available parts only.
@@ -966,12 +966,12 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `Codex/WORK_ORDER.md` and `Codex/WORK_ORDERS/IG-MSG-019.md` from disk, confirmed the review correction, and set `opencode/HANDOFF.json` to `IG-MSG-019-FIX` / `working` before edits. No `Data/` path was accessed or enumerated.
+- Re-read `opencode/archive/WORK_ORDER.md` and `opencode/archive/WORK_ORDERS/IG-MSG-019.md` from disk, confirmed the review correction, and set `opencode/HANDOFF.json` to `IG-MSG-019-FIX` / `working` before edits. No `Data/` path was accessed or enumerated.
 - Restored the established message summary keys `first_utc` and `last_utc`. Added `_utc_instant` and `_render_utc`; constant-memory min/max compares aware `datetime` values, so a whole-second timestamp and a millisecond timestamp inside the same second order correctly while rendered values keep millisecond precision.
 - Changed `message_event_candidates` to count eligible valid message objects from the message ledger, excluding malformed non-object rows. The top-level row ledger still counts every array item and remains balanced.
 - A known sender is now `unknown_sender` with an `unknown_sender` warning when no usable profile owner candidate exists; it is no longer reported as `other_sender` without a comparison basis. No name or text is emitted.
 - Bumped parser to `instagram-preview-9-message-fix` and message-row policy to `message-rows-2`; inventory, action, text, and writer policy versions are unchanged.
-- Added synthetic tests for both window keys, reversed same-second seconds/millisecond ordering, malformed row versus event-candidate count, known sender without a profile owner candidate, version propagation, and CLI/outcome redaction. No fixture bytes, `Codex/` file, or `Docs/` file was changed.
+- Added synthetic tests for both window keys, reversed same-second seconds/millisecond ordering, malformed row versus event-candidate count, known sender without a profile owner candidate, version propagation, and CLI/outcome redaction. No fixture bytes, `opencode/archive/` file, or `Docs/` file was changed.
 
 ### Checks
 
@@ -983,7 +983,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ### Final handoff
 
 - Changed paths: `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`, `tests/unit/test_instagram_message_rows.py`, this `opencode/WORK_LOG.md` entry, and `opencode/HANDOFF.json`.
-- Corrected contract is documented here; no `Codex/` or `Docs/` file was found stating the prior `earliest_utc` / `latest_utc` keys or the old event-candidate interpretation.
+- Corrected contract is documented here; no `opencode/archive/` or `Docs/` file was found stating the prior `earliest_utc` / `latest_utc` keys or the old event-candidate interpretation.
 - Architecture/product question: none identified.
 - Next: stop for Codex review before `IG-MSG-020`.
 
@@ -991,7 +991,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Progress
 
-- Re-read `AGENTS.md`, `Codex/AGENT.md`, `Codex/COORDINATION.md`, `Codex/TASK_BACKLOG.md`, and `Codex/WORK_ORDER.md` from disk after Rohan changed the collaboration policy. OpenCode may now continue unblocked backlog work without waiting for Codex assignment or review; Codex reviews asynchronously and corrections take priority at the next safe stopping point.
+- Re-read `AGENTS.md`, `opencode/archive/AGENT.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/TASK_BACKLOG.md`, and `opencode/archive/WORK_ORDER.md` from disk after Rohan changed the collaboration policy. OpenCode may now continue unblocked backlog work without waiting for Codex assignment or review; Codex reviews asynchronously and corrections take priority at the next safe stopping point.
 - Updated `opencode/README.md`: it now records the current handoff protocol, focused-check expectation, and the in-progress preview-adapter status instead of the stale "no application code" status.
 - Chose backlog task 3, `IG-MSG-020`, because the `IG-MSG-019-FIX` correction is handed off and task 3 is the first unblocked incomplete item in dependency order. Scope: harden message-row edge coverage and fail-closed limits using split parts, repeated payloads, share-only/media-only rows, missing sender/time, wrong root, and row-cap overflow; prove exact selectors, status codes, limits, and no owner-confirmed claim with synthetic data only.
 
@@ -1115,7 +1115,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ### Selection
 
-- Re-read `Codex/WORK_ORDER.md`, `Codex/COORDINATION.md`, `Codex/TASK_BACKLOG.md`, `Codex/R1A_TASK_SPECS.md`, `Docs/DATA_AND_RETENTION.md`, the current domain records/time code, and the synthetic canonical fixtures.
+- Re-read `opencode/archive/WORK_ORDER.md`, `opencode/archive/COORDINATION.md`, `opencode/archive/TASK_BACKLOG.md`, `opencode/archive/R1A_TASK_SPECS.md`, `Docs/DATA_AND_RETENTION.md`, the current domain records/time code, and the synthetic canonical fixtures.
 - Chose backlog task 7, `IG-CONTRACT-024`, because `IG-BUNDLE-023` is handed off and task 7 is the next planned package. The dependency on 6 is for final source mapping; this contract prototype uses synthetic fixtures only and does not implement the durable adapter.
 - Scope: add v2 typed event and collection candidates, preserve v1 compatibility, add millisecond/unknown time and text/media/post fields, and prove action types cannot masquerade as `message_sent`.
 
@@ -1148,7 +1148,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 ## 2026-12-04 - PLAT-001 scaffold/start (after IG-CONTRACT-024-C1 handoff)
 
 ### Selection
-- Finished IG-CONTRACT-024-C1 (ready_for_review in HANDOFF). Chose PLAT-001 (backlog/foundation scaffold) because it is the next useful unblocked foundation step per Codex/WORK_ORDER guidance and Rohan authorization allows ordinary local toolchain/dependency setup.
+- Finished IG-CONTRACT-024-C1 (ready_for_review in HANDOFF). Chose PLAT-001 (backlog/foundation scaffold) because it is the next useful unblocked foundation step per opencode/archive/WORK_ORDER guidance and Rohan authorization allows ordinary local toolchain/dependency setup.
 
 ### Current env observed (local)
 - Python: 3.12.10 (repo has backend/src/littleinfinity/* and tests/scripts; no backend/pyproject.toml, no apps/web app scaffold beyond preview, no backend/migrations, no deploy/compose files at repo root level for app stack).
@@ -1272,7 +1272,7 @@ Result: final run `Ran 2 tests in 4.815s` / `OK`; both focused integration tests
 
 ## 2026-12-05 - JOBS-001 (working) - started durable jobs scaffold
 - Set opencode/HANDOFF.json to JOBS-001 / working (no Codex assignment/review required).
-- Goal (from Codex/R1A_TASK_SPECS.md §11): scaffold jobs/ package, worker entrypoint stub, and PostgreSQL jobs table migration per brief (lease/idempotency/checkpoint/cancel/error fields). Build on IG-DB-025 scaffold; no real DB wiring run yet (Alembic online still scaffolded).
+- Goal (from opencode/archive/R1A_TASK_SPECS.md §11): scaffold jobs/ package, worker entrypoint stub, and PostgreSQL jobs table migration per brief (lease/idempotency/checkpoint/cancel/error fields). Build on IG-DB-025 scaffold; no real DB wiring run yet (Alembic online still scaffolded).
 - Boundaries honored: no personal Data/ inspected/copied to Git; synthetic only; no external AI/cloud/network processing of personal content; no real vault import/archive deletion; no branch/commit/push. Ordinary local toolchain/deps/migrations allowed.
 
 ## 2026-12-05 - JOBS-001 scaffold created (working -> ready_for_review prep)
@@ -1541,7 +1541,7 @@ If unavailable, do not claim the DB gate passed.
 - Gaps: migration not applied/validated on isolated Postgres; DB gate still unclaimed.
 
 ## 2026-12-06 - Session continuation (no working task)
-- Read AGENTS.md, Codex/WORK_ORDER.md, Codex/TASK_BACKLOG.md, opencode/HANDOFF.json. No task was marked working; latest ready: CORE-DB-JOBS-C1-HEALTH-PING-IMPL-001.
+- Read AGENTS.md, opencode/archive/WORK_ORDER.md, opencode/archive/TASK_BACKLOG.md, opencode/HANDOFF.json. No task was marked working; latest ready: CORE-DB-JOBS-C1-HEALTH-PING-IMPL-001.
 - CORE-DB-JOBS-C1 remains prioritized: DB gate unclaimed (no isolated Postgres validation executed). Minimal worker.run_once + jobs.health_ping handler+migration+tests exist (synthetic SQLite). POST /api/v1/jobs still 503 by design (no fake completion).
 - No personal data processed; boundaries unchanged.
 
@@ -1564,7 +1564,7 @@ If unavailable, do not claim the DB gate passed.
 - If you want progress now, choose: (a) paste Postgres runbook results, (b) authorize enabling jobs.health_ping in API (+tests), or (c) ask for another non-DB doc/test task. Otherwise I will not claim progress and will stop after recording this.
 
 ## 2026-12-06 - Idle-checkpoint (no working task; awaiting explicit user direction)
-- Re-read AGENTS.md, Codex/WORK_ORDER.md, Codex/TASK_BACKLOG.md, opencode/HANDOFF.json. No task working.
+- Re-read AGENTS.md, opencode/archive/WORK_ORDER.md, opencode/archive/TASK_BACKLOG.md, opencode/HANDOFF.json. No task working.
 - CORE-DB-JOBS-C1 correction remains top priority; DB gate unclaimed due to unavailable isolated Postgres/Alembic execution in this session (documented). No fake completion restored. No API enablement for jobs.health_ping performed without explicit authorization.
 - No other in-scope, non-duplicative code change is unambiguously safe without user choice; boundary recorded below.
 
@@ -1616,7 +1616,7 @@ If unavailable, do not claim the DB gate passed.
 - Added duplicate-registration test to tests.unit.test_jobs_registry_guard (2 passed). No runtime changes.
 
 ## 2026-12-09 - OC-HOUSEKEEPING-001 (working)
-- No task was working. Followed Codex/WORK_ORDER.md housekeeping: removed duplicate IG-CONTRACT-024-C1 work-log block and refreshed opencode/README.md current-status summary (CORE-DB-JOBS-C1 top priority; DB gate unclaimed).
+- No task was working. Followed opencode/archive/WORK_ORDER.md housekeeping: removed duplicate IG-CONTRACT-024-C1 work-log block and refreshed opencode/README.md current-status summary (CORE-DB-JOBS-C1 top priority; DB gate unclaimed).
 
 ## 2026-12-09 - OC-CORE-DB-JOBS-C1-WORKER-GUARD-001 (working)
 - Continued CORE-DB-JOBS-C1 (safe non-DB slice; PostgreSQL gate unavailable this session: docker daemon not running, no psql, uv not on PATH). Added worker guards: do not execute cancel-requested jobs; mark retryable exhaustion as failed when attempts >= max_attempts.
@@ -1776,7 +1776,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Retryable fallback now stores the safe `retry` code instead of persisting unknown codes; strengthened synthetic boundary coverage (`tests/unit/test_worker_attempt_boundary.py`) and stale no-token regression (`tests/unit/test_no_token_stale_snapshot.py`), refreshed affected service-edge expectations.
 - Checks: targeted jobs/boundary `17 passed`; full `tests/unit` => `299 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir (default workspace temp path is ACL-restricted on this machine).
 - Pushed `origin/main` through `1a6355d` (`b367b5d` fencing/effects guard, `a13d3ca` retained-documents foundation, `1a6355d` stale no-token transitions).
-- Not claimed: disposable Postgres re-gate/concurrency proofs; broader redaction audit. No real `Data/` accessed; `Codex/` left untouched.
+- Not claimed: disposable Postgres re-gate/concurrency proofs; broader redaction audit. No real `Data/` accessed; `opencode/archive/` left untouched.
 
 ## 2026-12-13 - OC-NOTION-CSV-001 table-candidate adapter (ready_for_review)
 - Added `ingestion/adapters/notion_csv.py`: lossless positional CSV candidates with duplicate headers, ragged/empty rows, Unicode and source selectors preserved; no padding, dedupe, date/completion inference or title-based identity.
@@ -1794,11 +1794,11 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OpenCode workspace housekeeping
 - Rewrote `opencode/README.md`: removed the stale append-only task dump, corrected the 2026-12-12/13 job, CSV and estimator status, and recorded that `HANDOFF.json` is the authoritative current task.
 - Confirmed no duplicate `IG-CONTRACT-024-C1` work-log entry remains (the earlier removal note is the only relevant reference).
-- Rule update now matches `AGENTS.md`: OpenCode may choose useful work and record the reason, while `Codex/` remains read-only.
+- Rule update now matches `AGENTS.md`: OpenCode may choose useful work and record the reason, while `opencode/archive/` remains read-only.
 
 ## 2026-12-13 - Verification: web library, concurrent architecture commits, HEAD suite
 - Independently verified the committed `OC-DOC-UI-001` web app at `7e89c27`: `npm run typecheck` passed, `npm test` 6 passed, `npm run build` passed, and `npm run test:e2e` 2 passed after installing Playwright chromium and using `LI_E2E_PORT=5199` (5173 was already occupied by another server).
-- Concurrent commits `58ae820..7e89c27` (identity/incremental processing, typed document APIs, durable import worker, attributed ChatGPT branches + workload estimate, bounded MCP proof, owner web app) were locally pending; name-only sensitive-path check showed no `Data/`, `Codex/`, environment or personal-export files, and they were pushed to `origin/main`.
+- Concurrent commits `58ae820..7e89c27` (identity/incremental processing, typed document APIs, durable import worker, attributed ChatGPT branches + workload estimate, bounded MCP proof, owner web app) were locally pending; name-only sensitive-path check showed no `Data/`, `opencode/archive/`, environment or personal-export files, and they were pushed to `origin/main`.
 - At the new HEAD (with another actor's in-progress uncommitted edits present), full `tests/unit` passed: `317 passed, 2 skipped, 16 subtests`; focused recheck of my CSV, capacity, attempt-boundary, jobs-service and redaction slices passed 32 tests.
 - Left untracked/in-progress work untouched: personal-export scripts/status docs, Codex handoff docs, identity/lexical/statements modules and their tests.
 
@@ -1813,20 +1813,20 @@ o_handler (worker return + stored error code) and updated tests.
 - Added synthetic `tests/fixtures/synthetic/canonical_bundle_v3.json` where a Notion document, a phone measurement row and an Instagram event coexist, plus `tests/unit/test_canonical_v3_records.py` (mismatch, unknown field, window, version, role and v2-rejection cases).
 - Updated `Docs/DATA_AND_RETENTION.md` and `Docs/DURABLE_IMPORT_CONTRACT.md`. No persistence, CSV typed import or measurement aggregation was added.
 - Checks: focused canonical suites `49 passed`; full `tests/unit` at HEAD `63b5ac8` => `335 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir.
-- Left untouched: another actor's uncommitted API/capacity/web edits and `Codex/`. No real `Data/` accessed.
+- Left untouched: another actor's uncommitted API/capacity/web edits and `opencode/archive/`. No real `Data/` accessed.
 ## 2026-12-13 - OC-CANONICAL-V3-001-FOLLOWUP window/number validation (ready_for_review)
 - Addressed Codex review feedback: known measurement windows are ordered by parsed values, not strings. Dates compare as dates, explicit-offset instants compare as UTC-normalized instants, and same-day/zero-duration windows remain valid.
 - Reversed dates/instants are rejected; mixed date/instant or offset/naive bounds are rejected as incompatible instead of being guessed; unknown bounds stay unordered and original source values are preserved.
 - Hills: `_require_finite_number` now converts an oversized-integer `OverflowError` into a bounded validation error without coercing the source value; NaN, infinities and booleans remain rejected. Finite floats still pass.
 - Added synthetic coverage for same-day, forward, reversed-date, reversed-instant, offset-string-order, incompatible-bound, NaN/inf/bool and 10**1000 cases. Updated the v3 docs.
 - Checks: canonical suites `56 passed, 4 subtests`; full `tests/unit` => `344 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
-- Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity edits. No real `Data/` accessed.
+- Left untouched: another actor's uncommitted opencode/archive/web/API/knowledge/capacity edits. No real `Data/` accessed.
 
 ## 2026-12-13 - OC-CANONICAL-V3-002 source-task fixture and public example (ready_for_review)
 - Extended the synthetic v3 bundle with a source-task table row: task/status/due text is preserved as ordered cells with no completion, date or page-identity inference, and unknown observed time remains explicit.
 - Added `contracts/examples/canonical_bundle_v3.json` as the public synthetic example and a test that keeps it identical to the test fixture and round-trippable.
 - Checks: v3 suite `23 passed, 4 subtests`; full `tests/unit` => `346 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
-- Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity/intake edits. No real `Data/` accessed.
+- Left untouched: another actor's uncommitted opencode/archive/web/API/knowledge/capacity/intake edits. No real `Data/` accessed.
 
 ## 2026-12-13 - OC-CORE-DB-JOBS-C1-PG-VERIFY-001 isolated PostgreSQL gate (ready_for_review)
 - Detected root's verified PostgreSQL18.7 binaries on loopback port 55433. Created a separate database `li_opencode_jobs_gate_20261213` with `LI_ALLOW_DESTRUCTIVE_DB_TESTS=1`; root's `li_release_test_20261213` was not touched.
@@ -1928,3 +1928,10 @@ o_handler (worker return + stored error code) and updated tests.
 - Fixed `scripts/run_jobs_postgres_gate.ps1` to prefer `backend/.venv` Python (or `LI_PYTHON`), set both `LI_TEST_DATABASE_URL` and `LI_DATABASE_URL`, use absolute repo paths, and run the concurrency race test alongside the gate.
 - Executed it against a separate PostgreSQL18 database: **6 passed** (5 gate + 1 concurrency) in 2m20s. Dropped the database; root's `li_release_test_20261213` remained untouched.
 - Documented the script alternative in the PostgreSQL runbook. No application code changed.
+
+## 2026-12-13 - OC-MERGE-CODEX-001 single-agent takeover (ready_for_review)
+- Retired Codex as a separate role per Rohan's instruction. Moved all 25 former `Codex/` files and `WORK_ORDERS/` into `opencode/archive/`, added an archive README marking them historical, and removed the old directory.
+- Rewrote `AGENTS.md` around OpenCode as the single engineering owner, merging durable source-neutral, architecture, code-standard, verification and data-boundary rules. Updated `opencode/README.md`, `PROJECT_UNDERSTANDING.md`, the continuation prompt, active Doc references, and added a 2026-12-13 retirement decision to `Docs/DECISIONS.md`.
+- Finished the pending replay/freshness work carried over from Codex: committed-unit replay verification, account-lock flushing, fresh cursor/identity-policy reads, and the capacity eligible-role count correction. Added the three new regression modules.
+- Checks: SQLite freshness/replay **14 passed, 14 skipped**; PostgreSQL **28 passed**; broader replay/freshness/import/retrieval run **64 passed, 2 skipped**. Active and archived Markdown link checks found no broken relative links. No `Data/` access.
+- Not rerun: the full PostgreSQL suite after the merge. The last recorded pre-retirement full run was **502 tests and 23 subtests, 7 expected skips**.

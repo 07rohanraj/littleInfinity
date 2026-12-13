@@ -7,7 +7,7 @@ Status: Historical 2026-11-27 proposal. The current task order and acceptance ga
 
 Completed in the planning phase: specification review; related-project research; recommended scope, storage/retention, architecture, stack, interfaces, cost controls, and delivery sequence; evidence sources documented.
 
-This section records the state on 2026-11-27. Since then, Codex inspected the authorized Instagram export for preview design and OpenCode built synthetic preview code. Current progress is in [Where we are](WHERE_WE_ARE.md). Runtime/dependency installation, durable vault import, measured product quality and performance remain pending.
+This section records the state on 2026-11-27. Since then, the previous agent inspected the authorized Instagram export for preview design and OpenCode built synthetic preview code. Current progress is in [Where we are](WHERE_WE_ARE.md). Runtime/dependency installation, durable vault import, measured product quality and performance remain pending.
 
 ## Build sequence
 

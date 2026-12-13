@@ -5,7 +5,7 @@
 
 ## Direction
 
-Read the text-row decisions in `Codex/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_TEXT_ROW_POLICY_PROPOSAL.md`, `opencode/INSTAGRAM_TEXT_EVIDENCE_RETENTION_BRIEF.md`, and the current Instagram adapter/CLI/tests. Extend the read-only preview to profile, post-comment, and reel-comment rows. **Do not implement message rows or durable text evidence in this slice.** No `Data/` access.
+Read the text-row decisions in `opencode/archive/INSTAGRAM_IMPORT_PLAN.md`, `opencode/INSTAGRAM_TEXT_ROW_POLICY_PROPOSAL.md`, `opencode/INSTAGRAM_TEXT_EVIDENCE_RETENTION_BRIEF.md`, and the current Instagram adapter/CLI/tests. Extend the read-only preview to profile, post-comment, and reel-comment rows. **Do not implement message rows or durable text evidence in this slice.** No `Data/` access.
 
 ## Implementation contract
 

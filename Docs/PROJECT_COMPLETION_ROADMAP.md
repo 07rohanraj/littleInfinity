@@ -2,7 +2,7 @@
 
 **Status checked:** 10 December 2026. **Purpose:** one ordered, checkable path from the current prototype to the planned releases. This is a delivery tracker, not permission to inspect `Data/`, import personal exports, use a cloud provider, delete an archive, or publish the app.
 
-Read this with the [master plan](PROJECT_MASTER_PLAN.md), [56-package backlog](../Codex/TASK_BACKLOG.md), [R1a briefs](../Codex/R1A_TASK_SPECS.md), [R1b–R4 briefs](../Codex/R1B_R4_TASK_SPECS.md), [feature handoff](FEATURE_ARCHITECTURE_HANDOFF.md), and [SDLC gates](SDLC_PLAYBOOK.md). The package IDs below retain those documents' scope and dependencies. OpenCode may split or reorder a package for a useful independent slice, record why in `opencode/WORK_LOG.md`, and continue without waiting for Codex assignment or review. A checked box here requires evidence and acceptance, not merely a handoff flag.
+Read this with the [master plan](PROJECT_MASTER_PLAN.md), [56-package backlog](../opencode/archive/TASK_BACKLOG.md), [R1a briefs](../opencode/archive/R1A_TASK_SPECS.md), [R1b–R4 briefs](../opencode/archive/R1B_R4_TASK_SPECS.md), [feature handoff](FEATURE_ARCHITECTURE_HANDOFF.md), and [SDLC gates](SDLC_PLAYBOOK.md). The package IDs below retain those documents' scope and dependencies. OpenCode may split or reorder a package for a useful independent slice, record why in `opencode/WORK_LOG.md`, and continue without a separate agent assignment or review gate. A checked box here requires evidence and acceptance, not merely a handoff flag.
 
 ## Audit: what exists and what remains
 

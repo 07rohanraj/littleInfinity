@@ -4,6 +4,12 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 ## Confirmed
 
+### 2026-12-13 - Retire Codex and consolidate engineering under OpenCode
+
+**Decision from Rohan:** Codex is retired as a separate agent. OpenCode owns engineering implementation, task selection, self-review, and agent notes under `opencode/`. Former Codex planning, work orders, reviews, and handoffs moved to `opencode/archive/` as historical context; they are not a separate queue or acceptance gate. Rohan remains the final authority on product, privacy, and release choices.
+
+**Scope:** This changes the agent workflow only. It does not authorize real-data import, cloud processing, spending, public deployment, source-archive deletion, Git-history changes, or a broader retained-data category.
+
 ### 2026-12-09 — Generated interpretations are usable without per-item confirmation
 
 **Decision from Rohan:** AI answers and interpretations may be used when shown; Rohan does not have to confirm each one first. If Rohan rejects an interpretation, the application must reconsider any saved insight, link, goal or other conclusion that depended on it. Preserve the difference between source evidence and generated interpretation, and show the latter's provenance and uncertainty. Rejection changes derived conclusions, not the original source record.
@@ -14,7 +20,7 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 ### 2026-12-03 — OpenCode may choose work and set up local development tools
 
-**Decision from Rohan:** OpenCode may take work directly from Rohan, the project plans, or its own judgment. Codex supplies architecture ideas, task briefs and review feedback; Codex assignment or acceptance is not required before OpenCode starts or continues useful work. A blocked task does not make the entire project idle.
+**Decision from Rohan:** OpenCode may take work directly from Rohan, the project plans, or its own judgment. OpenCode does not wait for a separate agent assignment or acceptance. A blocked task does not make the entire project idle. (Codex was retired on 2026-12-13; see the entry above.)
 
 **Development authority:** Ordinary local toolchain and dependency setup needed for the project is authorized, including compatible Python/Node/uv tools, lockfiles, and isolated synthetic database checks. Prefer user-scoped, reversible setup and follow platform approval requirements. OpenCode records what it changed and verified.
 
@@ -70,7 +76,7 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 ### 2026-12-03 — Use one architecture and SDLC blueprint for synthetic development
 
-**Decision:** Under Rohan's delegated technical-lead direction, Codex will use the modular-monolith boundaries and staged delivery gates in the [master plan](PROJECT_MASTER_PLAN.md), with the [SDLC playbook](SDLC_PLAYBOOK.md) for work specification, verification and review. The original Instagram task IDs remain, with explicit platform, security, worker, privacy, backup, second-source, insight and release packages added to the backlog.
+**Decision:** Under Rohan's delegated technical-lead direction, the engineering agent will use the modular-monolith boundaries and staged delivery gates in the [master plan](PROJECT_MASTER_PLAN.md), with the [SDLC playbook](SDLC_PLAYBOOK.md) for work specification, verification and review. The original Instagram task IDs remain, with explicit platform, security, worker, privacy, backup, second-source, insight and release packages added to the backlog.
 
 **Qualification:** This is a technical implementation direction for planning and synthetic work. It does not settle Rohan's choices about retained personal fields, remote access, external AI, spending, real import, deployment or archive deletion; the broader proposal below remains pending on those points. Runtime versions and export mappings need validation before release.
 
@@ -80,13 +86,13 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 **Decision from Rohan:** Use PostgreSQL as the application's durable database. Offer one modular import experience: upload a supported export or select a read-only local folder, detect the source from its structure, then hand it to a separate source adapter. ZIP is the first upload container, not an Instagram-only feature. All adapters map into the same versioned canonical records and shared import pipeline; no source gets its own database.
 
-**Architecture consequence:** Shared intake owns validation, private staging and adapter dispatch. Instagram, Google, Notion and later adapters own only their source layouts and candidate mappings. Uploading starts a preview, not an automatic vault import. Unrecognized or ambiguous formats require review. The [master plan](PROJECT_MASTER_PLAN.md), [stack map](ARCHITECTURE_AND_STACK.md) and [intake task](../Codex/TASK_BACKLOG.md) carry the implementation contract.
+**Architecture consequence:** Shared intake owns validation, private staging and adapter dispatch. Instagram, Google, Notion and later adapters own only their source layouts and candidate mappings. Uploading starts a preview, not an automatic vault import. Unrecognized or ambiguous formats require review. The [master plan](PROJECT_MASTER_PLAN.md), [stack map](ARCHITECTURE_AND_STACK.md) and [intake task](../opencode/archive/TASK_BACKLOG.md) carry the implementation contract.
 
 **Scope:** This confirms the database family and modular import design. It does not authorize importing a real archive, retaining a new personal-data category, cloud processing, archive deletion or deployment. The exact database/package versions and upload limits still require compatibility and capacity checks.
 
 ### 2026-12-03 — Adopt external engineering patterns selectively
 
-**Decision from Rohan's direction and Codex's comparison:** Use the [FastAPI Full Stack Template](https://github.com/fastapi/full-stack-fastapi-template) as the main code-structure and quality reference, and [HPI](https://github.com/karlicoss/HPI) as the source-adapter organization reference. The [reference code standard](REFERENCE_CODE_STANDARD.md) defines the adapted conventions and license path. Timelinize remains a product/import behavior reference only.
+**Decision from Rohan's direction and the earlier technical comparison:** Use the [FastAPI Full Stack Template](https://github.com/fastapi/full-stack-fastapi-template) as the main code-structure and quality reference, and [HPI](https://github.com/karlicoss/HPI) as the source-adapter organization reference. The [reference code standard](REFERENCE_CODE_STANDARD.md) defines the adapted conventions and license path. Timelinize remains a product/import behavior reference only.
 
 **Reason and boundary:** The FastAPI template closely matches our API, React/TypeScript, PostgreSQL, generated-client, testing and Compose needs. Its current Python 3.14, SQLModel, Bun and hosted-app choices do not match our selected Python 3.13, SQLAlchemy, npm and one-owner local privacy model. We will pin and inspect a revision at scaffold time, adapt only compatible patterns or files with required notices, and keep our domain/adapter/storage boundaries. This does not change the active Instagram preview work order or authorize installation or personal-data import.
 

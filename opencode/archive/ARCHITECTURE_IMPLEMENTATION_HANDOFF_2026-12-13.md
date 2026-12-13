@@ -13,7 +13,7 @@
 - Added ID-only hybrid RRF with provenance-set deduplication and strict semantic embedding-generation checks. It does not create embeddings or apply permissions itself; repositories must supply eligible candidates.
 - Corrected stale attempt-token propagation, live-lease checks, claimed-job missing-token bypass, guarded health-ping effects, cancel-after-completion race, exhausted-job false-idle and allowlisted diagnostic codes. Actual verification results belong in the final evidence section.
 
-The existing [Knowledge Engine design](../Docs/KNOWLEDGE_ENGINE_DESIGN.md) and [durable import design](../Docs/DURABLE_IMPORT_CONTRACT.md) remain sufficient for the next slices. Do not start a second implementation from scratch.
+The existing [Knowledge Engine design](../../Docs/KNOWLEDGE_ENGINE_DESIGN.md) and [durable import design](../../Docs/DURABLE_IMPORT_CONTRACT.md) remain sufficient for the next slices. Do not start a second implementation from scratch.
 
 ## Canonical model review against F01–F11
 
@@ -75,7 +75,7 @@ Acceptance: Hindi/English/code lengths not inferred from bytes; assistant/plain-
 
 Existing hybrid architecture remains lexical + local semantic candidates + RRF + scoped SQL measures + optional evidence-grounded answers. New fusion is one primitive, not completed semantic search. The knowledge design supplies consolidation, evolution, incremental processing, costs and gates; implement KE-0/KE-1 foundations before broad extraction.
 
-Future MCP wraps the same authenticated, bounded read services (`search_evidence`, `get_evidence`, `get_knowledge`, named `get_measure`). No arbitrary SQL, shell/filesystem tools or external mutations. Official capability research uses the [openai-docs skill](<C:/Users/rohan.raj.AXCEND/.codex/skills/.system/openai-docs/SKILL.md>): [ChatGPT MCP guide](https://learn.chatgpt.com/docs/extend/mcp), [custom connections](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), [API guide](https://developers.openai.com/api/docs/guides/tools-connectors-mcp). Current documented surfaces distinguish local desktop/Codex transports from hosted connections and describe Secure MCP Tunnel as an alternative to public exposure. Recheck availability for Rohan's account at implementation time. Local transport still discloses returned text when a hosted model consumes it. No server, tunnel or personal-data disclosure was enabled here.
+Future MCP wraps the same authenticated, bounded read services (`search_evidence`, `get_evidence`, `get_knowledge`, named `get_measure`). No arbitrary SQL, shell/filesystem tools or external mutations. Official capability research uses the openai-docs skill: [ChatGPT MCP guide](https://learn.chatgpt.com/docs/extend/mcp), [custom connections](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), [API guide](https://developers.openai.com/api/docs/guides/tools-connectors-mcp). Current documented surfaces distinguish local desktop/Codex transports from hosted connections and describe Secure MCP Tunnel as an alternative to public exposure. Recheck availability for Rohan's account at implementation time. Local transport still discloses returned text when a hosted model consumes it. No server, tunnel or personal-data disclosure was enabled here.
 
 ## Run and recovery boundaries
 

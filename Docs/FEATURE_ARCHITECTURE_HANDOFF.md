@@ -14,11 +14,11 @@ Rohan prefers deletion to consume little space. Approved text and structured rec
 
 ## 2. Build order and decision authority
 
-The established PostgreSQL and source-neutral modular architecture remain. Codex owns architecture guidance, integration review, consequential contract changes, and acceptance evidence. OpenCode can implement and make routine local design decisions within documented contracts; Codex review is asynchronous feedback, not a work-start gate. Rohan decides which personal information to retain, whether to allow external processing, how to access the app, and when to release or erase data.
+The established PostgreSQL and source-neutral modular architecture remain. OpenCode owns architecture guidance, integration review, consequential contract changes, and acceptance evidence, with Rohan deciding which personal information to retain, whether to allow external processing, how to access the app, and when to release or erase data.
 
 OpenCode should turn each section below into small work items. Before a work item, state the owning module, input and output contract, permission checks, failure result, migration/rollback effect, and one ordinary plus one adverse synthetic case. Where a consequential decision is pending, implement the synthetic, reversible part and leave the dependent real-data behavior disabled. Do not expand a route merely because a backend helper exists. Do not claim a task complete from a handoff flag, SQLite-only test, mock screen, or unverified backup.
 
-The near-term integrated path is: verify PostgreSQL migrations and a truthful worker; persist one small synthetic source with evidence; prove reimport and inbox disconnection; apply privacy controls; complete a saved-library screen; prove backup/restore; add one contrasting source; then compute one narrow cross-source measure. The [current work order](../Codex/WORK_ORDER.md) describes the foundation correction. Use the [backlog](../Codex/TASK_BACKLOG.md) for package IDs and the [SDLC playbook](SDLC_PLAYBOOK.md) for release gates.
+The near-term integrated path is: verify PostgreSQL migrations and a truthful worker; persist one small synthetic source with evidence; prove reimport and inbox disconnection; apply privacy controls; complete a saved-library screen; prove backup/restore; add one contrasting source; then compute one narrow cross-source measure. The [current work order](../opencode/archive/WORK_ORDER.md) describes the foundation correction. Use the [backlog](../opencode/archive/TASK_BACKLOG.md) for package IDs and the [SDLC playbook](SDLC_PLAYBOOK.md) for release gates.
 
 ## 3. Cross-cutting contracts that every feature uses
 
@@ -119,7 +119,7 @@ Measure actual input size, retained-text size, optional media size, vector/index
 
 ## 7. Reviewable handoff to OpenCode
 
-For each completed slice, OpenCode records changed paths; source/policy/schema versions; one normal and one adverse synthetic check; exact commands/results; migration and recovery effect; and user-visible states. Codex compares those claims with the delivered files and the feature contract, then records corrections when evidence warrants. Rohan reviews product usefulness and personal-data decisions. A handoff marked ready for review is not a release acceptance.
+For each completed slice, OpenCode records changed paths; source/policy/schema versions; one normal and one adverse synthetic check; exact commands/results; migration and recovery effect; and user-visible states. OpenCode compares those claims with the delivered files and the feature contract and records corrections when evidence warrants. Rohan reviews product usefulness and personal-data decisions. A handoff marked ready for review is not a release acceptance.
 
 Before a release, require the [SDLC gates](SDLC_PLAYBOOK.md): isolated PostgreSQL migration, real worker transactions, import reconciliation, inbox independence, privacy enforcement, isolated restore and current deletion protection, target-machine resource measurements, a second contrasting authorized source for R1a, and a useful end-to-end owner journey. Later semantic, graph and AI releases repeat those gates with their own adverse reference sets.
 

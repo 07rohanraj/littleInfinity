@@ -9,7 +9,7 @@
 - Adapter: `backend/src/littleinfinity/ingestion/adapters/instagram_json.py`.
 - CLI: `scripts/instagram_export_preview.py`.
 - Focused tests: `tests/unit/test_instagram_action_rows.py`, `tests/unit/test_instagram_text_rows.py`.
-- Scaling decision: `Codex/INSTAGRAM_IMPORT_PLAN.md:135-139`.
+- Scaling decision: `opencode/archive/INSTAGRAM_IMPORT_PLAN.md:135-139`.
 
 ## Current contract and bottleneck
 
@@ -19,7 +19,7 @@
 - The CLI builds a second full copy of every outcome as a JSONL string (`scripts/instagram_export_preview.py:18-22`), then stages all seven private files and replaces them one by one (`scripts/instagram_export_preview.py:25-44`, `scripts/instagram_export_preview.py:69-77`). It prints only the redacted summary (`scripts/instagram_export_preview.py:81`).
 - Focused tests rely on the returned outcome list (`tests/unit/test_instagram_action_rows.py:253`, `tests/unit/test_instagram_text_rows.py:84`) and on the CLI-produced `outcomes.jsonl` file (`tests/unit/test_instagram_action_rows.py:328-355`, `tests/unit/test_instagram_text_rows.py:404-426`).
 - Messages are still explicitly unevaluated (`instagram_json.py:1306`; `tests/unit/test_instagram_text_rows.py:109-133`). Current message parsing keeps counters and a row-proportional `message_times` list (`instagram_json.py:593-659`, especially `instagram_json.py:607` and `instagram_json.py:644`), with part discovery capped at 5,000 (`instagram_json.py:584-586`).
-- Codex's measured decision records 161 message parts, 66,052 message rows, a largest part of 10,000 rows, and a median of 16. It requires streaming redacted outcomes to a private temporary JSONL file, incremental counters, no CLI-path retention of all message outcome dictionaries or a second JSONL string, and caps of 25,000 message rows per part and 250,000 selected rows per preview (`Codex/INSTAGRAM_IMPORT_PLAN.md:137`).
+- Codex's measured decision records 161 message parts, 66,052 message rows, a largest part of 10,000 rows, and a median of 16. It requires streaming redacted outcomes to a private temporary JSONL file, incremental counters, no CLI-path retention of all message outcome dictionaries or a second JSONL string, and caps of 25,000 message rows per part and 250,000 selected rows per preview (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:137`).
 
 ## Proposed outcome sink contract
 
@@ -39,7 +39,7 @@ class OutcomeSink:
 - Cap semantics: count every emitted outcome line toward the 250,000 selected-row preview cap. Count only message-category rows toward the 25,000-per-part cap. Exceedance raises a redacted failure carrying fixed code `row_limit_reached`, category, and export-relative path only; it must not include source values and must not emit a partial/truncated report.
 - `finish` flushes and returns the private temporary JSONL path only after a successful parse. `abort` closes and unlinks the temporary file on parse failure, row-limit failure, staging failure, or cancellation.
 - Keep all existing aggregate ledgers, candidate counters, message counters, and fixed diagnostics in memory; they are already incremental. Convert `message_times` to aggregate statistics or a bounded histogram before adding message outcomes so the CLI path does not retain one value per valid message.
-- Source-row keys stay batch-local with exact selectors, and no durable fingerprint or confirmed owner role is emitted (`Codex/INSTAGRAM_IMPORT_PLAN.md:139`). Share-bearing rows stay eligible with separate source-level payload roles. These remain upstream policy constraints on the records handed to the sink, not sink responsibilities.
+- Source-row keys stay batch-local with exact selectors, and no durable fingerprint or confirmed owner role is emitted (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:139`). Share-bearing rows stay eligible with separate source-level payload roles. These remain upstream policy constraints on the records handed to the sink, not sink responsibilities.
 
 ## CLI staging proposal
 
@@ -68,7 +68,7 @@ class OutcomeSink:
 ## Non-atomic replacement limitation
 
 - Streaming reduces memory but does not make the output set transactional. `_write_private` currently replaces targets sequentially (`scripts/instagram_export_preview.py:40-41`), so interruption after the first `os.replace` and before the last can leave a mixed set from different preview runs.
-- The proposal keeps that limitation exactly where it is today. Transaction-wide replacement and output-set completion markers remain separate Codex gates (`Codex/INSTAGRAM_IMPORT_PLAN.md:139`); this review neither implements nor changes them.
+- The proposal keeps that limitation exactly where it is today. Transaction-wide replacement and output-set completion markers remain separate Codex gates (`opencode/archive/INSTAGRAM_IMPORT_PLAN.md:139`); this review neither implements nor changes them.
 - A future hardening would need a versioned output directory and a single final directory swap or marker, but that is outside `Q-IG-015` and would change the output contract.
 
 ## Recommendation for Codex
