@@ -86,15 +86,16 @@ def test_history_account_guard_serializes_source_exclusion(vault_engine):
 def test_history_api_requires_owner_and_never_bypasses_exclusion(vault_engine,monkeypatch):
     from fastapi.testclient import TestClient
     from littleinfinity.api.app import create_app
-    from littleinfinity.api.security import issue_session,SESSION_COOKIE_NAME
+    from littleinfinity.api.security import SESSION_COOKIE_NAME
     from littleinfinity.storage import database
     from littleinfinity.ingestion.pipeline.documents import exclude_record
     aid,_,prior,current,hit=evolution(vault_engine)
     monkeypatch.setattr(database,'_engine',vault_engine);monkeypatch.setattr(database,'_session_factory',None)
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    app=create_app()
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         params={'account_id':aid,'history':'true'}
         assert client.get('/api/v1/knowledge',params=params).status_code==401
-        client.cookies.set(SESSION_COOKIE_NAME,issue_session().session_id)
+        client.cookies.set(SESSION_COOKIE_NAME,app.state.auth.issue_session().session_id)
         assert client.get(f'/api/v1/knowledge/{prior}',params={'account_id':aid}).status_code==404
         records=client.get('/api/v1/knowledge',params=params).json()['items']
         assert {row['id']:row['analysis_state'] for row in records}=={prior:'historical',current:'current'}

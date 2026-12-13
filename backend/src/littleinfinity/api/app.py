@@ -13,12 +13,10 @@ from sqlalchemy import and_, inspect, or_, select
 
 from littleinfinity.storage.database import db_session, get_engine
 from .security import (
+    AuthStore,
+    AuthThrottled,
     CSRF_HEADER_NAME,
     SESSION_COOKIE_NAME,
-    destroy_session,
-    issue_session,
-    validate_csrf,
-    validate_session,
     verify_passphrase,
 )
 from littleinfinity.jobs import registry
@@ -45,7 +43,7 @@ def _no_store_headers(resp: Response) -> None:
     resp.headers["Cache-Control"] = "no-store"
 
 
-def create_app() -> FastAPI:
+def create_app(auth_store: AuthStore | None = None) -> FastAPI:
     from .logging import protect_access_logs
     protect_access_logs()
     @asynccontextmanager
@@ -63,6 +61,8 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(title=APP_TITLE, version="0.1.0", docs_url="/docs", redoc_url=None, lifespan=lifespan)
+    auth = auth_store or AuthStore()
+    app.state.auth = auth
     from .local_boundary import LocalBoundary
     app.add_middleware(LocalBoundary)
     from .documents import router as documents_router
@@ -95,9 +95,18 @@ def create_app() -> FastAPI:
         if not owner_hash:
             # No owner credential configured in this scaffold.
             raise HTTPException(status_code=503, detail="Owner session not configured")
-        if not verify_passphrase(body.passphrase, owner_hash):
+        try:
+            with auth.login_gate():
+                valid = verify_passphrase(body.passphrase, owner_hash)
+        except AuthThrottled as error:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many authentication attempts",
+                headers={"Retry-After": str(error.retry_after), "Cache-Control": "no-store"},
+            ) from None
+        if not valid:
             raise HTTPException(status_code=401, detail="Invalid credentials")
-        issued = issue_session()
+        issued = auth.issue_session()
         resp.set_cookie(
             key=SESSION_COOKIE_NAME,
             value=issued.session_id,
@@ -112,7 +121,7 @@ def create_app() -> FastAPI:
     def session_me(req: Request, resp: Response) -> dict[str, str]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        csrf = validate_session(sid)
+        csrf = auth.validate_session(sid)
         if csrf is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
         return {"status": "authenticated", "csrf_token": csrf}
@@ -122,9 +131,9 @@ def create_app() -> FastAPI:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
         # CSRF required for state-changing request.
-        if not validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
+        if not auth.validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
             raise HTTPException(status_code=403, detail="CSRF validation failed")
-        destroy_session(sid)
+        auth.destroy_session(sid)
         resp.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
         return {"status": "logged_out"}
 
@@ -132,9 +141,9 @@ def create_app() -> FastAPI:
     def create_job_endpoint(body: CreateJobRequest, req: Request, resp: Response) -> dict[str, object]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
-        if not validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
+        if not auth.validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
             raise HTTPException(status_code=403, detail="CSRF validation failed")
         if os.environ.get("LI_ENABLE_JOB_CREATION") != "1":
             raise HTTPException(status_code=503, detail="Job processing is not available")
@@ -171,7 +180,7 @@ def create_app() -> FastAPI:
     ) -> dict[str, object]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
         if (before_created_at is None) != (before_id is None):
             raise HTTPException(status_code=400, detail="before_created_at and before_id must be provided together")
@@ -213,7 +222,7 @@ def create_app() -> FastAPI:
     def get_job_endpoint(job_id: str, req: Request, resp: Response) -> dict[str, object]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
         with db_session() as session:
             job = get_job(session, job_id)
@@ -239,9 +248,9 @@ def create_app() -> FastAPI:
     def cancel_job_endpoint(job_id: str, req: Request, resp: Response) -> dict[str, object]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
-        if not validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
+        if not auth.validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
             raise HTTPException(status_code=403, detail="CSRF validation failed")
         with db_session() as session:
             job = get_job(session, job_id)
@@ -258,9 +267,9 @@ def create_app() -> FastAPI:
     def imports_upload_stub(req: Request, resp: Response) -> dict[str, str]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
-        if not validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
+        if not auth.validate_csrf(sid, req.headers.get(CSRF_HEADER_NAME)):
             raise HTTPException(status_code=403, detail="CSRF validation failed")
         raise HTTPException(status_code=501, detail="Import upload not implemented")
 
@@ -268,7 +277,7 @@ def create_app() -> FastAPI:
     def imports_status_stub(req: Request, resp: Response) -> dict[str, str]:
         _no_store_headers(resp)
         sid = req.cookies.get(SESSION_COOKIE_NAME)
-        if validate_session(sid) is None:
+        if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
         raise HTTPException(status_code=501, detail="Import status not implemented")
 

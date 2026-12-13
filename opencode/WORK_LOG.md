@@ -1945,3 +1945,10 @@ o_handler (worker return + stored error code) and updated tests.
 - Created `opencode/development` from `main` and documented the branch workflow: stable `main`, active integration on `opencode/development`, and isolated `feature/<topic>` branches.
 - Replaced the two-line root README with a GitHub-facing overview: current capabilities, honest development status, architecture, repository map, local setup and verification commands, privacy boundaries, documentation links, and the PostgreSQL-verified snapshot.
 - Added the branch workflow to `AGENTS.md` and a `branch` field to the current handoff. README/AGENTS relative links checked; `git diff --check` clean.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 bounded owner authentication (ready_for_review)
+- Moved session and login-limit state into an application-scoped `AuthStore`; `create_app` now accepts an injected store for deterministic tests. Routers read the store from `request.app.state.auth`.
+- Added one non-queuing Argon2 verification slot, a rolling five-attempts-per-minute limit including failed logins, static `429` responses with bounded `Retry-After` and `no-store`, a 64-session bound with expired pruning and deterministic oldest-session eviction, and one short-held session lock that never wraps Argon2 or I/O.
+- Added deterministic injected-clock tests for attempt expiry/retry timing, failure accounting and slot release, exclusive/no-queue verification, session bounds/expiry/eviction, concurrent session mutation, CSRF checks, and API-level throttling.
+- Checks: auth/API tests **11 passed**; auth/jobs/origin/privacy **51 passed**; document/knowledge integration **28 passed, 2 skipped**; full `tests/unit` **454 passed, 2 skipped, 23 subtests**. The real browser/API/PostgreSQL gate passed on rerun after one transient browser-stage failure.
+- Documented the process-local/reset limitations in `Docs/ARCHITECTURE_AND_STACK.md`. No personal data or external providers involved.
