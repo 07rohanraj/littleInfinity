@@ -1,5 +1,32 @@
 import { expect, test } from "@playwright/test";
 
+test("owner inspects tentative knowledge support and rejects an interpretation", async ({ page }) => {
+  let rejected = false; let csrf = "";
+  const item = { id: "claim-a", format: "knowledge-statement-v1", interpretation: true,
+    statement: { kind: "preference", subject_id: "person-a", predicate: "drink", value: "tea",
+      object_entity_id: null, certainty: "tentative", valid_from: null, valid_until: null },
+    spans: [{ evidence_id: "evidence-a", start: 0, end: 12, quote: "I prefer tea" }], predecessor_id: null };
+  await page.route("**/api/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    let body: unknown;
+    if (path === "/api/v1/session") body = { csrf_token: "synthetic-csrf" };
+    else if (path === "/api/v1/accounts") body = { items: [{ id: "synthetic-account", provider: "notion", display_name: "Synthetic notes" }] };
+    else if (path.endsWith("/reject")) { rejected = true; csrf = route.request().headers()["x-li-csrf"]; body = { status: "rejected" }; }
+    else if (path === "/api/v1/knowledge") body = { items: rejected ? [] : [item] };
+    else body = { id: "record-a", evidence_id: "evidence-a", title: "Original", text: "I prefer tea.",
+      selector: "synthetic.md", checksum: "a".repeat(64), revision: 1, author_role: "unknown" };
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Browse knowledge" }).click();
+  await expect(page.getByText("preference · Interpretation · tentative")).toBeVisible();
+  await page.getByRole("button", { name: "Open supporting evidence" }).click();
+  await expect(page.getByRole("region", { name: "Original evidence" })).toContainText("I prefer tea.");
+  await page.getByRole("button", { name: "Reject interpretation" }).click();
+  await expect(page.getByText(/No current knowledge records/)).toBeVisible();
+  expect(csrf).toBe("synthetic-csrf");
+});
+
 test("owner opens retained evidence and exclusion removes it on refresh", async ({ page }) => {
   let authenticated = false;
   let excluded = false;

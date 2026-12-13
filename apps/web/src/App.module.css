@@ -47,5 +47,12 @@
 .login button { margin-top: .5rem; }
 .login .error { margin: 1rem 0 0; color: #8b2e29; }
 .footer { padding: 2rem 0; color: #6d7b6a; font-size: .7rem; }
+.knowledge { border: 1px solid #d8ded3; background: #fffefa; border-radius: 10px; margin-top: 1.4rem; overflow: hidden; padding-bottom: 1rem; }
+.knowledge > label { margin-left: 1.4rem; }
+.knowledgeList { list-style: none; margin: 1rem; padding: 0; }
+.knowledgeList > li { padding: 1rem; border-top: 1px solid #e4e8df; overflow-wrap: anywhere; }
+.knowledgeList h3 { font-size: 1rem; }
+.knowledgeList p { color: #637266; font-size: .8rem; }
+.knowledgeList blockquote { margin: .7rem 0; white-space: pre-wrap; }
 @media (max-width: 960px) { .shell { padding: 0 1.2rem; } .searchForm { grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); } .searchForm > button { margin-top: 1.65rem; } .workspace { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .shell { padding: 0 .8rem; } .header { min-height: 90px; } .searchForm { grid-template-columns: 1fr; padding: 1rem; } .searchForm > button { margin-top: .4rem; } .login { margin: 2rem 0; padding: 1.4rem; } .metadata div { grid-template-columns: 1fr; gap: .1rem; } }

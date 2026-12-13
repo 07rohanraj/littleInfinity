@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, getDocument, request, searchDocuments, type AccountListResponse, type AccountSummary, type DocumentEvidence, type DocumentHit } from "./api";
 import styles from "./App.module.css";
+import { KnowledgePanel } from "./KnowledgePanel";
 
 type SessionState = "checking" | "signed_out" | "signed_in";
 type SessionInfo = { csrf_token: string };
@@ -167,6 +168,7 @@ export default function App() {
               {evidence && <article><h3>{evidence.title || "Untitled document"}</h3><dl className={styles.metadata}><div><dt>Source reference</dt><dd>{evidence.selector}</dd></div><div><dt>Authorship</dt><dd>{evidence.author_role === "unknown" ? "Not established" : evidence.author_role}</dd></div><div><dt>Retained revision</dt><dd>{evidence.revision}</dd></div><div><dt>SHA-256</dt><dd className={styles.digest}>{evidence.checksum}</dd></div></dl><p className={styles.sourceNote}>Original text is shown below. Source statements may include quotations or other people’s words.</p><pre className={styles.original}>{evidence.text || "This retained document is empty."}</pre></article>}
             </section>
           </div>
+          {account.trim() && !authBusy && <KnowledgePanel key={account.trim()} accountId={account.trim()} csrf={csrf} onExpired={expireSession} onOpenEvidence={openEvidence} />}
         </>}
     </main><footer className={styles.footer}>Local library · Search results stay in this screen’s memory.</footer>
   </div>;

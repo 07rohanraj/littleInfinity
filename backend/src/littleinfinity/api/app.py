@@ -65,6 +65,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title=APP_TITLE, version="0.1.0", docs_url="/docs", redoc_url=None, lifespan=lifespan)
     from .documents import router as documents_router
     app.include_router(documents_router)
+    from .knowledge import router as knowledge_router
+    app.include_router(knowledge_router)
 
     @app.middleware("http")
     async def document_cache_policy(request: Request, call_next):

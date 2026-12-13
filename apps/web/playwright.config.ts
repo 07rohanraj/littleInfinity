@@ -8,5 +8,5 @@ export default defineConfig({
   testDir: "./e2e",
   workers: 1,
   use: { baseURL: `http://127.0.0.1:${port}`, channel: browserChannel, headless: true, trace: "off", screenshot: "off" },
-  webServer: { command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`, url: `http://127.0.0.1:${port}`, reuseExistingServer: false, timeout: 60_000 },
+  webServer: { command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${port} --strictPort`, url: `http://127.0.0.1:${port}`, reuseExistingServer: false, timeout: 60_000 },
 });

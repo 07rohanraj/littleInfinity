@@ -55,6 +55,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse */
+        get: operations["browse_api_v1_knowledge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/{artifact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect */
+        get: operations["inspect_api_v1_knowledge__artifact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/{artifact_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_knowledge__artifact_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -252,10 +303,79 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** KnowledgeItem */
+        KnowledgeItem: {
+            /** Id */
+            id: string;
+            /**
+             * Format
+             * @constant
+             */
+            format: "knowledge-statement-v1";
+            /**
+             * Interpretation
+             * @constant
+             */
+            interpretation: true;
+            statement: components["schemas"]["StatementData"];
+            /** Spans */
+            spans: components["schemas"]["SpanData"][];
+            /** Predecessor Id */
+            predecessor_id: string | null;
+        };
+        /** KnowledgeList */
+        KnowledgeList: {
+            /** Items */
+            items: components["schemas"]["KnowledgeItem"][];
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Passphrase */
             passphrase: string;
+        };
+        /** RejectedKnowledge */
+        RejectedKnowledge: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "rejected";
+        };
+        /** SpanData */
+        SpanData: {
+            /** Evidence Id */
+            evidence_id: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Quote */
+            quote: string;
+        };
+        /** StatementData */
+        StatementData: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preference" | "belief" | "goal" | "interest" | "decision" | "event" | "relationship";
+            /** Subject Id */
+            subject_id: string;
+            /** Predicate */
+            predicate: string;
+            /** Value */
+            value: string;
+            /** Object Entity Id */
+            object_entity_id: string | null;
+            /**
+             * Certainty
+             * @enum {string}
+             */
+            certainty: "tentative" | "explicit" | "owner_confirmed";
+            /** Valid From */
+            valid_from: string | null;
+            /** Valid Until */
+            valid_until: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -364,6 +484,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentEvidence"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    browse_api_v1_knowledge_get: {
+        parameters: {
+            query: {
+                account_id: string;
+                kind?: ("preference" | "belief" | "goal" | "interest" | "decision" | "event" | "relationship") | null;
+                entity_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_api_v1_knowledge__artifact_id__get: {
+        parameters: {
+            query: {
+                account_id: string;
+            };
+            header?: never;
+            path: {
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_knowledge__artifact_id__reject_post: {
+        parameters: {
+            query: {
+                account_id: string;
+            };
+            header?: never;
+            path: {
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RejectedKnowledge"];
                 };
             };
             /** @description Validation Error */

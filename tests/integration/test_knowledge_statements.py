@@ -81,3 +81,36 @@ def test_relationships_are_scoped_attributed_one_hop_candidates(vault_engine):
         assert edge['id']==artifact and edge['statement']['certainty']=='tentative'
         assert relationship_neighborhood(s,'other-account',project)==[]
         assert find_statements(s,aid,kind='goal')==[]
+
+
+def test_owner_knowledge_api_inspection_and_csrf_rejection(vault_engine,monkeypatch):
+    from fastapi.testclient import TestClient
+    from littleinfinity.api.app import create_app
+    from littleinfinity.api.security import issue_session, SESSION_COOKIE_NAME
+    from littleinfinity.storage import database
+    aid,person,hit=seed(vault_engine)
+    with Session(vault_engine) as s,s.begin():
+        account=s.get(SourceAccount,aid)
+        artifact=publish_statement(s,aid,statement=Statement('preference',person,'drink','tea'),
+            spans=(EvidenceSpan(hit['evidence_id'],0,12,'I prefer tea'),),recipe='manual-v1',work_key='drink',
+            expected_policy_epoch=account.policy_epoch,expected_corpus_epoch=account.corpus_epoch)
+    monkeypatch.setattr(database,'_engine',vault_engine)
+    monkeypatch.setattr(database,'_session_factory',None)
+    with TestClient(create_app()) as client:
+        params={'account_id':aid}
+        endpoint=f'/api/v1/knowledge/{artifact}'
+        assert client.get('/api/v1/knowledge',params=params).status_code==401
+        token=issue_session();client.cookies.set(SESSION_COOKIE_NAME,token.session_id)
+        result=client.get('/api/v1/knowledge',params={**params,'kind':'preference'})
+        assert result.status_code==200 and result.headers['cache-control']=='no-store'
+        assert result.json()['items'][0]['interpretation'] is True
+        assert client.get(endpoint,params=params).json()['spans'][0]['quote']=='I prefer tea'
+        assert client.post(endpoint+'/reject',params=params).status_code==403
+        assert client.get(endpoint,params=params).status_code==200
+        assert client.post(endpoint+'/reject',params={'account_id':'another-account'},
+            headers={'X-LI-CSRF':token.csrf_token}).status_code==404
+        assert client.post(endpoint+'/reject',params=params,headers={'X-LI-CSRF':token.csrf_token}).status_code==200
+        assert client.get(endpoint,params=params).status_code==404
+        assert client.get('/api/v1/knowledge',params=params).json()['items']==[]
+        assert client.get(f"/api/v1/documents/{hit['evidence_id']}",params=params).status_code==200
+    monkeypatch.setattr(database,'_session_factory',None)
