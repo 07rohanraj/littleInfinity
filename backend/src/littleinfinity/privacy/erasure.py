@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from littleinfinity.privacy.impact import record_impact
 from littleinfinity.storage.processing import BatchObservation, ProcessingUnit
+from littleinfinity.storage.knowledge import StatementIndex
 from littleinfinity.storage.vault import (
     ArtifactDependency, ArtifactEvidence, DeletionMarker, DerivedArtifact, EvidenceChunk, ImportBatch,
     SourceEvidence, SourceFile, SourceRecord, VaultChange, VaultConflict, lock_account,
@@ -80,6 +81,7 @@ def _erase_local_document(session: Session, account_id: str, record_id: str, *,
     session.execute(delete(ArtifactDependency).where(or_(ArtifactDependency.parent_id.in_(plan.artifact_ids),
         ArtifactDependency.child_id.in_(plan.artifact_ids))))
     session.execute(delete(ArtifactEvidence).where(ArtifactEvidence.artifact_id.in_(plan.artifact_ids)))
+    session.execute(delete(StatementIndex).where(StatementIndex.artifact_id.in_(plan.artifact_ids)))
     session.execute(delete(DerivedArtifact).where(DerivedArtifact.id.in_(plan.artifact_ids)))
     session.execute(delete(EvidenceChunk).where(EvidenceChunk.evidence_id.in_(plan.evidence_ids)))
     session.execute(delete(ProcessingUnit).where(ProcessingUnit.evidence_id.in_(plan.evidence_ids)))

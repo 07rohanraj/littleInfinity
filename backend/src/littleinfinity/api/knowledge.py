@@ -10,7 +10,7 @@ from littleinfinity.intelligence.statements import read_statement
 from littleinfinity.privacy.derivatives import reject_artifact
 from littleinfinity.retrieval.knowledge import find_statements
 from littleinfinity.storage.database import db_session
-from littleinfinity.storage.vault import DerivedArtifact
+from littleinfinity.storage.vault import DerivedArtifact, VaultConflict
 
 KnowledgeKind = Literal['preference','belief','goal','interest','decision','event','relationship']
 
@@ -68,7 +68,11 @@ def browse(request: Request, response: Response, account_id: str = Query(max_len
            limit: int = Query(default=20,ge=1,le=50)):
     _owner(request,response)
     with db_session() as session:
-        return {'items': find_statements(session,account_id,kind=kind,entity_id=entity_id,limit=limit)}
+        try:return {'items': find_statements(session,account_id,kind=kind,entity_id=entity_id,limit=limit)}
+        except VaultConflict as error:
+            if str(error)=='knowledge_index_backfill_required':
+                raise HTTPException(503,detail='knowledge_index_backfill_required') from None
+            raise
 
 
 @router.get('/{artifact_id}', response_model=KnowledgeItem)

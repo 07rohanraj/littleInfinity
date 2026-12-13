@@ -135,6 +135,7 @@ class DerivedArtifact(Base):
     policy_epoch: Mapped[int] = mapped_column(Integer)
     corpus_epoch: Mapped[int] = mapped_column(Integer)
     rejected: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    __table_args__=(Index('uq_artifact_id_account','id','account_id',unique=True),)
 
 
 class ArtifactEvidence(Base):

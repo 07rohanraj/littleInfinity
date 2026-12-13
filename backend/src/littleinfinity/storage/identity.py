@@ -5,7 +5,7 @@ never move between entity IDs when a match is accepted or withdrawn.
 """
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .models import Base
@@ -18,7 +18,8 @@ class Entity(Base):
     account_id: Mapped[str] = mapped_column(ForeignKey("source_accounts.id"), index=True)
     kind: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-    __table_args__ = (CheckConstraint("kind IN ('person','organization','project','document','topic')", name="ck_entities_kind"),)
+    __table_args__ = (CheckConstraint("kind IN ('person','organization','project','document','topic')", name="ck_entities_kind"),
+                      Index('uq_entity_id_account','id','account_id',unique=True))
 
 
 class SourceIdentity(Base):

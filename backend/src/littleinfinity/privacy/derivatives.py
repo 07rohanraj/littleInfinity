@@ -14,6 +14,8 @@ from littleinfinity.storage.vault import (
     ArtifactDependency, ArtifactEvidence, DerivedArtifact, SourceEvidence, SourceRecord,
 )
 
+_STATEMENT_WRITE_TOKEN = object()
+
 
 def read_artifact(session: Session, account_id: str, artifact_id: str) -> DerivedArtifact | None:
     from littleinfinity.storage.database import assert_database_ready
@@ -29,7 +31,10 @@ def read_artifact(session: Session, account_id: str, artifact_id: str) -> Derive
 
 def publish_artifact(session: Session, account_id: str, *, kind: str, payload: str, recipe: str,
                      expected_policy_epoch: int, expected_corpus_epoch: int,
-                     evidence_ids: tuple[str, ...], parent_ids: tuple[str, ...] = (), work_key: str = "primary") -> str:
+                     evidence_ids: tuple[str, ...], parent_ids: tuple[str, ...] = (), work_key: str = "primary",
+                     _statement_token: object | None = None) -> str:
+    if kind == 'knowledge_statement' and _statement_token is not _STATEMENT_WRITE_TOKEN:
+        raise ImportConflict('use_typed_statement_publication')
     account = _lock_account(session, account_id)
     if (account.policy_epoch, account.corpus_epoch) != (expected_policy_epoch, expected_corpus_epoch):
         raise ImportConflict("derivation_inputs_changed")

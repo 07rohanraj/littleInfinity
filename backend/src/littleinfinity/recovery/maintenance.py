@@ -30,6 +30,10 @@ def main(argv=None) -> int:
     chunks.add_argument("--account-id", required=True)
     chunks.add_argument("--after-id", default="")
     chunks.add_argument("--limit", type=int, default=50)
+    knowledge = commands.add_parser('rebuild-knowledge',help='Rebuild one bounded page of typed statement indexes')
+    knowledge.add_argument('--account-id',required=True)
+    knowledge.add_argument('--after-id',default='')
+    knowledge.add_argument('--limit',type=int,default=50)
     portable = commands.add_parser("export", help="Export a private portable projection, not a full backup")
     portable.add_argument("--account-id", required=True)
     portable.add_argument("--output-directory", type=Path, required=True)
@@ -38,6 +42,9 @@ def main(argv=None) -> int:
         with db_session() as session:
             if args.operation == "rebuild-chunks":
                 result = rebuild_chunks(session, args.account_id, after_id=args.after_id, limit=args.limit)
+            elif args.operation == 'rebuild-knowledge':
+                from littleinfinity.intelligence.statements import rebuild_statement_index
+                result = rebuild_statement_index(session,args.account_id,after_id=args.after_id,limit=args.limit)
             else:
                 result = write_portable_directory(session, args.account_id, args.output_directory)
             session.commit()
