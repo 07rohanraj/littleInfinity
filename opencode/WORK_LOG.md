@@ -1784,3 +1784,9 @@ o_handler (worker return + stored error code) and updated tests.
 - Added synthetic `tests/unit/test_notion_csv_adapter.py` covering header-only/empty, duplicate headings, extra/missing cells, repeated rows, Unicode, title collision, malformed ID/encoding/selector and capture-reader `.csv` selection.
 - Checks: `PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_notion_csv_adapter.py` => 7 passed.
 - Scope kept: reader integrity and durable transaction code untouched; CSV still stays `unsupported_preserved` until a reviewed canonical table extension exists. No real `Data/`.
+
+## 2026-12-13 - OC-LOCAL-CAPACITY-001 workload estimator (ready_for_review)
+- Added `capacity/estimator.py`: local-only token estimates through an explicit tokenizer adapter, so Hindi/English/code lengths are never inferred from bytes; includes token-length histogram, per-source coverage, independent-owner/duplicate representation counts, new/changed/context-invalidated units, output cap, retry reserve, consolidation reserve and old+new rebuild peak bytes.
+- Validation keeps owner statements tied to owner roles and assistant-generated text tied to assistant role; eligible scopes are reported separately from source coverage; hypothetical rate cards remain labelled assumptions (no provider selected).
+- Added synthetic `tests/unit/test_capacity_estimator.py` with a deterministic codepoint tokenizer for CI. Checks: 7 passed.
+- No model call, provider client, export upload or personal-data read. Runtime still keeps generation disabled.
