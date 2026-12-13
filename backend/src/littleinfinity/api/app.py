@@ -6,6 +6,8 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, inspect, or_, select
 
@@ -44,11 +46,15 @@ def _no_store_headers(resp: Response) -> None:
 
 
 def create_app() -> FastAPI:
+    from .logging import protect_access_logs
+    protect_access_logs()
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # Validate configuration and reachability; migrations are run separately.
         engine = get_engine()
         with engine.connect() as connection:
+            from littleinfinity.storage.database import assert_database_ready
+            assert_database_ready(connection)
             tables = inspect(connection)
             if not tables.has_table("jobs"):
                 raise RuntimeError("Database schema is missing; run Alembic migrations")
@@ -63,9 +69,14 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def document_cache_policy(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith("/api/v1/documents"):
+        if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def safe_validation_error(request: Request, exc: RequestValidationError):
+        return JSONResponse(status_code=422, content={"detail": "invalid_request"},
+                            headers={"Cache-Control": "no-store"})
 
     @app.get("/api/v1/health", tags=["health"])
     def health(resp: Response) -> dict[str, str]:
