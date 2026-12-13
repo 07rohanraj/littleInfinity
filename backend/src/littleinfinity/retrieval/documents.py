@@ -33,3 +33,25 @@ def open_document(session: Session, account_id: str, evidence_id: str) -> dict |
         SourceEvidence.author_role).join(SourceRecord, SourceRecord.id == SourceEvidence.source_record_id)
         .where(*_eligible(account_id), SourceEvidence.id == evidence_id)).first()
     return dict(row._mapping) if row else None
+
+
+def open_document_window(session: Session, account_id: str, evidence_id: str, *, start: int=0, length: int=3000) -> dict | None:
+    """Bounded Unicode-character window, selected in SQL rather than overfetching.
+
+    Offsets match Python evidence-span codepoints, not UTF-8 bytes or JS UTF-16.
+    Current-revision/source-policy checks are identical to ordinary evidence reads.
+    """
+    from littleinfinity.storage.database import assert_database_ready
+    assert_database_ready(session.connection())
+    if type(start) is not int or not 0<=start<=8*1024*1024 or type(length) is not int or not 1<=length<=3000:
+        raise ValueError('invalid_evidence_window')
+    row=session.execute(select(SourceRecord.id,SourceEvidence.id.label('evidence_id'),SourceEvidence.title,
+        func.substr(SourceEvidence.text,start+1,length).label('text'),
+        func.length(SourceEvidence.text).label('total_characters'),SourceEvidence.selector,SourceEvidence.checksum,
+        SourceEvidence.revision,SourceEvidence.author_role).join(SourceRecord,SourceRecord.id==SourceEvidence.source_record_id)
+        .where(*_eligible(account_id),SourceEvidence.id==evidence_id)).first()
+    if row is None:return None
+    result=dict(row._mapping);result['offset']=start
+    result['total_characters']=result['total_characters'] or 0
+    if start>result['total_characters']:raise ValueError('evidence_window_out_of_bounds')
+    return result
