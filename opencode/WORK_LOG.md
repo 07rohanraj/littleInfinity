@@ -1900,3 +1900,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added a detached worktree at `fc301fd` plus a separate isolated PostgreSQL18 database; set `LI_PG_BIN` to the matching client binaries.
 - Full `pytest tests`: **456 passed, 4 skipped, 23 subtests passed** (12m16s). This includes the canonical CSV mapper and all prior v3/jobs/import work.
 - Dropped the database and removed the worktree. Root's `li_release_test_20261213` remained present and untouched. This supersedes the `008afe3` full-suite run.
+
+## 2026-12-13 - OC-NOTION-ADAPTER-DESIGN-MAP-NOTE-001 design boundary note (ready_for_review)
+- Recorded the implemented `canonical_table_rows` boundary in `Docs/NOTION_ADAPTER_DESIGN.md`: it maps verified rows to v3 observations with caller-supplied identity/context and no inference, while fingerprint/occurrence identity, persistence and reconciliation remain open.
+- Documentation-only; no code or tests changed. This keeps the adapter design from implying that CSV import or reconciliation is complete.

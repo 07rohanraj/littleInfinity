@@ -1,17 +1,16 @@
 {
-  "task_id": "OC-FULL-HEAD-PG-VERIFY-003",
+  "task_id": "OC-NOTION-ADAPTER-DESIGN-MAP-NOTE-001",
   "status": "ready_for_review",
   "changed_paths": [
+    "Docs/NOTION_ADAPTER_DESIGN.md",
     "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json",
-    "opencode/README.md"
+    "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Clean detached worktree at fc301fd with isolated PostgreSQL18 DB and LI_PG_BIN set: full pytest tests -> 456 passed, 4 skipped, 23 subtests passed (12m16s)",
-    "Dropped the isolated database and removed the worktree; root's li_release_test_20261213 remained present and untouched."
+    "Documentation-only change; no code or tests changed.",
+    "The note matches the tested canonical_table_rows behavior: caller-supplied base/record IDs, no date or metric inference, measurements cleared."
   ],
   "blockers": [
-    "This verifies committed HEAD fc301fd; another actor's uncommitted worktree edits were not included.",
-    "Persistence and reconciliation for CSV rows remain unimplemented."
+    "Row fingerprint/occurrence identity, persistence and reconciliation remain unimplemented."
   ]
 }
