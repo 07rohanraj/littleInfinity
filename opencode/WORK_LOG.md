@@ -2005,3 +2005,7 @@ o_handler (worker return + stored error code) and updated tests.
 
 ## 2026-12-13 - OC-STATUS-REFRESH-002 security status refresh (ready_for_review)
 - Updated the workspace and GitHub README status plus `Docs/WHERE_WE_ARE.md` to include bounded authentication, request-body limits, configurable Secure cookies and defensive headers. Documentation-only; final suite counts will be refreshed after the last verification task.
+
+## 2026-12-13 - OC-GATE-SCRIPT-002 extended PostgreSQL gate (ready_for_review)
+- Added document-replay, cursor-freshness and identity-freshness modules to the gate script; deselected SQLite-only variants and used an explicit pytest basetemp to avoid the sandbox default-temp permission error.
+- Verified on a separate PostgreSQL18 database: **20 passed, 14 deselected** (2m56s). Dropped the database; root's `li_release_test_20261213` remained untouched.
