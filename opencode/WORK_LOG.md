@@ -1777,3 +1777,10 @@ o_handler (worker return + stored error code) and updated tests.
 - Checks: targeted jobs/boundary `17 passed`; full `tests/unit` => `299 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir (default workspace temp path is ACL-restricted on this machine).
 - Pushed `origin/main` through `1a6355d` (`b367b5d` fencing/effects guard, `a13d3ca` retained-documents foundation, `1a6355d` stale no-token transitions).
 - Not claimed: disposable Postgres re-gate/concurrency proofs; broader redaction audit. No real `Data/` accessed; `Codex/` left untouched.
+
+## 2026-12-13 - OC-NOTION-CSV-001 table-candidate adapter (ready_for_review)
+- Added `ingestion/adapters/notion_csv.py`: lossless positional CSV candidates with duplicate headers, ragged/empty rows, Unicode and source selectors preserved; no padding, dedupe, date/completion inference or title-based identity.
+- Identity comes only from an explicit validated `id`/`page id` column (32-hex or dashed UUID, normalised); title/name is reported for review only. Coverage reports tables, rows, linked/unlinked identity and duplicate rows separately.
+- Added synthetic `tests/unit/test_notion_csv_adapter.py` covering header-only/empty, duplicate headings, extra/missing cells, repeated rows, Unicode, title collision, malformed ID/encoding/selector and capture-reader `.csv` selection.
+- Checks: `PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_notion_csv_adapter.py` => 7 passed.
+- Scope kept: reader integrity and durable transaction code untouched; CSV still stays `unsupported_preserved` until a reviewed canonical table extension exists. No real `Data/`.

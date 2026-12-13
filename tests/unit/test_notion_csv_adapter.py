@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+import zlib
+from pathlib import Path
+
+import pytest
+
+from littleinfinity.ingestion.adapters.notion_csv import (
+    inventory_notion_csv,
+    inventory_notion_csv_files,
+    parse_notion_csv,
+)
+
+
+def test_preserves_positional_duplicate_headers_and_ragged_rows() -> None:
+    raw = b"Name,Name,Notes\nA,B,x\nC\n\nD,E,extra,more\nA,B,x\n"
+    table = parse_notion_csv(raw, "Export/Table.csv")
+    assert table.headers == ("Name", "Name", "Notes")
+    assert [row.cells for row in table.rows] == [
+        ("A", "B", "x"),
+        ("C",),
+        (),
+        ("D", "E", "extra", "more"),
+        ("A", "B", "x"),
+    ]
+    assert [row.row_number for row in table.rows] == [2, 3, 4, 5, 6]
+    assert table.title == "A"
+    inventory = inventory_notion_csv_files([("Export/Table.csv", raw)])
+    assert inventory.coverage.duplicate_row_count == 1
+    assert inventory.coverage.row_count == 5
+
+
+def test_header_only_and_empty_tables_are_accepted() -> None:
+    header_only = inventory_notion_csv_files([("a.csv", b"Name,Notes\n")])
+    assert header_only.tables[0].headers == ("Name", "Notes")
+    assert header_only.tables[0].rows == ()
+    assert header_only.coverage.table_count == 1
+    assert header_only.coverage.row_count == 0
+
+    empty = inventory_notion_csv_files([("b.csv", b"")])
+    assert empty.tables[0].headers == ()
+    assert empty.tables[0].rows == ()
+    assert empty.coverage.table_count == 1
+    assert empty.coverage.identity_unlinked_row_count == 0
+
+
+def test_unicode_and_dates_are_preserved_without_inference() -> None:
+    raw = ("ID,Title,When\n0123456789ABCDEF0123456789ABCDEF,नमस्ते 👋,2026-12-13\n").encode()
+    row = parse_notion_csv(raw, "unicode.csv").rows[0]
+    assert row.cells == ("0123456789ABCDEF0123456789ABCDEF", "नमस्ते 👋", "2026-12-13")
+    assert row.page_id == "0123456789abcdef0123456789abcdef"
+    assert row.identity == "explicit_id"
+
+
+def test_title_alone_never_links_and_same_title_can_stay_separate() -> None:
+    linked = "ID,Title\n0123456789abcdef0123456789abcdef,Shared title\n"
+    unlinked = "Title,Notes\nShared title,no id column\n"
+    inventory = inventory_notion_csv_files([("one.csv", linked.encode()), ("two.csv", unlinked.encode())])
+    assert [table.title for table in inventory.tables] == ["Shared title", "Shared title"]
+    assert inventory.tables[0].rows[0].page_id == "0123456789abcdef0123456789abcdef"
+    assert inventory.tables[1].rows[0].page_id is None
+    assert inventory.coverage.identity_linked_row_count == 1
+    assert inventory.coverage.identity_unlinked_row_count == 1
+
+
+def test_dashed_uuid_is_normalised_and_missing_id_cell_stays_unlinked() -> None:
+    raw = b"Page ID,Title\n01234567-89ab-cdef-0123-456789abcdef,With id\n\n"
+    table = parse_notion_csv(raw, "rows.csv")
+    assert table.rows[0].page_id == "0123456789abcdef0123456789abcdef"
+    assert table.rows[1].page_id is None
+
+
+def test_malformed_id_encoding_and_selector_fail_closed() -> None:
+    with pytest.raises(ValueError, match="^notion_csv_invalid_page_id$"):
+        parse_notion_csv(b"ID,Title\nnot-an-id,x\n", "a.csv")
+    with pytest.raises(ValueError, match="^notion_csv_invalid_encoding$"):
+        parse_notion_csv(b"Name\n\xff\n", "a.csv")
+    with pytest.raises(ValueError, match="^notion_csv_invalid_selector$"):
+        parse_notion_csv(b"Name\nx\n", "")
+
+
+def make_capture(path: Path, files: list[tuple[str, bytes]]) -> None:
+    db = sqlite3.connect(path)
+    try:
+        db.executescript('''
+            CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT);
+            CREATE TABLE file(id INTEGER PRIMARY KEY,selector TEXT,size INTEGER,sha256 TEXT);
+            CREATE TABLE chunk(file_id INTEGER,seq INTEGER,raw_size INTEGER,data BLOB,PRIMARY KEY(file_id,seq));
+        ''')
+        db.executemany("INSERT INTO metadata VALUES (?,?)", [
+            ("parser_version", "personal-export-capture-v1"), ("verified", "true"), ("source", "notion")])
+        for fid, (selector, raw) in enumerate(files, 1):
+            db.execute("INSERT INTO file VALUES (?,?,?,?)", (fid, selector, len(raw), hashlib.sha256(raw).hexdigest()))
+            if raw:
+                db.execute("INSERT INTO chunk VALUES (?,0,?,?)", (fid, len(raw), zlib.compress(raw)))
+        db.commit()
+    finally:
+        db.close()
+
+
+def test_capture_inventory_uses_only_csv_entries(tmp_path: Path) -> None:
+    from littleinfinity.ingestion.readers.capture import CaptureReader
+
+    path = tmp_path / "capture.sqlite"
+    make_capture(path, [
+        ("Table.csv", b"ID,Title\n0123456789abcdef0123456789abcdef,Row\n"),
+        ("Page 0123456789abcdef0123456789abcdef.md", b"# Page\n"),
+    ])
+    with CaptureReader(path) as reader:
+        inventory = inventory_notion_csv(reader)
+    assert [table.selector for table in inventory.tables] == ["Table.csv"]
+    assert inventory.coverage.table_count == 1
+    assert inventory.coverage.identity_linked_row_count == 1

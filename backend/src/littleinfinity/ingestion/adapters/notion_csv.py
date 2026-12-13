@@ -1,0 +1,161 @@
+"""Notion CSV table-candidate adapter.
+
+The reader preserves CSV evidence as ``unsupported_preserved`` until a reviewed
+canonical table extension exists. This helper only converts already-verified
+capture bytes into positional, lossless row candidates: headers and cells keep
+their original order and duplicates, ragged rows are never padded or dropped,
+and page identity comes only from an explicit validated ID column. Table titles
+are reported for review but never used as identity.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import re
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Iterable
+
+from littleinfinity.ingestion.readers.capture import CaptureReader
+
+
+ADAPTER_VERSION = "notion-csv-v1"
+ID_HEADERS = {"id", "page id"}
+TITLE_HEADERS = {"title", "name"}
+_ID = re.compile(
+    r"^(?:[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
+    r"-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+)
+
+
+@dataclass(frozen=True)
+class NotionCsvRow:
+    table_selector: str
+    row_number: int
+    cells: tuple[str, ...]
+    page_id: str | None
+
+    @property
+    def identity(self) -> str:
+        return "explicit_id" if self.page_id is not None else "unlinked"
+
+
+@dataclass(frozen=True)
+class NotionCsvTable:
+    selector: str
+    headers: tuple[str, ...]
+    rows: tuple[NotionCsvRow, ...]
+    title: str = ""
+
+
+@dataclass(frozen=True)
+class NotionCsvCoverage:
+    table_count: int
+    row_count: int
+    identity_linked_row_count: int
+    identity_unlinked_row_count: int
+    duplicate_row_count: int
+
+
+@dataclass(frozen=True)
+class NotionCsvInventory:
+    tables: tuple[NotionCsvTable, ...]
+    coverage: NotionCsvCoverage
+
+
+def _normalise_header(value: str) -> str:
+    return " ".join(value.strip().lower().replace("_", " ").replace("-", " ").split())
+
+
+def _column(headers: tuple[str, ...], aliases: set[str]) -> int | None:
+    for index, header in enumerate(headers):
+        if _normalise_header(header) in aliases:
+            return index
+    return None
+
+
+def _validated_page_id(value: str) -> str | None:
+    value = value.strip()
+    if not value:
+        return None
+    if not _ID.fullmatch(value):
+        raise ValueError("notion_csv_invalid_page_id")
+    return value.replace("-", "").lower()
+
+
+def _validate_selector(selector: str) -> None:
+    if not isinstance(selector, str) or not selector or len(selector) > 4096 or "\x00" in selector:
+        raise ValueError("notion_csv_invalid_selector")
+
+
+def parse_notion_csv(raw: bytes, selector: str) -> NotionCsvTable:
+    """Parse one CSV evidence file without inferring identity, dates or status."""
+    _validate_selector(selector)
+    if not isinstance(raw, bytes):
+        raise ValueError("notion_csv_invalid_content")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("notion_csv_invalid_encoding") from None
+    try:
+        parsed = list(csv.reader(io.StringIO(text), strict=True))
+    except csv.Error:
+        raise ValueError("notion_csv_malformed") from None
+    if not parsed:
+        return NotionCsvTable(selector=selector, headers=(), rows=())
+    headers = tuple(parsed[0])
+    id_column = _column(headers, ID_HEADERS)
+    title_column = _column(headers, TITLE_HEADERS)
+    rows: list[NotionCsvRow] = []
+    for offset, cells in enumerate(parsed[1:], start=2):
+        page_id = None
+        if id_column is not None and id_column < len(cells):
+            page_id = _validated_page_id(cells[id_column])
+        rows.append(NotionCsvRow(selector, offset, tuple(cells), page_id))
+    title = ""
+    if rows and title_column is not None and title_column < len(rows[0].cells):
+        title = rows[0].cells[title_column].strip()
+    return NotionCsvTable(selector, headers, tuple(rows), title)
+
+
+def _summarise(tables: Iterable[NotionCsvTable]) -> NotionCsvInventory:
+    kept: list[NotionCsvTable] = []
+    row_count = linked = duplicates = 0
+    for table in tables:
+        kept.append(table)
+        seen: set[tuple[str, ...]] = set()
+        for row in table.rows:
+            row_count += 1
+            linked += int(row.page_id is not None)
+            duplicates += int(row.cells in seen)
+            seen.add(row.cells)
+    return NotionCsvInventory(
+        tables=tuple(kept),
+        coverage=NotionCsvCoverage(
+            table_count=len(kept),
+            row_count=row_count,
+            identity_linked_row_count=linked,
+            identity_unlinked_row_count=row_count - linked,
+            duplicate_row_count=duplicates,
+        ),
+    )
+
+
+def inventory_notion_csv(reader: CaptureReader) -> NotionCsvInventory:
+    """Read only ``.csv`` entries through the verified capture reader."""
+    tables = (
+        parse_notion_csv(reader.read(entry), entry.selector)
+        for entry in reader.inventory()
+        if PurePosixPath(entry.selector).suffix.lower() == ".csv"
+    )
+    return _summarise(tables)
+
+
+def inventory_notion_csv_files(files: Iterable[tuple[str, bytes]]) -> NotionCsvInventory:
+    """Inventory CSV tables from synthetic ``(selector, bytes)`` pairs."""
+    tables = (
+        parse_notion_csv(raw, selector)
+        for selector, raw in files
+        if PurePosixPath(selector).suffix.lower() == ".csv"
+    )
+    return _summarise(tables)
