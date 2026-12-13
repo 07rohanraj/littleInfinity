@@ -9,6 +9,7 @@ from littleinfinity.privacy.derivatives import reject_artifact
 from littleinfinity.privacy.identity import register_source_identity
 from littleinfinity.retrieval.documents import search_documents
 from littleinfinity.storage.vault import SourceAccount, VaultConflict
+from littleinfinity.retrieval.knowledge import find_statements, relationship_neighborhood
 
 
 def seed(engine):
@@ -36,8 +37,10 @@ def test_statement_history_is_independent_of_evidence_and_rejection_invalidates_
         assert read_statement(s, aid, tea)['predecessor_id'] == coffee
         assert read_statement(s, aid, coffee)['statement']['value'] == 'coffee'
         assert read_statement(s, aid, tea)['interpretation'] is True
+        assert len(find_statements(s, aid, kind='preference', entity_id=person))==2
         reject_artifact(s, aid, coffee)
         assert read_statement(s, aid, tea) is None
+        assert find_statements(s, aid)==[]
         assert search_documents(s, aid, "coffee")  # Original evidence is preserved.
 
 
@@ -63,3 +66,18 @@ def test_span_scope_confirmation_and_exclusion(vault_engine):
         assert read_statement(s, other_aid, artifact) is None
         exclude_record(s, hit['id'])
         assert read_statement(s, aid, artifact) is None
+
+
+def test_relationships_are_scoped_attributed_one_hop_candidates(vault_engine):
+    aid,person,hit=seed(vault_engine)
+    with Session(vault_engine) as s,s.begin():
+        project=register_source_identity(s,aid,kind='project',key_scheme='synthetic',source_key='tea')
+        account=s.get(SourceAccount,aid)
+        artifact=publish_statement(s,aid,statement=Statement('relationship',person,'mentions','tea',
+            object_entity_id=project),spans=(EvidenceSpan(hit['evidence_id'],9,12,'tea'),),
+            recipe='manual-v1',work_key='mention',expected_policy_epoch=account.policy_epoch,
+            expected_corpus_epoch=account.corpus_epoch)
+        edge=relationship_neighborhood(s,aid,project)[0]
+        assert edge['id']==artifact and edge['statement']['certainty']=='tentative'
+        assert relationship_neighborhood(s,'other-account',project)==[]
+        assert find_statements(s,aid,kind='goal')==[]
