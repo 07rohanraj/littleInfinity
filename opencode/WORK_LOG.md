@@ -1801,3 +1801,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Concurrent commits `58ae820..7e89c27` (identity/incremental processing, typed document APIs, durable import worker, attributed ChatGPT branches + workload estimate, bounded MCP proof, owner web app) were locally pending; name-only sensitive-path check showed no `Data/`, `Codex/`, environment or personal-export files, and they were pushed to `origin/main`.
 - At the new HEAD (with another actor's in-progress uncommitted edits present), full `tests/unit` passed: `317 passed, 2 skipped, 16 subtests`; focused recheck of my CSV, capacity, attempt-boundary, jobs-service and redaction slices passed 32 tests.
 - Left untracked/in-progress work untouched: personal-export scripts/status docs, Codex handoff docs, identity/lexical/statements modules and their tests.
+
+## 2026-12-13 - OC-LOCAL-CAPACITY-001 follow-up: eligible roles and representation counts
+- Added an explicit `eligible_roles` filter with its own `excluded_role_unit_count` and per-representation counts, so eligibility is reported by role and scope separately from source coverage.
+- Extended synthetic coverage to 8 passed (`tests/unit/test_capacity_estimator.py`).

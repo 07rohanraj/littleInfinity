@@ -81,6 +81,8 @@ class WorkloadEstimate:
     independent_owner_unit_count: int
     duplicate_representation_count: int
     excluded_scope_unit_count: int
+    excluded_role_unit_count: int
+    representation_counts: tuple[tuple[str, int], ...]
     source_coverage: tuple[tuple[str, int], ...]
     new_unit_count: int
     changed_unit_count: int
@@ -117,6 +119,7 @@ def estimate_workload(
     previous: Iterable[WorkloadUnit] = (),
     limits: CapacityLimits | None = None,
     eligible_scopes: set[str] | None = None,
+    eligible_roles: set[str] | None = None,
 ) -> WorkloadEstimate:
     """Estimate a bounded generation budget from already-permitted text units."""
     if not isinstance(tokenizer, TokenizerAdapter):
@@ -130,17 +133,24 @@ def estimate_workload(
         if counts[unit.unit_id] < 0:
             raise ValueError("capacity_invalid_token_count")
 
+    if eligible_roles is not None and any(not isinstance(role, str) or not role for role in eligible_roles):
+        raise ValueError("capacity_invalid_eligible_roles")
     sources: dict[str, int] = {}
     histogram: dict[int, int] = {}
+    representations: dict[str, int] = {}
     seen: set[str] = set()
-    independent = duplicates = excluded = 0
+    independent = duplicates = excluded = excluded_roles = 0
     input_tokens = 0
     for unit in current:
         sources[unit.source] = sources.get(unit.source, 0) + 1
+        representations[unit.representation] = representations.get(unit.representation, 0) + 1
         bucket = (counts[unit.unit_id] // limits.histogram_bucket_tokens) * limits.histogram_bucket_tokens
         histogram[bucket] = histogram.get(bucket, 0) + 1
         if eligible_scopes is not None and unit.scope not in eligible_scopes:
             excluded += 1
+            continue
+        if eligible_roles is not None and unit.author_role not in eligible_roles:
+            excluded_roles += 1
             continue
         if unit.representation != "owner_statement":
             duplicates += 1
@@ -176,6 +186,8 @@ def estimate_workload(
         independent_owner_unit_count=independent,
         duplicate_representation_count=duplicates,
         excluded_scope_unit_count=excluded,
+        excluded_role_unit_count=excluded_roles,
+        representation_counts=tuple(sorted(representations.items())),
         source_coverage=tuple(sorted(sources.items())),
         new_unit_count=new,
         changed_unit_count=changed,

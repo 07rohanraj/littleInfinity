@@ -114,3 +114,19 @@ def test_invalid_units_fail_closed_and_adapter_revision_is_reported() -> None:
     estimate = estimate_workload([unit("a", "one two three")], tokenizer=adapter)
     assert estimate.tokenizer_revision == "custom-v9"
     assert "rate_card_hypothetical_until_provider_selected" in estimate.assumptions
+
+def test_eligible_roles_and_representation_counts_are_separate() -> None:
+    units = [
+        unit("owner", "owner fact"),
+        unit("assistant", "answer", role="assistant", representation="assistant_generated"),
+        unit("other", "someone else", role="other", representation="copied_text"),
+    ]
+    estimate = estimate_workload(units, tokenizer=synthetic_tokenizer(), eligible_roles={"user"})
+    assert estimate.excluded_role_unit_count == 2
+    assert estimate.independent_owner_unit_count == 1
+    assert estimate.input_tokens == len("owner fact")
+    assert dict(estimate.representation_counts) == {
+        "assistant_generated": 1,
+        "copied_text": 1,
+        "owner_statement": 1,
+    }

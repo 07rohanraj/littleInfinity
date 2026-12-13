@@ -1,24 +1,20 @@
 {
-  "task_id": "VERIFY-WEB-AND-CONCURRENT-PUSH",
+  "task_id": "OC-LOCAL-CAPACITY-001-FOLLOWUP",
   "status": "ready_for_review",
   "changed_paths": [
+    "backend/src/littleinfinity/capacity/estimator.py",
+    "tests/unit/test_capacity_estimator.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "apps/web: npm run typecheck (passed)",
-    "apps/web: npm test (6 passed)",
-    "apps/web: npm run build (passed)",
-    "apps/web: npm run test:e2e with LI_E2E_PORT=5199 (2 passed; Playwright chromium installed)",
-    "Pushed origin/main 6fe7035..7e89c27 after sensitive-path name check",
-    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (317 passed, 2 skipped, 16 subtests)",
-    "Focused CSV/capacity/attempt-boundary/jobs-service/redaction tests (32 passed)"
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_capacity_estimator.py (8 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (317 passed, 2 skipped, 16 subtests at prior HEAD)"
   ],
   "blockers": [
+    "Planning-only estimator: no provider rate card, model call, embedding generation or export upload.",
     "No disposable Postgres environment in this session for remaining PG-backed concurrency gates.",
-    "Another actor has uncommitted in-progress identity/lexical/recovery edits in the shared worktree; left untouched.",
-    "CSV candidates remain unsupported_preserved until a reviewed canonical table extension exists.",
-    "Capacity estimator is planning-only; no provider or rate card is selected.",
+    "Another actor has uncommitted in-progress edits in the shared worktree; left untouched.",
     "Codex/ has local uncommitted changes owned by Codex; not edited or committed."
   ]
 }
