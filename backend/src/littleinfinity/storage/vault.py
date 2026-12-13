@@ -51,6 +51,12 @@ class ImportBatch(Base):
     expected_units: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
+class DeletionMarker(Base):
+    __tablename__ = 'deletion_markers'
+    account_id: Mapped[str] = mapped_column(ForeignKey('source_accounts.id'), primary_key=True)
+    source_key_digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
 class SourceFile(Base):
     __tablename__ = "source_files"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)

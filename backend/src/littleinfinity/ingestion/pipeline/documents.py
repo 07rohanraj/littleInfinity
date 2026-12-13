@@ -61,7 +61,7 @@ def begin_batch(session: Session, aid: str, snapshot_digest: str, units: list[In
     session.add(ImportBatch(id=bid, source_account_id=aid, parser_version=parser_version, policy_version=policy_version,
         manifest_digest=digest, policy_epoch=account.policy_epoch, expected_units=len(units), status="running"))
     session.flush()
-    session.add_all(SourceFile(id=_id(bid + u.selector), import_batch_id=bid, relative_path=u.selector, sha256=u.sha256,
+    session.add_all(SourceFile(id=_id(bid + u.selector), import_batch_id=bid, relative_path="pending:"+_id(bid+u.selector), sha256=u.sha256,
         file_kind="input", disposition="pending") for u in units)
     session.flush()
     return bid
@@ -90,12 +90,21 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
     if batch.status != "running":
         raise ImportConflict("batch_not_running")
     if document is None:
+        unit.relative_path = selector
         unit.raw_bytes = raw
         unit.disposition = "unsupported_preserved" if raw else "empty_preserved"
         return unit.disposition
     if (document.selector != selector or document.raw_bytes != raw or document.sha256 != digest
             or document.source_family != account.provider or document.adapter_version != batch.parser_version):
         raise ImportConflict("candidate_plan_mismatch")
+    from littleinfinity.privacy.erasure import source_key_digest
+    from littleinfinity.storage.vault import DeletionMarker
+    if session.get(DeletionMarker,(account.id,source_key_digest(account.id,document.source_family,document.source_key))) is not None:
+        unit.relative_path = "suppressed:"+unit.id
+        unit.raw_bytes = None
+        unit.file_kind = "suppressed"
+        unit.disposition = "excluded_by_policy"
+        return unit.disposition
     rid = _id(json.dumps([account.id, document.source_family, document.source_key]))
     record = session.get(SourceRecord, rid)
     if record is None:
@@ -104,8 +113,10 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
         session.add(record)
         session.flush()
     if record.excluded:
+        unit.relative_path = "suppressed:"+unit.id
         unit.disposition = "excluded_by_policy"
         return unit.disposition
+    unit.relative_path = selector
     current = session.scalar(select(SourceEvidence).where(SourceEvidence.source_record_id == rid,
         SourceEvidence.revision == record.active_revision, SourceEvidence.revision > 0))
     if (current is not None and current.checksum == digest and current.transform_version == document.adapter_version
