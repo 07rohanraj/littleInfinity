@@ -499,5 +499,17 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         self.assertEqual(summary["collection_membership_count"], 0)
 
 
+    def test_dashed_page_key_is_normalized(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["page_key"] = "01234567-89AB-CDEF-0123-456789ABCDEF"
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.page_key, "0123456789abcdef0123456789abcdef")
+        self.assertEqual(
+            bundle.to_dict()["records"][1]["page_key"],
+            "0123456789abcdef0123456789abcdef",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

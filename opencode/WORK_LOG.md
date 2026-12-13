@@ -1994,3 +1994,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-CANONICAL-CLI-001 synthetic bundle validator (ready_for_review)
 - Added `scripts/validate_canonical_bundle.py`, which parses a JSON bundle through `Bundle.from_dict` and prints either the schema/summary or a static failure JSON with exit code 2. Added the command to the README.
 - Subprocess tests cover the public v3 example and an invalid empty bundle. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-CSV-EDGES-001 remaining canonical/CSV edge coverage (ready_for_review)
+- Added canonical dashed/uppercase page-key normalization, invalid CSV record-ID, boolean occurrence rejection and mismatched plan-base cases. No production behavior changed.
+- Canonical/CSV suites: **105 passed, 7 subtests passed**.

@@ -1,17 +1,16 @@
 {
-  "task_id": "OC-CANONICAL-CLI-001",
+  "task_id": "OC-CSV-EDGES-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "scripts/validate_canonical_bundle.py",
-    "tests/unit/test_validate_canonical_bundle.py",
-    "README.md",
+    "tests/unit/test_canonical_v3_records.py",
+    "tests/unit/test_notion_csv_adapter.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Canonical CLI tests: 2 passed.",
-    "Valid v3 example prints schema/summary; invalid empty bundle exits 2 with a static JSON error."
+    "Canonical/CSV suites: 105 passed, 7 subtests passed.",
+    "Added dashed page-key normalization, invalid record-ID, boolean occurrence and mismatched-plan-base cases."
   ],
   "blockers": []
 }
