@@ -1,19 +1,19 @@
 {
-  "task_id": "OC-FULL-HEAD-PG-VERIFY-001",
+  "task_id": "OC-CANONICAL-V3-EDGE-001",
   "status": "ready_for_review",
   "changed_paths": [
+    "tests/unit/test_canonical_v3_records.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json",
     "opencode/README.md"
   ],
   "checks": [
-    "Clean detached worktree at ff1f601, isolated PG18 DB: full pytest tests -> 429 passed, 1 failed, 4 skipped, 20 subtests; the only failure selected PostgreSQL 17 pg_dump from PATH",
-    "Same worktree/test with LI_PG_BIN pointed at PostgreSQL 18 binaries: tests/integration/test_postgres_recovery.py (1 passed)",
-    "Focused isolated-DB runs: jobs gate 5 passed; job concurrency 1 passed; document import worker 6 passed (3 SQLite + 3 PostgreSQL)",
-    "Full SQLite unit suite at 1968aa5: 346 passed, 2 skipped, 20 subtests"
+    "tests/unit/test_canonical_v3_records.py: 28 passed, 4 subtests passed",
+    "tests/unit/test_canonical_records.py + tests/unit/test_canonical_v3_records.py: 63 passed, 4 subtests passed",
+    "Clean-worktree full suite at ff1f601: 429 passed, 1 client-path failure resolved with LI_PG_BIN (PG18), 4 skipped"
   ],
   "blockers": [
-    "A full-suite rerun without LI_PG_BIN will fail the recovery backup test on this machine because PATH resolves PostgreSQL 17 clients against an 18 cluster.",
+    "v3 persistence and typed CSV import remain unimplemented.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

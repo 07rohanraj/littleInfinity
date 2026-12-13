@@ -1845,3 +1845,8 @@ o_handler (worker return + stored error code) and updated tests.
 - `pytest tests`: **429 passed, 1 failed, 4 skipped, 20 subtests passed** (7m02s). The sole failure was `test_postgres_recovery` selecting `C:/Program Files/PostgreSQL/17/bin/pg_dump` from PATH while the cluster is PostgreSQL 18.
 - Reran that test in the same worktree with `LI_PG_BIN` set to the PG18 client directory: **1 passed** (70s). Combined evidence is 430 passed / 4 skipped at `ff1f601`.
 - Dropped the isolated database and removed the worktree. Root's `li_release_test_20261213` and peer edits were untouched. Machine note: set `LI_PG_BIN` when running PostgreSQL recovery tests here.
+
+## 2026-12-13 - OC-CANONICAL-V3-EDGE-001 remaining window and row-preservation cases (ready_for_review)
+- Added positive ordinary-forward and same-instant zero-duration windows, naive/naive ordering without invented timezone, aware-versus-naive rejection, and duplicate-header/ragged-cell table-row round-trip preservation to `tests/unit/test_canonical_v3_records.py`.
+- `tests/unit/test_canonical_v3_records.py`: **28 passed, 4 subtests passed**. Both canonical suites: **63 passed, 4 subtests passed**. No production code changed; v1/v2 regression remained green.
+- This completes the review's requested positive/negative window matrix and records the source-row fidelity edge cases without adding adapter-specific metric rules.

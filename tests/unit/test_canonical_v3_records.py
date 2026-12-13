@@ -53,6 +53,14 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
             "original": value,
         }
 
+    def local_instant(self, value: str) -> dict:
+        return {
+            "value": value,
+            "precision": "second",
+            "timezone_status": "unknown",
+            "original": value,
+        }
+
     def record_by_id(self, bundle: Bundle, record_id: str):
         for record in bundle.records:
             if record.record_id == record_id:
@@ -246,6 +254,63 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         measurement["window_end"] = self.instant("2026-02-03T10:00:00+00:00")
         with self.assertRaisesRegex(ValueError, "incompatible precision or timezone"):
             Bundle.from_dict(raw)
+
+    def test_ordinary_forward_instant_window_accepted(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.instant("2026-02-03T09:00:00+00:00")
+        measurement["window_end"] = self.instant("2026-02-03T10:00:00+00:00")
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.measurements[0].window_end.value,
+                         "2026-02-03T10:00:00+00:00")
+
+    def test_same_instant_window_is_zero_duration_and_accepted(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        stamp = self.instant("2026-02-03T10:00:00+00:00")
+        measurement["window_start"] = stamp
+        measurement["window_end"] = stamp
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.measurements[0].window_start.value,
+                         "2026-02-03T10:00:00+00:00")
+
+    def test_naive_window_bounds_compare_without_inventing_timezone(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.local_instant("2026-02-03T10:00:00")
+        measurement["window_end"] = self.local_instant("2026-02-03T11:00:00")
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.measurements[0].window_start.timezone_status,
+                         TimezoneStatus.UNKNOWN)
+
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.local_instant("2026-02-03T11:00:00")
+        measurement["window_end"] = self.local_instant("2026-02-03T10:00:00")
+        with self.assertRaisesRegex(ValueError, "window_start must not be after"):
+            Bundle.from_dict(raw)
+
+    def test_aware_and_naive_window_bounds_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.instant("2026-02-03T10:00:00+00:00")
+        measurement["window_end"] = self.local_instant("2026-02-03T11:00:00")
+        with self.assertRaisesRegex(ValueError, "incompatible precision or timezone"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_preserves_duplicate_headers_and_ragged_cells(self) -> None:
+        raw = self.load_v3_fixture()
+        row = raw["records"][1]
+        row["headers"] = ["date", "date", "steps"]
+        row["cells"] = ["2026-02-03", "8123"]
+        bundle = Bundle.from_dict(raw)
+        parsed = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(parsed.headers, ("date", "date", "steps"))
+        self.assertEqual(parsed.cells, ("2026-02-03", "8123"))
+        self.assertEqual(bundle.to_dict(), raw)
 
     def test_measurement_value_must_be_bounded_finite_number(self) -> None:
         for value in (float("nan"), float("inf"), float("-inf"), True):
