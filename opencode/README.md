@@ -47,7 +47,7 @@ Last updated: 2026-12-13. `HANDOFF.json` is authoritative for the task in progre
   links. No Codex-owned directory remains.
 - Durable jobs, typed documents, knowledge evolution, provenance, loopback request boundaries,
   offline embedding pilot code, read-only MCP, and the owner web app are implemented with
-  synthetic and PostgreSQL coverage. The post-takeover full run at `6d68f54` passed **597
+  synthetic and PostgreSQL coverage. The post-takeover full run at `9b0a2cb` passed **604
   tests and 23 subtests, with 8 expected skips**. Re-run the suite before claiming a newer
   full-gate result.
 - Canonical v3 accepts `document` and `table_row_observation` records with validated evidence,
