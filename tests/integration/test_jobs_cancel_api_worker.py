@@ -46,7 +46,7 @@ class CancelApiWorkerE2ETests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_cancel_requested_via_api_is_terminalized_by_worker(self) -> None:
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             headers = {"X-LI-CSRF": login.json()["csrf_token"]}
             resp = client.post(

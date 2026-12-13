@@ -158,7 +158,7 @@ def test_authenticated_document_api(vault_engine, monkeypatch):
     monkeypatch.setattr(database,"_engine",vault_engine)
     monkeypatch.setattr(database,"_session_factory",None)
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert client.get("/api/v1/documents/search",params={"account_id":aid,"q":"watercolor"}).status_code==401
         client.cookies.set(SESSION_COOKIE_NAME,issue_session().session_id)
         result=client.get("/api/v1/documents/search",params={"account_id":aid,"q":"watercolor"})

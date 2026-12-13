@@ -32,7 +32,7 @@ class JobsListCancelFieldTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-list-cancel")
             mark_cancel_requested(session, job)
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             self.assertEqual(login.status_code, 200)
             resp = client.get("/api/v1/jobs")

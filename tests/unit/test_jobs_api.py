@@ -31,13 +31,13 @@ class JobsApiTests(unittest.TestCase):
     def test_startup_rejects_unmigrated_database_without_creating_tables(self) -> None:
         engine = get_engine()
         with self.assertRaisesRegex(RuntimeError, "run Alembic migrations"):
-            with TestClient(create_app()):
+            with TestClient(create_app(), base_url="http://127.0.0.1"):
                 pass
         self.assertFalse(inspect(engine).has_table("jobs"))
 
     def test_job_create_requires_auth_and_csrf_then_reports_unavailable(self) -> None:
         Base.metadata.create_all(get_engine())  # Explicit synthetic test setup only.
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             payload = {"job_type": "test", "idempotency_key": "one"}
             self.assertEqual(client.post("/api/v1/jobs", json=payload).status_code, 401)
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
@@ -52,7 +52,7 @@ class JobsApiTests(unittest.TestCase):
 
     def test_no_dev_job_completion_route(self) -> None:
         Base.metadata.create_all(get_engine())
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             self.assertEqual(client.post("/api/v1/dev/jobs/process-one").status_code, 404)
 
 

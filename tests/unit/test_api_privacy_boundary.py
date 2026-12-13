@@ -13,7 +13,7 @@ def test_validation_and_auth_failures_do_not_echo_secrets_or_cache(monkeypatch):
     monkeypatch.setattr(database,"_engine",engine)
     monkeypatch.setattr(database,"_session_factory",None)
     secret="SYNTHETIC_PRIVATE_PASSWORD"*30
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         response=client.post('/api/v1/session',json={"passphrase":secret})
         assert response.status_code==422 and secret not in response.text
         assert response.headers['cache-control']=='no-store'

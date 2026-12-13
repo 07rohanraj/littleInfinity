@@ -33,7 +33,7 @@ class JobCancelApiTests(unittest.TestCase):
         with db_session() as session:
             job = create_job(session, job_type="t", idempotency_key="k-cancel-api")
             job_id = job.id
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             self.assertEqual(client.post(f"/api/v1/jobs/{job_id}/cancel").status_code, 401)
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             self.assertEqual(login.status_code, 200)

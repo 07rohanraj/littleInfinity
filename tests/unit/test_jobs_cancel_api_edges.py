@@ -31,7 +31,7 @@ class JobCancelApiEdgeTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def _client(self):
-        return TestClient(create_app())
+        return TestClient(create_app(), base_url="http://127.0.0.1")
 
     def test_cancel_missing_job_returns_404(self) -> None:
         with self._client() as client:

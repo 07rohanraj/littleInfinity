@@ -63,6 +63,8 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(title=APP_TITLE, version="0.1.0", docs_url="/docs", redoc_url=None, lifespan=lifespan)
+    from .local_boundary import LocalBoundary
+    app.add_middleware(LocalBoundary)
     from .documents import router as documents_router
     app.include_router(documents_router)
     from .knowledge import router as knowledge_router

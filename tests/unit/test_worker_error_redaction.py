@@ -62,7 +62,7 @@ class WorkerErrorRedactionTests(unittest.TestCase):
             self.assertEqual(failed.last_error_code, "handler_exception")
             self.assertIsNone(failed.last_error_detail)
 
-        client = TestClient(create_app())
+        client = TestClient(create_app(), base_url="http://127.0.0.1")
         login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
         self.assertEqual(login.status_code, 200)
         resp = client.get("/api/v1/jobs")

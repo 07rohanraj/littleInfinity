@@ -96,7 +96,7 @@ def test_owner_knowledge_api_inspection_and_csrf_rejection(vault_engine,monkeypa
             expected_policy_epoch=account.policy_epoch,expected_corpus_epoch=account.corpus_epoch)
     monkeypatch.setattr(database,'_engine',vault_engine)
     monkeypatch.setattr(database,'_session_factory',None)
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         params={'account_id':aid}
         endpoint=f'/api/v1/knowledge/{artifact}'
         assert client.get('/api/v1/knowledge',params=params).status_code==401

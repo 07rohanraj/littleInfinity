@@ -42,7 +42,7 @@ class JobApiEnqueueGuardTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_create_disabled_by_default(self) -> None:
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             resp = client.post(
                 "/api/v1/jobs",
@@ -53,7 +53,7 @@ class JobApiEnqueueGuardTests(unittest.TestCase):
 
     def test_create_rejects_unsupported_type_when_enabled(self) -> None:
         os.environ["LI_ENABLE_JOB_CREATION"] = "1"
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             resp = client.post(
                 "/api/v1/jobs",
@@ -65,7 +65,7 @@ class JobApiEnqueueGuardTests(unittest.TestCase):
     def test_create_allows_registered_opt_in_handler(self) -> None:
         os.environ["LI_ENABLE_JOB_CREATION"] = "1"
         os.environ["LI_ENABLE_HEALTH_PING_HANDLER"] = "1"
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             headers = {"X-LI-CSRF": login.json()["csrf_token"]}
             resp = client.post(

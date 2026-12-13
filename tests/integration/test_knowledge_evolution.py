@@ -91,7 +91,7 @@ def test_history_api_requires_owner_and_never_bypasses_exclusion(vault_engine,mo
     from littleinfinity.ingestion.pipeline.documents import exclude_record
     aid,_,prior,current,hit=evolution(vault_engine)
     monkeypatch.setattr(database,'_engine',vault_engine);monkeypatch.setattr(database,'_session_factory',None)
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         params={'account_id':aid,'history':'true'}
         assert client.get('/api/v1/knowledge',params=params).status_code==401
         client.cookies.set(SESSION_COOKIE_NAME,issue_session().session_id)

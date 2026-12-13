@@ -17,7 +17,8 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: apiTarget,
-        changeOrigin: true,
+        // Preserve the browser authority so the API can enforce same-origin.
+        changeOrigin: false,
       },
     },
   },

@@ -36,7 +36,7 @@ class ImportsApiStubTests(unittest.TestCase):
         from littleinfinity.storage.database import get_engine
 
         Base.metadata.create_all(get_engine())
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             r = client.post("/api/v1/imports/upload")
             self.assertEqual(r.status_code, 401)
 
@@ -44,7 +44,7 @@ class ImportsApiStubTests(unittest.TestCase):
         from littleinfinity.storage.database import get_engine
 
         Base.metadata.create_all(get_engine())
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             r = client.get("/api/v1/imports/status")
             self.assertEqual(r.status_code, 401)
 
@@ -52,7 +52,7 @@ class ImportsApiStubTests(unittest.TestCase):
         from littleinfinity.storage.database import get_engine
 
         Base.metadata.create_all(get_engine())
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             csrf = self._login(client)
             r = client.post("/api/v1/imports/upload")
             self.assertEqual(r.status_code, 403)
@@ -64,7 +64,7 @@ class ImportsApiStubTests(unittest.TestCase):
         from littleinfinity.storage.database import get_engine
 
         Base.metadata.create_all(get_engine())
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             self._login(client)
             r = client.get("/api/v1/imports/status")
             self.assertEqual(r.status_code, 501)

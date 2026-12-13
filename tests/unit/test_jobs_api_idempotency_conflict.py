@@ -39,7 +39,7 @@ class JobApiIdempotencyConflictTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_same_idempotency_key_different_payload_returns_409(self) -> None:
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             login = client.post("/api/v1/session", json={"passphrase": "testpassphrase"})
             headers = {"X-LI-CSRF": login.json()["csrf_token"]}
             r1 = client.post("/api/v1/jobs", json={"job_type": "jobs.health_ping", "idempotency_key": "k1", "max_attempts": 3}, headers=headers)
