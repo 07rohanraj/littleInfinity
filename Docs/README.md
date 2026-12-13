@@ -12,6 +12,14 @@
 
 [Google Takeout extraction status](GOOGLE_TAKEOUT_EXTRACTION_STATUS.md) records the verified private capture, storage saved by removing exact duplicate unpacked folders, and the remaining checks before any original ZIP can be removed.
 
+[Other export preservation](PERSONAL_EXPORT_CAPTURE_STATUS.md) records complete private captures of Notion, ChatGPT, Instagram and WhatsApp, including original attachments, source attribution and outstanding normalization work.
+
+[Durable import contract](DURABLE_IMPORT_CONTRACT.md) defines how captures become PostgreSQL evidence and records, with identity/revision rules, source mappings, privacy transactions and implementation acceptance cases.
+
+[Knowledge Engine proposal](KNOWLEDGE_ENGINE_DESIGN.md) defines classification, extraction, consolidation, temporal evolution, incremental processing and knowledge views within the existing PostgreSQL application, with research comparisons, inventory-based cost scenarios and acceptance gates.
+
+[Architecture implementation handoff](../Codex/ARCHITECTURE_IMPLEMENTATION_HANDOFF_2026-12-13.md) records the implemented retained-document path, worker corrections, canonical feature coverage and bounded OpenCode tasks.
+
 [Notion document adapter design](NOTION_ADAPTER_DESIGN.md) turns one contrasting source candidate into a synthetic-first contract and acceptance plan without treating CSV rows as confirmed page duplicates.
 
 [Feature architecture handoff](FEATURE_ARCHITECTURE_HANDOFF.md) expands all eleven capabilities into behavior, evidence, failure and acceptance guidance for OpenCode. It records the 9 December generated-interpretation choice and points to decisions still needed for real data. The [EGM architectural review](Reviews/2026-12-06-EGM/README.md) contains the eight open contract findings and proposed wording.
