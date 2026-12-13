@@ -1,7 +1,7 @@
 {
   "task_id": "OC-AUTH-RESOURCE-BOUNDS-001",
   "status": "ready_for_review",
-  "branch": "feature/auth-resource-bounds",
+  "branch": "opencode/development",
   "changed_paths": [
     "backend/src/littleinfinity/api/security.py",
     "backend/src/littleinfinity/api/app.py",
@@ -13,6 +13,7 @@
     "tests/integration/test_durable_documents.py",
     "tests/integration/test_knowledge_evolution.py",
     "tests/integration/test_knowledge_statements.py",
+    "opencode/README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
@@ -21,10 +22,11 @@
     "Auth/jobs/origin/privacy unit suite: 51 passed",
     "Document/knowledge integration on SQLite and PostgreSQL18: 28 passed, 2 skipped",
     "Full tests/unit: 454 passed, 2 skipped, 23 subtests passed",
+    "Full backend suite on isolated PostgreSQL18 at 9b0a2cb: 604 passed, 8 skipped, 23 subtests passed",
     "Real browser/API/PostgreSQL gate passed on rerun; first browser launch failed transiently at the browser stage"
   ],
   "blockers": [
-    "The full PostgreSQL suite was not rerun after the auth change; full unit and focused PostgreSQL integration were run.",
-    "Limits are process-local and reset on restart; no distributed or multi-worker enforcement is claimed."
+    "Limits are process-local and reset on restart; no distributed or multi-worker enforcement is claimed.",
+    "The first web-gate browser launch was transiently flaky; the immediate rerun passed."
   ]
 }

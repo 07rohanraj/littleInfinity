@@ -1952,3 +1952,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added deterministic injected-clock tests for attempt expiry/retry timing, failure accounting and slot release, exclusive/no-queue verification, session bounds/expiry/eviction, concurrent session mutation, CSRF checks, and API-level throttling.
 - Checks: auth/API tests **11 passed**; auth/jobs/origin/privacy **51 passed**; document/knowledge integration **28 passed, 2 skipped**; full `tests/unit` **454 passed, 2 skipped, 23 subtests**. The real browser/API/PostgreSQL gate passed on rerun after one transient browser-stage failure.
 - Documented the process-local/reset limitations in `Docs/ARCHITECTURE_AND_STACK.md`. No personal data or external providers involved.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 full-suite confirmation
+- Merged the auth feature into `opencode/development` as `9b0a2cb` and ran the complete backend suite on an isolated PostgreSQL18 database with matching `LI_PG_BIN`: **604 passed, 8 skipped, 23 subtests passed** (15m16s).
+- Dropped the isolated database and removed temporary pytest directories; root's `li_release_test_20261213` remained untouched. Browser/API/PostgreSQL gate also passed on rerun.
