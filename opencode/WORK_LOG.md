@@ -1923,3 +1923,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Added `plan_canonical_table`: returns validated v3 records plus per-row candidate identity/fingerprint/occurrence and linked/unlinked/duplicate counts. Duplicate unlinked rows stay distinct by occurrence; repeated explicit page IDs are ambiguous and fail closed; header-only tables return an empty plan.
 - Adapter tests: **20 passed**. Full `tests/unit`: **383 passed, 2 skipped, 23 subtests passed**.
 - Updated Notion design, durable-import notes and opencode status. No persistence, reconciliation or capture disposition changed.
+
+## 2026-12-13 - OC-JOBS-GATE-SCRIPT-001 reliable gate script (ready_for_review)
+- Fixed `scripts/run_jobs_postgres_gate.ps1` to prefer `backend/.venv` Python (or `LI_PYTHON`), set both `LI_TEST_DATABASE_URL` and `LI_DATABASE_URL`, use absolute repo paths, and run the concurrency race test alongside the gate.
+- Executed it against a separate PostgreSQL18 database: **6 passed** (5 gate + 1 concurrency) in 2m20s. Dropped the database; root's `li_release_test_20261213` remained untouched.
+- Documented the script alternative in the PostgreSQL runbook. No application code changed.

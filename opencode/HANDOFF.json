@@ -1,22 +1,18 @@
 {
-  "task_id": "OC-NOTION-CSV-IDENTITY-PLAN-001",
+  "task_id": "OC-JOBS-GATE-SCRIPT-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "backend/src/littleinfinity/ingestion/adapters/notion_csv.py",
-    "tests/unit/test_notion_csv_adapter.py",
-    "Docs/NOTION_ADAPTER_DESIGN.md",
-    "Docs/DURABLE_IMPORT_CONTRACT.md",
-    "opencode/README.md",
+    "scripts/run_jobs_postgres_gate.ps1",
+    "opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "tests/unit/test_notion_csv_adapter.py: 20 passed",
-    "Full tests/unit: 383 passed, 2 skipped, 23 subtests passed (8m34s)",
-    "Plans distinguish duplicate unlinked rows by occurrence, count linked/unlinked/duplicate rows, return validated records, and fail closed on repeated explicit page IDs; header-only tables produce empty plans."
+    "Ran scripts/run_jobs_postgres_gate.ps1 against an isolated PostgreSQL18 database: 6 passed (jobs gate 5 + concurrency 1), 2m20s.",
+    "Script selected backend/.venv Python, ran Alembic upgrade/downgrade/upgrade, set both database URL env vars, and used repository-relative absolute paths."
   ],
   "blockers": [
-    "The plan is non-persistent; identity policy, reconciliation and import persistence remain open.",
+    "The script covers the jobs gate/concurrency, not the document-import or recovery tests.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

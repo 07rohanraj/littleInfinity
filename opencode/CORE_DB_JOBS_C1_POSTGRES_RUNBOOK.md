@@ -38,6 +38,14 @@ backend\.venv\Scripts\python.exe -m pytest tests/integration/test_core_db_jobs_p
 backend\.venv\Scripts\python.exe -m pytest tests/integration/test_job_concurrency_postgres.py -q --basetemp="$env:TEMP\opencode\pytest-jobs-race"
 ```
 
+Alternatively, with `LI_ALLOW_DESTRUCTIVE_DB_TESTS=1` set:
+
+```powershell
+& .\scripts\run_jobs_postgres_gate.ps1 -DatabaseUrl $env:LI_TEST_DATABASE_URL
+```
+
+The script prefers `backend/.venv` Python (or `LI_PYTHON`), runs Alembic upgrade/downgrade/upgrade, then runs the gate and concurrency tests. Verified with 6 passed on an isolated PostgreSQL18 database.
+
 Expected coverage: Alembic upgrade/downgrade/upgrade, idempotency uniqueness, claim/lease/token
 fencing, expired-lease reclaim, cancel terminalization, and a two-session claim race where the
 stale token cannot complete or renew. The gate test leaves the migrated schema in place, so the

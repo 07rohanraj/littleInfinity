@@ -23,26 +23,46 @@ if ($dbName.ToLower() -notmatch '(^|[^a-z0-9])(test|gate)([^a-z0-9]|$)') {
   Write-Error "Database name must contain an explicit test/gate marker."
 }
 
-$python = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } elseif (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { $null }
-if (-not $python) {
-  Write-Error "Python not found on PATH (expected python or py)."
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$venvPython = Join-Path $repoRoot "backend/.venv/Scripts/python.exe"
+if (-not (Test-Path -LiteralPath $venvPython)) {
+  $venvPython = Join-Path $repoRoot "backend/.venv/bin/python"
 }
+$python = $null
 $pythonArgs = @()
-if ($python -eq "py") { $pythonArgs = @("-3") }
+if ($env:LI_PYTHON) {
+  $python = $env:LI_PYTHON
+} elseif (Test-Path -LiteralPath $venvPython) {
+  $python = $venvPython
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+  $python = "python"
+} elseif (Get-Command py -ErrorAction SilentlyContinue) {
+  $python = "py"
+  $pythonArgs = @("-3")
+} else {
+  Write-Error "Python not found (set LI_PYTHON or create backend/.venv)."
+}
 
 $env:LI_DATABASE_URL = $DatabaseUrl
+$env:LI_TEST_DATABASE_URL = $DatabaseUrl
 $env:LI_TEST_DATABASE = "1"
-$env:PYTHONPATH = "backend/src"
+$env:PYTHONPATH = Join-Path $repoRoot "backend/src"
+$alembicConfig = Join-Path $repoRoot "backend/alembic.ini"
 
+Write-Host "Using Python: $python"
 Write-Host "Running Alembic upgrade head..."
-& $python @pythonArgs -m alembic -c backend/alembic.ini upgrade head
+& $python @pythonArgs -m alembic -c $alembicConfig upgrade head
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Running Alembic downgrade base..."
-& $python @pythonArgs -m alembic -c backend/alembic.ini downgrade base
+& $python @pythonArgs -m alembic -c $alembicConfig downgrade base
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Running Alembic upgrade head..."
-& $python @pythonArgs -m alembic -c backend/alembic.ini upgrade head
+& $python @pythonArgs -m alembic -c $alembicConfig upgrade head
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Running Postgres-gated integration tests..."
-& $python @pythonArgs -m pytest -q tests/integration/test_core_db_jobs_postgres_gate.py
+$tests = @(
+  (Join-Path $repoRoot "tests/integration/test_core_db_jobs_postgres_gate.py"),
+  (Join-Path $repoRoot "tests/integration/test_job_concurrency_postgres.py")
+)
+& $python @pythonArgs -m pytest -q @tests
 exit $LASTEXITCODE
