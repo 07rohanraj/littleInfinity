@@ -473,10 +473,6 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         self.assertEqual(document.source_extension["li.synthetic.nested"], expected)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_bundle_document_and_table_row_accessors(self) -> None:
         bundle = self.parsed_v3_bundle()
         self.assertEqual(len(bundle.documents), 1)
@@ -489,3 +485,19 @@ if __name__ == "__main__":
         v2 = Bundle.from_dict(self.load_v2_fixture())
         self.assertEqual(v2.documents, ())
         self.assertEqual(v2.table_rows, ())
+
+
+    def test_bundle_summary_counts_kinds_and_measurements(self) -> None:
+        summary = self.parsed_v3_bundle().summary()
+        self.assertEqual(summary["evidence_count"], 4)
+        self.assertEqual(summary["record_count"], 4)
+        self.assertEqual(summary["event_count"], 1)
+        self.assertEqual(summary["document_count"], 1)
+        self.assertEqual(summary["table_row_count"], 2)
+        self.assertEqual(summary["measurement_count"], 2)
+        self.assertEqual(summary["collection_snapshot_count"], 0)
+        self.assertEqual(summary["collection_membership_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1540,6 +1540,20 @@ class Bundle:
             if isinstance(item, TableRowObservationRecord)
         )
 
+    def summary(self) -> dict[str, int]:
+        return {
+            "evidence_count": len(self.evidence),
+            "record_count": len(self.records),
+            "event_count": len(self.events),
+            "document_count": len(self.documents),
+            "table_row_count": len(self.table_rows),
+            "collection_snapshot_count": len(self.collection_snapshots),
+            "collection_membership_count": len(self.collection_memberships),
+            "measurement_count": sum(
+                len(record.measurements) for record in self.table_rows
+            ),
+        }
+
     @classmethod
     def from_dict(cls, raw: Any, *, field: str = "bundle") -> "Bundle":
         source = require_mapping(raw, field=field)

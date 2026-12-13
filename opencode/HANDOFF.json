@@ -1,5 +1,5 @@
 {
-  "task_id": "OC-BUNDLE-ACCESSORS-001",
+  "task_id": "OC-BUNDLE-SUMMARY-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
@@ -9,8 +9,9 @@
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Canonical v1/v3 suites: 79 passed, 7 subtests passed.",
-    "Bundle.documents and Bundle.table_rows return typed records and are empty for v2."
+    "Canonical v1/v3 suites: 81 passed, 7 subtests passed.",
+    "Bundle.summary counts evidence, records, kinds and table-row measurements.",
+    "Corrected the test-file placement so the new accessor and summary tests are actually collected."
   ],
   "blockers": []
 }
