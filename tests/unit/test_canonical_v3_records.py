@@ -163,6 +163,19 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown field"):
             Bundle.from_dict(raw)
 
+    def test_imported_at_must_be_known_with_offset(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["imported_at"] = {
+            "value": None,
+            "precision": "unknown",
+            "timezone_status": "absent",
+            "original": None,
+        }
+        with self.assertRaisesRegex(
+            ValueError, "must be a known timestamp with an explicit offset"
+        ):
+            Bundle.from_dict(raw)
+
     def test_record_version_must_match_bundle(self) -> None:
         raw = self.load_v3_fixture()
         raw["records"][0]["schema_version"] = 2

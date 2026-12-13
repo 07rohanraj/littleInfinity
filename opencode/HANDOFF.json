@@ -13,8 +13,8 @@
     "opencode/README.md"
   ],
   "checks": [
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_canonical_v3_records.py tests/unit/test_canonical_records.py (48 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (334 passed, 2 skipped, 16 subtests at HEAD 63b5ac8)"
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_canonical_v3_records.py tests/unit/test_canonical_records.py (49 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (335 passed, 2 skipped, 16 subtests at HEAD 63b5ac8)"
   ],
   "blockers": [
     "v3 persistence and typed CSV import are not implemented; CSV remains evidence-only until the table-row path is wired into reviewed import.",

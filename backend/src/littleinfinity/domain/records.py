@@ -1200,7 +1200,7 @@ class DocumentRecord:
             actor_id,
             author_role,
             TemporalValue.from_dict(require_present(source, "recorded_at", field=field), field=f"{field}.recorded_at"),
-            TemporalValue.from_dict(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
+            _require_imported_at(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
             require_string(require_present(source, "language", field=field), field=f"{field}.language"),
             title,
             content,
@@ -1357,7 +1357,7 @@ class TableRowObservationRecord:
             actor_id,
             author_role,
             TemporalValue.from_dict(require_present(source, "observed_at", field=field), field=f"{field}.observed_at"),
-            TemporalValue.from_dict(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
+            _require_imported_at(require_present(source, "imported_at", field=field), field=f"{field}.imported_at"),
             require_string(require_present(source, "table_selector", field=field), field=f"{field}.table_selector"),
             require_string(source.get("table_title", ""), field=f"{field}.table_title", allow_empty=True),
             row_number,
@@ -1400,6 +1400,17 @@ class TableRowObservationRecord:
         if self.source_time is not None:
             result["source_time"] = self.source_time.to_dict()
         return result
+
+
+def _require_imported_at(raw: Any, *, field: str) -> TemporalValue:
+    imported_at = TemporalValue.from_dict(raw, field=field)
+    if (
+        imported_at.value is None
+        or imported_at.precision is not TimePrecision.SECOND
+        or imported_at.timezone_status is not TimezoneStatus.EXPLICIT_OFFSET
+    ):
+        raise ValueError(f"{field} must be a known timestamp with an explicit offset")
+    return imported_at
 
 
 def _source_id_from(source: Mapping[str, Any], field: str) -> str:
