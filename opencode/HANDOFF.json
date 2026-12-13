@@ -1,22 +1,16 @@
 {
-  "task_id": "OC-FINAL-VERIFY-001",
+  "task_id": "OC-BUNDLE-DIFF-CLI-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "README.md",
-    "opencode/README.md",
-    "Docs/WHERE_WE_ARE.md",
-    "Docs/PROJECT_COMPLETION_ROADMAP.md",
+    "scripts/compare_canonical_bundles.py",
+    "tests/unit/test_compare_canonical_bundles.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Web: npm run typecheck passed; npm test 2 files/10 tests passed; npm run build passed (44 modules).",
-    "Full backend suite on isolated PostgreSQL18 at 30d306d with LI_PG_BIN: 618 passed, 8 skipped, 23 subtests passed (14m).",
-    "Dropped the isolated database and cleaned temporary pytest directories; root's li_release_test_20261213 remained untouched."
+    "Bundle-diff CLI tests: 2 passed.",
+    "Reports schema/summary deltas and left/right-only evidence and record IDs; invalid input exits 2."
   ],
-  "blockers": [
-    "Browser e2e was verified earlier; this final pass covered typecheck, component tests, build and the full backend suite.",
-    "No real Data/ source was inspected or processed."
-  ]
+  "blockers": []
 }

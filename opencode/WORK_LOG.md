@@ -2014,3 +2014,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Completed the ten-task hardening batch: API body limit, Secure-cookie configuration, typed bundle accessors/summary, canonical validator CLI, canonical/CSV edge tests, auth edge tests, status refresh, extended PostgreSQL gate, and final web/backend verification.
 - Web: typecheck passed, **10 tests** passed, production build passed. Full backend suite at `30d306d` on isolated PostgreSQL18: **618 passed, 8 skipped, 23 subtests passed**.
 - Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated README/status snapshots.
+
+## 2026-12-13 - OC-BUNDLE-DIFF-CLI-001 canonical bundle comparison (ready_for_review)
+- Added `scripts/compare_canonical_bundles.py` to validate two bundles and report summary deltas plus left/right-only evidence and record IDs, capped at 100 IDs per side. Invalid input fails with static JSON.
+- Subprocess tests cover v3-vs-v2 comparison and invalid input. CLI tests: **2 passed**.
