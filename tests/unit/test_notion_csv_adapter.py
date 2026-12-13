@@ -9,6 +9,7 @@ import pytest
 
 from littleinfinity.domain.records import Bundle, TableRowObservationRecord
 from littleinfinity.ingestion.adapters.notion_csv import (
+    candidate_row_identity,
     canonical_table_rows,
     inventory_notion_csv,
     inventory_notion_csv_files,
@@ -258,3 +259,24 @@ def test_row_fingerprints_number_duplicate_rows() -> None:
     assert (fingerprints[0][1], fingerprints[1][1]) == (0, 1)
     assert fingerprints[2][0] != fingerprints[0][0]
     assert fingerprints[2][1] == 0
+
+
+def test_candidate_row_identity_prefers_explicit_page_id() -> None:
+    raw = b"ID,Title\n01234567-89ab-cdef-0123-456789abcdef,With id\n"
+    table = parse_notion_csv(raw, "rows.csv")
+    assert (
+        candidate_row_identity(table, table.rows[0], occurrence=7)
+        == "page_0123456789abcdef0123456789abcdef"
+    )
+
+
+def test_candidate_row_identity_uses_fingerprint_and_occurrence() -> None:
+    table = parse_notion_csv(b"Name\nA\nA\n", "Table.csv")
+    fingerprints = row_fingerprints(table)
+    first = candidate_row_identity(table, table.rows[0], occurrence=0)
+    second = candidate_row_identity(table, table.rows[1], occurrence=1)
+    assert first == f"row_{fingerprints[0][0]}_0"
+    assert second == f"row_{fingerprints[1][0]}_1"
+    assert first != second
+    with pytest.raises(ValueError, match="notion_csv_invalid_occurrence"):
+        candidate_row_identity(table, table.rows[0], occurrence=-1)

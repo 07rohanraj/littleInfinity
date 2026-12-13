@@ -1913,3 +1913,8 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-STATUS-REFRESH-001 workspace status refresh (ready_for_review)
 - Updated `opencode/README.md` to the latest unit-suite result (**374 passed, 2 skipped, 23 subtests**) and to distinguish the pure CSV-to-v3 mapper/fingerprint helpers from still-unimplemented persistence and end-to-end typed CSV import.
 - Documentation-only; no code or tests changed.
+
+## 2026-12-13 - OC-NOTION-CSV-ROW-IDENTITY-001 candidate identity helper (ready_for_review)
+- Added `candidate_row_identity`: explicit normalized page ID wins; otherwise use `row_<versioned fingerprint>_<zero-based occurrence>`. Invalid occurrence values fail closed. The helper is deterministic input for a future coordinator, not a final persistence policy.
+- Tests cover explicit-ID precedence, duplicate-row occurrence distinction and invalid occurrence rejection. Adapter tests: **16 passed**. Full `tests/unit`: **376 passed, 2 skipped, 23 subtests passed**.
+- Updated design/durable-import notes and opencode status. Changed/ambiguous rows still require review, and persistence/reconciliation remain unimplemented.

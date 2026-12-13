@@ -1,16 +1,22 @@
 {
-  "task_id": "OC-STATUS-REFRESH-001",
+  "task_id": "OC-NOTION-CSV-ROW-IDENTITY-001",
   "status": "ready_for_review",
   "changed_paths": [
+    "backend/src/littleinfinity/ingestion/adapters/notion_csv.py",
+    "tests/unit/test_notion_csv_adapter.py",
+    "Docs/NOTION_ADAPTER_DESIGN.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Documentation-only refresh; no code or tests changed.",
-    "Updated unit-suite counts to the latest verified 374 passed, 2 skipped, 23 subtests and noted the pure CSV mapper/fingerprint helpers."
+    "tests/unit/test_notion_csv_adapter.py: 16 passed",
+    "Full tests/unit: 376 passed, 2 skipped, 23 subtests passed (6m50s)",
+    "Candidate IDs prefer explicit normalized page IDs; unlinked rows use versioned fingerprint plus occurrence, and negative/non-integer occurrences are rejected."
   ],
   "blockers": [
-    "Persistence and end-to-end typed CSV import remain unimplemented."
+    "Candidate identity is not a persistence policy; changed/ambiguous rows, reconciliation and persistence remain open.",
+    "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

@@ -239,3 +239,20 @@ def row_fingerprints(table: NotionCsvTable) -> tuple[tuple[str, int], ...]:
         counts[fingerprint] = occurrence + 1
         result.append((fingerprint, occurrence))
     return tuple(result)
+
+
+def candidate_row_identity(
+    table: NotionCsvTable, row: NotionCsvRow, *, occurrence: int = 0
+) -> str:
+    """Return a deterministic candidate ID, not a final persisted identity.
+
+    An explicit validated page ID takes precedence. Otherwise the identity is the
+    versioned fingerprint plus a caller-supplied zero-based occurrence number, so
+    duplicate rows stay distinct and edited cells change the fingerprint. A
+    coordinator must still treat changed or ambiguous rows as reviewable.
+    """
+    if row.page_id is not None:
+        return "page_" + row.page_id
+    if type(occurrence) is not int or occurrence < 0:
+        raise ValueError("notion_csv_invalid_occurrence")
+    return f"row_{row_fingerprint(table, row)}_{occurrence}"
