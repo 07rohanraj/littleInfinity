@@ -1870,3 +1870,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Added failing tests for NaN and positive/negative infinity in top-level and nested source-extension values; the recursive validator previously accepted them.
 - Source extensions now reject non-finite floats with a bounded validation error, keeping canonical metadata serializable as valid JSON. Integers, booleans, nulls, strings, lists and string-keyed mappings remain accepted.
 - Canonical suites: **78 passed, 7 subtests passed**. Full `tests/unit`: **366 passed, 2 skipped, 23 subtests passed**.
+
+## 2026-12-13 - OC-CORE-DB-JOBS-C1-RUNBOOK-REFRESH-001 verified PostgreSQL runbook (ready_for_review)
+- Replaced the stale Docker/PG16-only runbook with the verified isolated-PostgreSQL procedure: guard, unique database, venv Python, explicit pytest `--basetemp`, jobs gate + concurrency reuse, import-worker probes, recovery client compatibility via `LI_PG_BIN`, and cleanup checks.
+- Uses placeholders instead of machine-specific paths/credentials. No code or test behavior changed; no tests rerun for this documentation task.
+- The documented expected results match the previously recorded runs in this log: jobs gate 5 passed, concurrency 1 passed, import worker 6 passed, and the full suite's single PATH-related recovery failure resolved by `LI_PG_BIN` (PG18).
