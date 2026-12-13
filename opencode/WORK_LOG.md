@@ -1964,3 +1964,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Replaced the stale 6 December owner status with the current synthetic foundation, the verified PostgreSQL18 snapshot (**604 passed, 8 skipped, 23 subtests**), and the remaining personal-data/release boundaries.
 - Updated the completion roadmap audit to distinguish implemented foundation slices from unaccepted packages; all package checkboxes remain unchecked. Next sequence focuses on multi-record ingestion, the first source-specific library, retained-text choices, recovery/erasure and R1a acceptance.
 - Documentation-only; no code or tests changed. Relative links checked; `git diff --check` clean.
+
+## 2026-12-13 - OC-MULTI-RECORD-CONTRACT-001 shard-to-many contract (ready_for_review)
+- Added the explicit multi-record unit contract to `Docs/DURABLE_IMPORT_CONTRACT.md`: one retained unit, many records bound by exact `SourceSlice`, stable source/context keys, role/branch projections, record dispositions and mapping-version revisions.
+- Defined replay conflicts for changed unit/slice/context/mapping, ChatGPT conversation/message branch semantics, CSV table/row semantics, shared-container erasure, and required synthetic acceptance cases.
+- Documentation-only; no persistence, schema, or test behavior changed. No personal data accessed.

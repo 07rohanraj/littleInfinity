@@ -106,6 +106,38 @@ The Notion pilot must account for all 4,667 Markdown and 136 CSV source files in
 | Partial corrupt input or oversized chunk | Safe code, bounded memory and disk, prior committed evidence still usable |
 | New generated interpretation after correction | Owner correction remains authoritative; dependent stale results suppressed |
 
+### Multi-record unit contract (required before ChatGPT/CSV persistence)
+
+One source unit may produce many records without duplicating the retained unit bytes. The unit is
+the exact imported file/shard identified by selector, complete-unit digest and approved manifest
+entry. Every derived record carries:
+
+- a stable source kind and source key (not an array position);
+- a context key for the conversation/table/tenant scope that disambiguates otherwise equal keys;
+- an exact `SourceSlice` binding (unit selector, unit digest, start/end bytes, payload digest);
+- a role/branch/status projection only where the source supports it;
+- a validated namespaced extension for source-specific detail;
+- a derivative/version key so changed mapping or context creates a reviewable revision, not a
+  silent overwrite.
+
+The coordinator records one batch observation per unit and a record-level disposition for every
+planned record. Replaying a committed unit verifies the manifest, unit digest, slice binding,
+context key and mapping version before returning a terminal outcome. A changed unit, slice,
+context, role/branch projection or mapping version is a conflict; an unchanged replay remains
+idempotent. Checkpoints bind deterministic plan order, never an array offset in mutable input.
+
+ChatGPT shards produce conversation and message records with the source tree and alternate
+branches preserved; owner/assistant roles remain projections, not confirmed personal identity.
+CSV tables produce table/schema and row observations; cells stay text unless a reviewed field
+policy establishes a typed value, and table titles never establish identity. Shared evidence is
+deleted or excluded coherently with every dependent record; a record must not outlive the only
+retained bytes that support it.
+
+Required synthetic acceptance: multi-conversation shard with BOM/Hindi/emoji and reordered
+conversations; duplicate/ambiguous explicit IDs; changed slice/context/mapping replay;
+interrupted multi-record checkpoint and resume; input-disconnected reads; shared-container
+exclusion/deletion; and proof that no whole shard is copied once per record.
+
 ## 7. OpenCode slices and evidence to return
 
 1. `IMPORT-CONTRACT-001`: implement the v3 document/row envelope and synthetic Notion/document/measurement fixtures; maintain v1/v2 compatibility. No persistence change yet.

@@ -1,19 +1,18 @@
 {
-  "task_id": "OC-STATUS-DOCS-001",
+  "task_id": "OC-MULTI-RECORD-CONTRACT-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "Docs/WHERE_WE_ARE.md",
-    "Docs/PROJECT_COMPLETION_ROADMAP.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Docs-only status refresh; relative link check found 0 broken links.",
-    "Updated the current capability audit, 604-test PostgreSQL18 snapshot, and the next multi-record/import/recovery sequence; acceptance checkboxes remain unchecked."
+    "Documentation-only contract addition; git diff --check clean.",
+    "Defines exact unit/slice binding, stable source/context keys, dispositions, replay conflicts, ChatGPT branch/role treatment, CSV schema/row treatment, shared-evidence erasure and synthetic acceptance cases."
   ],
   "blockers": [
-    "This is an engineering-status snapshot, not independent release acceptance.",
+    "No ChatGPT/CSV multi-record persistence is implemented yet; schema and coordinator work remain.",
     "No real Data/ source was inspected or processed."
   ]
 }
