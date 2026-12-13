@@ -21,8 +21,7 @@ class NotionOutcome:
     document: DocumentCandidate | None = None
 
 
-def inventory_outcomes(reader: CaptureReader) -> Iterator[NotionOutcome]:
-    entries = reader.inventory()
+def validate_inventory(entries: tuple[CaptureEntry, ...]) -> None:
     page_ids: set[str] = set()
     for entry in entries:
         if PurePosixPath(entry.selector).suffix.lower() != ".md":
@@ -36,6 +35,11 @@ def inventory_outcomes(reader: CaptureReader) -> Iterator[NotionOutcome]:
         page_ids.add(page_id)
     if not page_ids:
         raise ValueError("notion_ambiguous_source")
+
+
+def inventory_outcomes(reader: CaptureReader) -> Iterator[NotionOutcome]:
+    entries = reader.inventory()
+    validate_inventory(entries)
     for entry in entries:
         raw = reader.read(entry)
         if PurePosixPath(entry.selector).suffix.lower() != ".md":

@@ -6,7 +6,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from littleinfinity.ingestion.adapters.notion import inventory_outcomes
+from littleinfinity.ingestion.intake.document_adapters import select_document_adapter, verified_document_units
 from littleinfinity.ingestion.readers.capture import CaptureReader,CaptureLimits
 from littleinfinity.ingestion.pipeline.documents import commit_unit,finish_batch
 from littleinfinity.jobs.service import guard_job_effects
@@ -40,13 +40,18 @@ def handle_document_import(session: Session,job: Job) -> None:
     next_index=checkpoint.get('next_index',0)
     if type(next_index) is not int or next_index<0:raise VaultConflict("invalid_import_checkpoint")
     with CaptureReader(path,CaptureLimits(max_file_bytes=8*1024*1024)) as reader:
-        if reader.metadata.get('source')!='notion' or reader.manifest_digest!=checkpoint.get('snapshot'):
+        adapter=select_document_adapter(reader)
+        if reader.manifest_digest!=checkpoint.get('snapshot'):
             raise VaultConflict("import_snapshot_changed")
+        from littleinfinity.storage.vault import SourceAccount
+        account=session.get(SourceAccount,aid)
+        if account is None or account.provider!=adapter.family or batch.parser_version!=adapter.version:
+            raise VaultConflict('import_adapter_changed')
         if len(reader.inventory())!=batch.expected_units or next_index>batch.expected_units:
             raise VaultConflict("import_checkpoint_mismatch")
-        for index,outcome in enumerate(inventory_outcomes(reader)):
+        for index,outcome in enumerate(verified_document_units(reader,adapter)):
             if index<next_index:continue
-            raw=outcome.document.raw_bytes if outcome.document else reader.read(outcome.entry)
+            raw=outcome.raw_bytes
             lock_account(session,aid)
             guard_job_effects(session,job_id,worker_id=worker_id,claim_token=token)
             commit_unit(session,bid,outcome.entry.selector,raw,outcome.document)
@@ -65,19 +70,19 @@ def handle_document_import(session: Session,job: Job) -> None:
 def enqueue_import(engine,path: Path,*,account_key: str,policy_version: str,expected_snapshot: str) -> dict:
     if os.environ.get("LI_ENABLE_DOCUMENT_IMPORT_HANDLER")!="1":raise VaultConflict("import_handler_disabled")
     from littleinfinity.ingestion.pipeline.documents import InputUnit,begin_batch,register_account
-    from littleinfinity.ingestion.adapters.notion import ADAPTER_VERSION
     from littleinfinity.jobs.service import create_job
     resolved=path.resolve(strict=True)
     if configured_capture(resolved.name)!=resolved:raise VaultConflict("capture_alias_escape")
     with CaptureReader(resolved,CaptureLimits(max_file_bytes=8*1024*1024)) as reader:
-        if reader.metadata.get('source')!='notion' or reader.manifest_digest!=expected_snapshot:
+        adapter=select_document_adapter(reader)
+        if reader.manifest_digest!=expected_snapshot:
             raise VaultConflict("import_snapshot_changed")
         # Validate all input before the plan becomes runnable.
-        for _ in inventory_outcomes(reader):pass
+        for _ in verified_document_units(reader,adapter):pass
         with Session(engine) as session,session.begin():
-            aid=register_account(session,"notion",account_key)
+            aid=register_account(session,adapter.family,account_key)
             bid=begin_batch(session,aid,reader.manifest_digest,[InputUnit(e.selector,e.sha256,e.size) for e in reader.inventory()],
-                            parser_version=ADAPTER_VERSION,policy_version=policy_version)
+                            parser_version=adapter.version,policy_version=policy_version)
         with Session(engine) as session:
             job=create_job(session,job_type="imports.documents",idempotency_key="document-import:"+bid,
                 scope_type="import_batch",scope_id=bid,policy_version=policy_version,

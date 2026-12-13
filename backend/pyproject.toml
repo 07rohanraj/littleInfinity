@@ -27,6 +27,7 @@ dev = [
 littleinfinity-worker = "littleinfinity.jobs.worker:main"
 littleinfinity-api = "littleinfinity.api.run:main"
 littleinfinity-maintenance = "littleinfinity.recovery.maintenance:main"
+littleinfinity-import = "littleinfinity.ingestion.intake.cli:main"
 
 
 [tool.setuptools]
