@@ -1,15 +1,16 @@
 {
-  "task_id": "OC-AUTH-RETRY-EDGES-001",
+  "task_id": "OC-CSV-PLAN-SUMMARY-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "tests/unit/test_auth_resource_bounds.py",
+    "backend/src/littleinfinity/ingestion/adapters/notion_csv.py",
+    "tests/unit/test_notion_csv_adapter.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Auth resource tests: 10 passed.",
-    "Retry-after countdown, blocked-call non-growth and minimum retry delay covered."
+    "Notion CSV adapter suite: 24 passed.",
+    "Table plan summary exposes selector/title and linked/unlinked/duplicate row counts."
   ],
   "blockers": []
 }

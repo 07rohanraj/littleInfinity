@@ -2026,3 +2026,6 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-AUTH-RETRY-EDGES-001 retry boundary coverage (ready_for_review)
 - Added retry-after countdown, repeated-blocked-call window stability and minimum retry-delay tests. No production change.
 - Auth resource suite: **10 passed**.
+
+## 2026-12-13 - OC-CSV-PLAN-SUMMARY-001 table plan summary (ready_for_review)
+- Added `NotionCsvTablePlan.summary()` with table metadata and linked/unlinked/duplicate row counts for previews. Adapter suite: **24 passed**.

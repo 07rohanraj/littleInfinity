@@ -349,3 +349,17 @@ def test_canonical_table_plan_rejects_mismatched_base() -> None:
     other = parse_notion_csv(b"Title\nX\n", "two.csv")
     with pytest.raises(ValueError, match="notion_csv_base_table_selector_mismatch"):
         plan_canonical_table(table, base=canonical_base(other))
+
+
+def test_canonical_table_plan_summary_is_redaction_safe() -> None:
+    table = parse_notion_csv(b"Name\nA\nA\nB\n", "Table.csv")
+    summary = plan_canonical_table(table, base=canonical_base(table)).summary()
+    assert summary == {
+        "table_selector": "Table.csv",
+        "table_title": "A",
+        "row_count": 3,
+        "linked_row_count": 0,
+        "unlinked_row_count": 3,
+        "duplicate_row_count": 1,
+    }
+    assert "A" not in {summary["table_selector"]}
