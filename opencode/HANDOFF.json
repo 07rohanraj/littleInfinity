@@ -1,5 +1,5 @@
 {
-  "task_id": "OC-CORE-DB-JOBS-C1-PG-VERIFY-002",
+  "task_id": "OC-FULL-HEAD-PG-VERIFY-001",
   "status": "ready_for_review",
   "changed_paths": [
     "opencode/WORK_LOG.md",
@@ -7,13 +7,13 @@
     "opencode/README.md"
   ],
   "checks": [
-    "Isolated PG18 DB li_opencode_jobs_gate_20261213: tests/integration/test_core_db_jobs_postgres_gate.py (5 passed)",
-    "Same isolated DB: tests/integration/test_job_concurrency_postgres.py (1 passed)",
-    "Isolated PG18 DB li_opencode_import_gate_20261213: tests/integration/test_document_import_worker.py (6 passed: 3 SQLite + 3 PostgreSQL, incl. crash/reclaim, cancel, stale-owner)",
+    "Clean detached worktree at ff1f601, isolated PG18 DB: full pytest tests -> 429 passed, 1 failed, 4 skipped, 20 subtests; the only failure selected PostgreSQL 17 pg_dump from PATH",
+    "Same worktree/test with LI_PG_BIN pointed at PostgreSQL 18 binaries: tests/integration/test_postgres_recovery.py (1 passed)",
+    "Focused isolated-DB runs: jobs gate 5 passed; job concurrency 1 passed; document import worker 6 passed (3 SQLite + 3 PostgreSQL)",
     "Full SQLite unit suite at 1968aa5: 346 passed, 2 skipped, 20 subtests"
   ],
   "blockers": [
-    "Full-suite PostgreSQL rerun was not attempted while another actor has uncommitted changes; focused jobs/import gates passed on separate dropped databases.",
+    "A full-suite rerun without LI_PG_BIN will fail the recovery backup test on this machine because PATH resolves PostgreSQL 17 clients against an 18 cluster.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

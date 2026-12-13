@@ -1839,3 +1839,9 @@ o_handler (worker return + stored error code) and updated tests.
 - Created a second isolated database `li_opencode_import_gate_20261213` on the same root-provided loopback cluster; root's database was not touched.
 - `tests/integration/test_document_import_worker.py` with both backends: **6 passed** (3 SQLite + 3 PostgreSQL). The PostgreSQL variants exercised crash-before-unit with checkpoint resume under a new owner, cancellation preventing unit effects, and rejection of a stale owner's attempt; each asserts the job reaches `done` only after reconciled batch/effect state.
 - Dropped the database after the run. This closes the focused handler-effect/checkpoint jobs evidence; a full-suite PostgreSQL rerun was not attempted while another actor has uncommitted changes.
+
+## 2026-12-13 - OC-FULL-HEAD-PG-VERIFY-001 full suite on pushed HEAD
+- Added a detached worktree at `ff1f601` so uncommitted peer edits could not affect the result, plus an isolated PG18 database.
+- `pytest tests`: **429 passed, 1 failed, 4 skipped, 20 subtests passed** (7m02s). The sole failure was `test_postgres_recovery` selecting `C:/Program Files/PostgreSQL/17/bin/pg_dump` from PATH while the cluster is PostgreSQL 18.
+- Reran that test in the same worktree with `LI_PG_BIN` set to the PG18 client directory: **1 passed** (70s). Combined evidence is 430 passed / 4 skipped at `ff1f601`.
+- Dropped the isolated database and removed the worktree. Root's `li_release_test_20261213` and peer edits were untouched. Machine note: set `LI_PG_BIN` when running PostgreSQL recovery tests here.
