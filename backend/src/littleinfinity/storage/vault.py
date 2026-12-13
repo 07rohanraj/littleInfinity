@@ -1,7 +1,7 @@
 """Mappings for the existing vault scaffold and retained document evidence."""
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, Index, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,6 +18,8 @@ class VaultConflict(ValueError):
 
 
 def lock_account(session: Session, aid: str) -> "SourceAccount":
+    from .database import assert_database_ready
+    assert_database_ready(session.connection())
     account = session.scalar(select(SourceAccount).where(SourceAccount.id == aid).with_for_update().execution_options(populate_existing=True))
     if account is None:
         raise VaultConflict("account_missing")
@@ -90,6 +92,8 @@ class SourceEvidence(Base):
     text: Mapped[str | None] = mapped_column(Text)
     title: Mapped[str | None] = mapped_column(Text)
     author_role: Mapped[str] = mapped_column(String(32), default="unknown", server_default="unknown")
+    __table_args__ = (Index("uq_document_evidence_revision", "source_record_id", "revision", unique=True,
+        postgresql_where=sql_text("revision > 0"),sqlite_where=sql_text("revision > 0")),)
 
 
 class VaultChange(Base):
@@ -99,6 +103,7 @@ class VaultChange(Base):
     record_id: Mapped[str] = mapped_column(ForeignKey("source_records.id"))
     corpus_epoch: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(32))
+    evidence_id: Mapped[str | None] = mapped_column(ForeignKey("source_evidences.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -109,6 +114,7 @@ class DerivedArtifact(Base):
     kind: Mapped[str] = mapped_column(String(64))
     payload: Mapped[str] = mapped_column(Text)
     recipe: Mapped[str] = mapped_column(String(128))
+    work_key: Mapped[str] = mapped_column(String(255),default="primary",server_default="primary")
     policy_epoch: Mapped[int] = mapped_column(Integer)
     corpus_epoch: Mapped[int] = mapped_column(Integer)
     rejected: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from littleinfinity.domain.documents import DocumentCandidate
 from littleinfinity.storage.vault import ImportBatch, SourceAccount, SourceEvidence, SourceFile, SourceRecord, VaultChange
 from littleinfinity.storage.vault import VaultConflict as ImportConflict, lock_account as _lock_account
+from littleinfinity.storage.processing import BatchObservation
 
 
 @dataclass(frozen=True)
@@ -108,16 +109,21 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
     current = session.scalar(select(SourceEvidence).where(SourceEvidence.source_record_id == rid,
         SourceEvidence.revision == record.active_revision, SourceEvidence.revision > 0))
     if current is not None and current.checksum == digest and current.transform_version == document.adapter_version:
+        if session.get(BatchObservation,(unit.id,current.id)) is None:
+            session.add(BatchObservation(source_file_id=unit.id,evidence_id=current.id))
         unit.disposition = "observed_unchanged"
         return unit.disposition
     revision = (session.scalar(select(func.max(SourceEvidence.revision)).where(SourceEvidence.source_record_id == rid)) or 0) + 1
-    session.add(SourceEvidence(id=str(uuid4()), source_record_id=rid, selector=selector, checksum=digest,
+    evidence_id=str(uuid4())
+    session.add(SourceEvidence(id=evidence_id, source_record_id=rid, selector=selector, checksum=digest,
         transform_version=document.adapter_version, revision=revision, raw_bytes=raw, text=document.text,
         title=document.title, author_role=document.author_role))
+    session.flush()
+    session.add(BatchObservation(source_file_id=unit.id,evidence_id=evidence_id))
     record.active_revision = revision
     account.corpus_epoch += 1
     session.add(VaultChange(id=str(uuid4()), account_id=account.id, record_id=rid,
-        corpus_epoch=account.corpus_epoch, kind="evidence_changed"))
+        corpus_epoch=account.corpus_epoch, kind="evidence_changed",evidence_id=evidence_id))
     unit.disposition = "imported_new"
     return unit.disposition
 

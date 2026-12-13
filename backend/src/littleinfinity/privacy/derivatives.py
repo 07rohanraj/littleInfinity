@@ -16,6 +16,8 @@ from littleinfinity.storage.vault import (
 
 
 def read_artifact(session: Session, account_id: str, artifact_id: str) -> DerivedArtifact | None:
+    from littleinfinity.storage.database import assert_database_ready
+    assert_database_ready(session.connection())
     from littleinfinity.storage.vault import SourceAccount
     session.flush()
     # One SQL statement sees a consistent policy/corpus snapshot.
@@ -27,11 +29,11 @@ def read_artifact(session: Session, account_id: str, artifact_id: str) -> Derive
 
 def publish_artifact(session: Session, account_id: str, *, kind: str, payload: str, recipe: str,
                      expected_policy_epoch: int, expected_corpus_epoch: int,
-                     evidence_ids: tuple[str, ...], parent_ids: tuple[str, ...] = ()) -> str:
+                     evidence_ids: tuple[str, ...], parent_ids: tuple[str, ...] = (), work_key: str = "primary") -> str:
     account = _lock_account(session, account_id)
     if (account.policy_epoch, account.corpus_epoch) != (expected_policy_epoch, expected_corpus_epoch):
         raise ImportConflict("derivation_inputs_changed")
-    if (not kind or len(kind)>64 or not recipe or len(recipe)>128 or len(payload)>65536
+    if (not kind or len(kind)>64 or not recipe or len(recipe)>128 or len(payload)>65536 or not work_key or len(work_key)>255
             or not (evidence_ids or parent_ids) or len(evidence_ids)+len(parent_ids)>1000):
         raise ImportConflict("invalid_derivation")
     for parent in set(parent_ids):
@@ -48,14 +50,14 @@ def publish_artifact(session: Session, account_id: str, *, kind: str, payload: s
         DerivedArtifact.rejected.is_(True), DerivedArtifact.kind == kind, DerivedArtifact.payload == payload).limit(1))
     if rejected:
         raise ImportConflict("interpretation_rejected")
-    aid = str(uuid5(NAMESPACE_URL, json.dumps([account_id, kind, recipe, expected_policy_epoch,
+    aid = str(uuid5(NAMESPACE_URL, json.dumps([account_id, kind, recipe, work_key, expected_policy_epoch,
         expected_corpus_epoch, sorted(set(evidence_ids)), sorted(set(parent_ids))])))
     existing = session.get(DerivedArtifact, aid)
     if existing:
         if existing.payload != payload:
             raise ImportConflict("derivation_key_conflict")
         return aid
-    session.add(DerivedArtifact(id=aid, account_id=account_id, kind=kind, payload=payload, recipe=recipe,
+    session.add(DerivedArtifact(id=aid, account_id=account_id, kind=kind, payload=payload, recipe=recipe,work_key=work_key,
         policy_epoch=account.policy_epoch, corpus_epoch=account.corpus_epoch))
     session.flush()
     session.add_all(ArtifactEvidence(artifact_id=aid, evidence_id=eid) for eid in set(evidence_ids))

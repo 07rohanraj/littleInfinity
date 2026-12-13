@@ -9,6 +9,8 @@ from sqlalchemy import create_engine, pool
 from littleinfinity.storage.database import database_url
 from littleinfinity.storage.models import Base
 from littleinfinity.storage import vault  # noqa: F401 - register vault mappings
+from littleinfinity.storage import identity  # noqa: F401 - canonical identity mappings
+from littleinfinity.storage import processing  # noqa: F401 - incremental processing mappings
 
 config = context.config
 if config.config_file_name is not None:

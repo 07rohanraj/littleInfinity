@@ -5,7 +5,7 @@ import os
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -27,7 +27,7 @@ def database_url() -> str:
 def get_engine() -> Engine:
     global _engine
     if _engine is None:
-        _engine = create_engine(database_url(), future=True)
+        _engine = create_engine(database_url(), future=True, hide_parameters=True)
     return _engine
 
 
@@ -41,7 +41,20 @@ def get_session_factory() -> sessionmaker[Session]:
 @contextmanager
 def db_session() -> Iterator[Session]:
     with get_session_factory()() as session:
+        assert_database_ready(session.connection())
         yield session
+
+
+def assert_database_ready(connection) -> None:
+    if connection.dialect.name == "postgresql":
+        # Inspect the live database setting, not just the value inherited when a
+        # pooled connection was opened before restore began.
+        blocked = connection.scalar(text("""SELECT EXISTS (
+            SELECT 1 FROM pg_db_role_setting
+            WHERE setdatabase=(SELECT oid FROM pg_database WHERE datname=current_database())
+            AND setrole=0 AND 'li.recovery_quarantined=1'=ANY(setconfig))"""))
+        if blocked or connection.scalar(text("SELECT current_setting('li.recovery_quarantined', true)")) == "1":
+            raise RuntimeError("vault_restore_quarantined")
 
 
 def reset_engine_for_tests() -> None:

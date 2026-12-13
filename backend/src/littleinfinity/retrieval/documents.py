@@ -12,6 +12,8 @@ def _eligible(account_id: str):
 
 
 def search_documents(session: Session, account_id: str, query: str, limit: int = 20) -> list[dict]:
+    from littleinfinity.storage.database import assert_database_ready
+    assert_database_ready(session.connection())
     if not query.strip() or len(query) > 200 or not 1 <= limit <= 50:
         raise ValueError("invalid_search_bounds")
     position = func.strpos if session.get_bind().dialect.name == "postgresql" else func.instr
@@ -24,6 +26,8 @@ def search_documents(session: Session, account_id: str, query: str, limit: int =
 
 
 def open_document(session: Session, account_id: str, evidence_id: str) -> dict | None:
+    from littleinfinity.storage.database import assert_database_ready
+    assert_database_ready(session.connection())
     row = session.execute(select(SourceRecord.id, SourceEvidence.id.label("evidence_id"), SourceEvidence.title,
         SourceEvidence.text, SourceEvidence.selector, SourceEvidence.checksum, SourceEvidence.revision,
         SourceEvidence.author_role).join(SourceRecord, SourceRecord.id == SourceEvidence.source_record_id)
