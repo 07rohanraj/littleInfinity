@@ -1,22 +1,19 @@
 {
-  "task_id": "OC-LOCAL-CAPACITY-001",
+  "task_id": "OPENCODE-WORKSPACE-HOUSEKEEPING",
   "status": "ready_for_review",
   "changed_paths": [
-    "backend/src/littleinfinity/capacity/__init__.py",
-    "backend/src/littleinfinity/capacity/estimator.py",
-    "tests/unit/test_capacity_estimator.py",
-    "opencode/HANDOFF.json",
-    "opencode/WORK_LOG.md"
+    "opencode/README.md",
+    "opencode/WORK_LOG.md",
+    "opencode/HANDOFF.json"
   ],
   "checks": [
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_capacity_estimator.py (7 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_notion_csv_adapter.py (7 passed; prior slice)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp>/pytest-bt tests/unit (299 passed, 2 skipped, 16 subtests; prior slice)"
+    "No duplicate IG-CONTRACT-024-C1 entry remains in opencode/WORK_LOG.md",
+    "README status matches WORK_LOG through the 2026-12-13 CSV and capacity slices"
   ],
   "blockers": [
-    "Estimator is planning-only: no provider rate card, model call, embedding generation or export upload is implemented or authorized.",
-    "CSV candidates remain unsupported_preserved until a reviewed canonical table extension exists.",
     "No disposable Postgres environment in this session for remaining PG-backed concurrency gates.",
+    "CSV candidates remain unsupported_preserved until a reviewed canonical table extension exists.",
+    "Capacity estimator is planning-only; no provider or rate card is selected.",
     "Codex/ has local uncommitted changes owned by Codex; not edited or committed."
   ]
 }

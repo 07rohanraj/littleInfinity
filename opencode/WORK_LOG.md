@@ -1790,3 +1790,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Validation keeps owner statements tied to owner roles and assistant-generated text tied to assistant role; eligible scopes are reported separately from source coverage; hypothetical rate cards remain labelled assumptions (no provider selected).
 - Added synthetic `tests/unit/test_capacity_estimator.py` with a deterministic codepoint tokenizer for CI. Checks: 7 passed.
 - No model call, provider client, export upload or personal-data read. Runtime still keeps generation disabled.
+
+## 2026-12-13 - OpenCode workspace housekeeping
+- Rewrote `opencode/README.md`: removed the stale append-only task dump, corrected the 2026-12-12/13 job, CSV and estimator status, and recorded that `HANDOFF.json` is the authoritative current task.
+- Confirmed no duplicate `IG-CONTRACT-024-C1` work-log entry remains (the earlier removal note is the only relevant reference).
+- Rule update now matches `AGENTS.md`: OpenCode may choose useful work and record the reason, while `Codex/` remains read-only.
