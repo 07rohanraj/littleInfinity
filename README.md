@@ -72,6 +72,12 @@ npm test
 npm run build
 ```
 
+Or run the committed wrapper from the repository root:
+
+```powershell
+./scripts/run_web_checks.ps1
+```
+
 API and worker entry points are `littleinfinity-api` and `littleinfinity-worker` (or
 `python -m littleinfinity.api.run` / `python -m littleinfinity.jobs.worker` with
 `PYTHONPATH=backend/src`). Database configuration uses `LI_DATABASE_URL`; migrations live in

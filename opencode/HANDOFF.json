@@ -1,18 +1,16 @@
 {
-  "task_id": "OC-BODY-LIMIT-CONFIG-001",
+  "task_id": "OC-WEB-CHECKS-SCRIPT-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/api/request_limits.py",
-    "backend/src/littleinfinity/api/app.py",
-    "Docs/ARCHITECTURE_AND_STACK.md",
-    "tests/unit/test_api_security.py",
+    "scripts/run_web_checks.ps1",
+    "README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Request-limit/API security suites: 12 passed.",
-    "LI_MAX_REQUEST_BYTES accepts 1 KiB-16 MiB; invalid configuration fails app creation; small configured cap rejects 2 KiB body."
+    "scripts/run_web_checks.ps1 executed: typecheck, tests and production build all passed.",
+    "Script exits non-zero on any npm command failure and restores the original directory."
   ],
   "blockers": []
 }
