@@ -26,6 +26,7 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
     v2_fixture_path = (
         ROOT / "tests" / "fixtures" / "synthetic" / "canonical_bundle_v2.json"
     )
+    v3_example_path = ROOT / "contracts" / "examples" / "canonical_bundle_v3.json"
 
     def load_v3_fixture(self) -> dict:
         return json.loads(self.v3_fixture_path.read_text(encoding="utf-8"))
@@ -62,11 +63,17 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         raw = self.load_v3_fixture()
         bundle = Bundle.from_dict(raw)
         self.assertEqual(bundle.schema_version, 3)
-        self.assertEqual(len(bundle.records), 3)
+        self.assertEqual(len(bundle.records), 4)
         self.assertIsInstance(bundle.records[0], DocumentRecord)
         self.assertIsInstance(bundle.records[1], TableRowObservationRecord)
         self.assertIsInstance(bundle.records[2], EventRecord)
+        self.assertIsInstance(bundle.records[3], TableRowObservationRecord)
         self.assertEqual(bundle.to_dict(), raw)
+
+    def test_public_example_matches_synthetic_fixture(self) -> None:
+        example = json.loads(self.v3_example_path.read_text(encoding="utf-8"))
+        self.assertEqual(example, self.load_v3_fixture())
+        self.assertEqual(Bundle.from_dict(example).to_dict(), example)
 
     def test_v2_bundle_still_parses_after_v3_extension(self) -> None:
         raw = self.load_v2_fixture()
@@ -105,6 +112,16 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         self.assertEqual(steps.window_start.precision, TimePrecision.DAY)
         self.assertEqual(sleep.value, 6.4)
         self.assertEqual(sleep.unit, "hour")
+
+    def test_source_task_row_preserves_text_without_inference(self) -> None:
+        bundle = self.parsed_v3_bundle()
+        row = self.record_by_id(bundle, "rec_v3_task_row_001")
+        self.assertIsInstance(row, TableRowObservationRecord)
+        self.assertEqual(row.cells, ("Draft synthetic tasks", "In progress", "2026-02-10"))
+        self.assertEqual(row.measurements, ())
+        self.assertIsNone(row.page_key)
+        self.assertIsNone(row.observed_at.value)
+        self.assertEqual(row.observed_at.precision, TimePrecision.UNKNOWN)
 
     def test_unknown_time_is_preserved_without_inference(self) -> None:
         raw = self.load_v3_fixture()

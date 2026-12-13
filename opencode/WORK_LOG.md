@@ -1821,3 +1821,9 @@ o_handler (worker return + stored error code) and updated tests.
 - Added synthetic coverage for same-day, forward, reversed-date, reversed-instant, offset-string-order, incompatible-bound, NaN/inf/bool and 10**1000 cases. Updated the v3 docs.
 - Checks: canonical suites `56 passed, 4 subtests`; full `tests/unit` => `344 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
 - Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity edits. No real `Data/` accessed.
+
+## 2026-12-13 - OC-CANONICAL-V3-002 source-task fixture and public example (ready_for_review)
+- Extended the synthetic v3 bundle with a source-task table row: task/status/due text is preserved as ordered cells with no completion, date or page-identity inference, and unknown observed time remains explicit.
+- Added `contracts/examples/canonical_bundle_v3.json` as the public synthetic example and a test that keeps it identical to the test fixture and round-trippable.
+- Checks: v3 suite `23 passed, 4 subtests`; full `tests/unit` => `346 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
+- Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity/intake edits. No real `Data/` accessed.

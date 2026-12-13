@@ -45,6 +45,21 @@
       "source_extension": {
         "li.synthetic.instagram.thread": "thread_v3_a"
       }
+    },
+    {
+      "evidence_id": "ev_v3_task_row_001",
+      "source_id": "src_v3_tasks",
+      "source_record_id": "table_v3_tasks",
+      "retained_text": "Draft synthetic tasks, In progress, 2026-02-10",
+      "source_selector": "table/tasks/row/2",
+      "provenance": {
+        "parser": "notion_csv",
+        "parser_version": "synthetic-3",
+        "source_checksum": "sha256:synthetic-v3-task-row-001"
+      },
+      "source_extension": {
+        "li.synthetic.notion.csv": "tasks_v3"
+      }
     }
   ],
   "records": [
@@ -226,6 +241,56 @@
       "occurrence_index": 1,
       "source_extension": {
         "li.synthetic.instagram.thread": "thread_v3_a"
+      }
+    },
+    {
+      "schema_version": 3,
+      "record_id": "rec_v3_task_row_001",
+      "record_kind": "table_row_observation",
+      "source_id": "src_v3_tasks",
+      "source_record_id": "table_v3_tasks",
+      "import_batch_id": "batch_v3_001",
+      "actor_id": "self",
+      "author_role": "user",
+      "observed_at": {
+        "value": null,
+        "precision": "unknown",
+        "timezone_status": "absent",
+        "original": null
+      },
+      "imported_at": {
+        "value": "2026-12-13T00:00:00+00:00",
+        "precision": "second",
+        "timezone_status": "explicit_offset",
+        "original": "2026-12-13T00:00:00+00:00"
+      },
+      "table_selector": "table/tasks",
+      "table_title": "Synthetic tasks",
+      "row_number": 2,
+      "headers": [
+        "task",
+        "status",
+        "due"
+      ],
+      "cells": [
+        "Draft synthetic tasks",
+        "In progress",
+        "2026-02-10"
+      ],
+      "measurements": [],
+      "evidence_ids": [
+        "ev_v3_task_row_001"
+      ],
+      "privacy": {
+        "local_search": true,
+        "local_analysis": true,
+        "external_ai": false
+      },
+      "metadata": {
+        "export": "synthetic_tasks"
+      },
+      "source_extension": {
+        "li.synthetic.notion.csv": "tasks_v3"
       }
     }
   ]
