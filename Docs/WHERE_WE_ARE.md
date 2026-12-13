@@ -1,46 +1,73 @@
 # Where littleInfinity stands
 
-**Updated:** 6 December 2026
+**Updated:** 13 December 2026
 
-**Short answer:** We have a plan, an Instagram data preview, and a sample screen. We do **not** yet have a working personal app that stores your information and lets you search it later.
+**Short answer:** We have a working synthetic application foundation: a PostgreSQL vault, durable
+document import, exact and lexical search, knowledge review, an owner API/web UI, and bounded
+authentication. We do **not** yet have an accepted personal-data release, a saved-post/message
+library, or a proven encrypted backup/erasure workflow.
 
 ## The journey
 
-Think of the project as building a private library for your digital history. We have studied one box of material and built a tool that can list and check much of what is inside. We still need the library shelves, the search desk, the usable screens, and a way to recover everything if the computer fails.
+Think of the project as building a private library for your digital history. The shelves, import
+desk, search desk and a review screen now exist for synthetic documents. We still need to prove
+the remaining source-specific librarians, real-data gates, recovery, and release acceptance.
 
 | Step | Where we are | What it means for you |
 | --- | --- | --- |
-| Decide what to build | **Planned** | The features, order of work, privacy approach, and technical design are written down. Some personal choices still need your decision before real import. |
-| Understand the Instagram export | **Done for the first inspection** | We identified saved posts, collections, likes, messages, and comments, including missing or uncertain information. These counts describe the export, not your entire life or account history. |
-| Preview and check the export | **Handed off for review** | Code can make a read-only report for selected rows, classify media references, check report consistency, and publish a marked set of files. These checks do not prove the whole export was imported or retained. |
-| Store approved information safely | **Not built** | There is no finished private database or import process that keeps your evidence usable after you move the export away. |
-| Search and browse in the app | **Not built** | The saved-post library and message search are planned. The screen you can open today is an interactive example with made-up data, not a connected app. |
-| Protect and recover the finished app | **Not built** | Backup/restore, privacy controls, and full workflow checks still need to be built and proved. |
+| Decide what to build | **Planned, with open owner choices** | The architecture, feature order, privacy approach and technical design are recorded. Real-data retention, access and release choices remain yours. |
+| Understand the Instagram export | **Done for the first inspection** | Saved posts, collections, likes, messages and comments, including missing or uncertain information, were inventoried. These counts are not a census of your whole history. |
+| Preview and check the export | **Implemented, acceptance open** | Read-only preview/verification tooling covers selected rows, media references, report consistency and interrupted publication. It does not prove a durable import. |
+| Store approved information safely | **Partial, synthetic only** | PostgreSQL evidence, canonical records, durable document import, retained text, identity/processing and privacy primitives exist with synthetic and PostgreSQL tests. No real personal export has been imported into a durable vault. |
+| Search and browse in the app | **Partial** | A connected owner UI supports retained-document search and knowledge inspection. The saved-post/message library and its source-specific journeys are not built. |
+| Protect and recover the finished app | **Partial** | Backup/restore primitives, quarantine and portable projection exist and are tested. Encrypted independent storage, full all-copy erasure policy and release recovery acceptance remain open. |
 
 ## What has actually been made
 
-- A detailed product and build plan, including the order of features and checks before each stage.
-- A local, read-only Instagram preview that can report on saved posts, likes, collections, comments, and message rows without putting personal text in its public progress report.
-- Synthetic checks for message dates, sender uncertainty, repeated messages, row counts, failure limits, altered reports, and interrupted report writing. “Synthetic” means invented examples, not your private messages.
-- A first draft of common record types for likes, saves, comments, messages and collections. The two identified contract cases were corrected with synthetic checks.
-- A small developer demonstration of exact search and a timeline, plus a sample screen showing the intended look. Neither is connected to a personal data store.
+- A source-neutral canonical contract (v1-v3) covering events, collections, documents and table-row
+  observations with evidence, provenance and validated extensions.
+- Bounded capture readers and adapters for Instagram, Notion and ChatGPT, plus a pure Notion CSV
+  canonical row mapper and deterministic row fingerprints/identities.
+- A PostgreSQL vault with versioned migrations, idempotent document import, checkpointed jobs,
+  replay verification, claim/lease fencing and privacy guards.
+- Exact and PostgreSQL lexical retrieval with provenance, plus typed knowledge statements, history
+  links, owner rejection and exclusion-aware reads.
+- An owner API and React knowledge/search interface, loopback Host/Origin enforcement, CSRF,
+  bounded login verification, session limits and no-store responses.
+- A default-disabled read-only MCP proof of concept and an optional offline embedding pilot.
+- Synthetic and isolated-PostgreSQL regression coverage across these paths.
 
-OpenCode has started the app, database and job foundations, but several handoffs are partial scaffolds. There is no verified PostgreSQL vault or working background processor yet. The previous agent removed a shortcut that could mark a job complete without doing its work; the API now says processing is unavailable until a real worker is ready. Handoffs do not mean that a personal app works. The [whole-project task list](../opencode/archive/TASK_BACKLOG.md) offers **29 foundation/first-release packages and 27 later-release packages**. Tasks vary greatly in size, so this count is **not** a product-completion percentage. We are still in the foundation stage.
+The latest full backend run at `9b0a2cb` passed **604 tests, 23 subtests and 8 expected skips** on
+PostgreSQL 18. A real browser/API/PostgreSQL synthetic journey also passed. These are engineering
+checks, not personal-data release acceptance.
 
-**12 December Google Takeout update:** [All 14 ZIPs have been inventoried](GOOGLE_TAKEOUT_EXTRACTION_STATUS.md). Their structured files and complete Mail archive have verified private captures, while original media stays in the ZIPs. An unpacked Photos folder was removed only after a byte-for-byte match to its retained ZIP, freeing about 10 GB. These captures are preparation for import; they are not a searchable personal vault or a recovery backup.
+**12 December Google Takeout update:** [All 14 ZIPs have been inventoried](GOOGLE_TAKEOUT_EXTRACTION_STATUS.md).
+Their structured files and complete Mail archive have verified private captures, while original
+media stays in the ZIPs. These captures are preparation for import; they are not a searchable
+personal vault or a recovery backup.
 
 ## What happens next
 
-1. Validate the database migrations in isolated PostgreSQL and finish the source-neutral storage design.
-2. Build and test the real background worker before enabling job creation in the app.
-3. Build durable import and verify reimport and inbox-independent reads with synthetic information from different source shapes.
-4. Build the first useful experience: import approved data, browse saved posts and collections, search creator captions, and see which posts were both liked and saved.
-5. Add message/comment search only after sender identity and text-retention rules are clear. Then connect the real screens, add backups and privacy controls, and test recovery. Keep old private preview copies under an explicit cleanup policy before web uploads or deletion controls.
+1. Complete multi-record ingestion/reconciliation for conversation and CSV shards without flattening
+   them into document records.
+2. Persist and browse the first source-specific library (likes, saves, collections, captions) through
+   the shared intake and API contracts.
+3. Add message/comment search only after the retained-field and third-party-text choices are explicit.
+4. Prove encrypted independent backup/restore, the chosen deletion modes and full release recovery.
+5. Run owner acceptance on the visible product and write the release decision; unit tests alone are
+   not a release.
 
-The first release also needs a second, different source of information to prove the app can bring sources together. We have not chosen or inspected that source for this stage. More advanced insights, AI chat, graphs, and a Digital Twin come later, if the basic library proves useful and trustworthy.
+More advanced insights, optional cited AI, graphs, goals/decisions and the experimental Digital Twin
+remain later, conditional work. The [whole-project task list](../opencode/archive/TASK_BACKLOG.md)
+contains 56 packages; its count is **not** a completion percentage.
 
 ## Choices that affect real use
 
-Before saving personal material permanently, we need your choice about which message and comment text to keep, whether to retain messages from other people for context, and whether to copy any media. The proposed software setup also needs to be checked against the machine that will run it. No personal export has been imported into a durable vault, sent to an AI service, or deleted by this work.
+Before saving personal material permanently, choose which message/comment text to retain, whether
+to keep other people's text for context, and whether to copy media. Confirm the target machine and
+operating profile. No personal export has been imported into a durable vault, sent to an AI service,
+or deleted by this work.
 
-For the full architecture and delivery route, see the [master plan](PROJECT_MASTER_PLAN.md) and [SDLC playbook](SDLC_PLAYBOOK.md). For the agent's latest task status, see [OpenCode's handoff](../opencode/HANDOFF.json) and [work log](../opencode/WORK_LOG.md).
+For the full architecture and delivery route, see the [master plan](PROJECT_MASTER_PLAN.md) and
+[SDLC playbook](SDLC_PLAYBOOK.md). For the latest agent status, see
+[OpenCode's handoff](../opencode/HANDOFF.json) and [work log](../opencode/WORK_LOG.md).

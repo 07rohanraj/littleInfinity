@@ -1959,3 +1959,8 @@ o_handler (worker return + stored error code) and updated tests.
 
 ## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 follow-up assertions
 - Added direct tests that separate application instances have independent auth state and that varying `X-Forwarded-For` does not create separate login buckets. Focused auth/API security run: **12 passed**.
+
+## 2026-12-13 - OC-STATUS-DOCS-001 current project-status refresh (ready_for_review)
+- Replaced the stale 6 December owner status with the current synthetic foundation, the verified PostgreSQL18 snapshot (**604 passed, 8 skipped, 23 subtests**), and the remaining personal-data/release boundaries.
+- Updated the completion roadmap audit to distinguish implemented foundation slices from unaccepted packages; all package checkboxes remain unchecked. Next sequence focuses on multi-record ingestion, the first source-specific library, retained-text choices, recovery/erasure and R1a acceptance.
+- Documentation-only; no code or tests changed. Relative links checked; `git diff --check` clean.
