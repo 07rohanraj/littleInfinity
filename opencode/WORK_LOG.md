@@ -1814,3 +1814,10 @@ o_handler (worker return + stored error code) and updated tests.
 - Updated `Docs/DATA_AND_RETENTION.md` and `Docs/DURABLE_IMPORT_CONTRACT.md`. No persistence, CSV typed import or measurement aggregation was added.
 - Checks: focused canonical suites `49 passed`; full `tests/unit` at HEAD `63b5ac8` => `335 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir.
 - Left untouched: another actor's uncommitted API/capacity/web edits and `Codex/`. No real `Data/` accessed.
+## 2026-12-13 - OC-CANONICAL-V3-001-FOLLOWUP window/number validation (ready_for_review)
+- Addressed Codex review feedback: known measurement windows are ordered by parsed values, not strings. Dates compare as dates, explicit-offset instants compare as UTC-normalized instants, and same-day/zero-duration windows remain valid.
+- Reversed dates/instants are rejected; mixed date/instant or offset/naive bounds are rejected as incompatible instead of being guessed; unknown bounds stay unordered and original source values are preserved.
+- Hills: `_require_finite_number` now converts an oversized-integer `OverflowError` into a bounded validation error without coercing the source value; NaN, infinities and booleans remain rejected. Finite floats still pass.
+- Added synthetic coverage for same-day, forward, reversed-date, reversed-instant, offset-string-order, incompatible-bound, NaN/inf/bool and 10**1000 cases. Updated the v3 docs.
+- Checks: canonical suites `56 passed, 4 subtests`; full `tests/unit` => `344 passed, 2 skipped, 20 subtests` with `--basetemp` under the user temp dir.
+- Left untouched: another actor's uncommitted Codex/web/API/knowledge/capacity edits. No real `Data/` accessed.

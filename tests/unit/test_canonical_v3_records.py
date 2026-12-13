@@ -36,6 +36,22 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
     def parsed_v3_bundle(self) -> Bundle:
         return Bundle.from_dict(self.load_v3_fixture())
 
+    def day(self, value: str) -> dict:
+        return {
+            "value": value,
+            "precision": "day",
+            "timezone_status": "date_only",
+            "original": value,
+        }
+
+    def instant(self, value: str) -> dict:
+        return {
+            "value": value,
+            "precision": "second",
+            "timezone_status": "explicit_offset",
+            "original": value,
+        }
+
     def record_by_id(self, bundle: Bundle, record_id: str):
         for record in bundle.records:
             if record.record_id == record_id:
@@ -161,6 +177,71 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         raw = self.load_v3_fixture()
         raw["records"][0]["fabricated_time"] = "2026-02-03T00:00:00Z"
         with self.assertRaisesRegex(ValueError, "unknown field"):
+            Bundle.from_dict(raw)
+
+    def test_same_day_window_is_zero_duration_and_accepted(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.day("2026-02-03")
+        measurement["window_end"] = self.day("2026-02-03")
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.measurements[0].window_start.value, "2026-02-03")
+
+    def test_reversed_date_window_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][1]
+        measurement["window_start"] = self.day("2026-02-04")
+        measurement["window_end"] = self.day("2026-02-03")
+        with self.assertRaisesRegex(ValueError, "window_start must not be after"):
+            Bundle.from_dict(raw)
+
+    def test_reversed_instant_window_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.instant("2026-02-03T10:00:00+00:00")
+        measurement["window_end"] = self.instant("2026-02-03T09:00:00+00:00")
+        with self.assertRaisesRegex(ValueError, "window_start must not be after"):
+            Bundle.from_dict(raw)
+
+    def test_window_ordering_compares_instants_not_strings(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        start = "2026-02-04T01:00:00+02:00"
+        end = "2026-02-03T23:00:00-05:00"
+        measurement["window_start"] = self.instant(start)
+        measurement["window_end"] = self.instant(end)
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.measurements[0].window_start.original, start)
+
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.instant(end)
+        measurement["window_end"] = self.instant(start)
+        with self.assertRaisesRegex(ValueError, "window_start must not be after"):
+            Bundle.from_dict(raw)
+
+    def test_incompatible_window_bound_types_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        measurement = raw["records"][1]["measurements"][0]
+        measurement["window_start"] = self.day("2026-02-03")
+        measurement["window_end"] = self.instant("2026-02-03T10:00:00+00:00")
+        with self.assertRaisesRegex(ValueError, "incompatible precision or timezone"):
+            Bundle.from_dict(raw)
+
+    def test_measurement_value_must_be_bounded_finite_number(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf"), True):
+            with self.subTest(value=value):
+                raw = self.load_v3_fixture()
+                raw["records"][1]["measurements"][0]["value"] = value
+                with self.assertRaisesRegex(ValueError, "finite number"):
+                    Bundle.from_dict(raw)
+
+    def test_oversized_integer_is_a_validation_error(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["measurements"][0]["value"] = 10**1000
+        with self.assertRaisesRegex(ValueError, "too large to represent"):
             Bundle.from_dict(raw)
 
     def test_imported_at_must_be_known_with_offset(self) -> None:

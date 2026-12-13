@@ -4,6 +4,7 @@ import hashlib
 import math
 import re
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from enum import Enum
 from typing import Any, Mapping
 
@@ -1023,6 +1024,55 @@ class CollectionMembershipRecord:
         }
 
 
+def _require_finite_number(value: Any, *, field: str) -> int | float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{field} must be a finite number")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        raise ValueError(
+            f"{field} is too large to represent as a finite measurement"
+        ) from None
+    if not finite:
+        raise ValueError(f"{field} must be a finite number")
+    return value
+
+
+def _window_order_key(value: TemporalValue) -> tuple[str, date | datetime] | None:
+    if value.value is None:
+        return None
+    if value.precision is TimePrecision.DAY:
+        return ("date", date.fromisoformat(value.value))
+    if value.precision in (TimePrecision.SECOND, TimePrecision.MILLISECOND):
+        text = value.value[:-1] + "+00:00" if value.value.endswith("Z") else value.value
+        if value.timezone_status is TimezoneStatus.EXPLICIT_OFFSET:
+            return ("instant", datetime.fromisoformat(text))
+        if value.timezone_status is TimezoneStatus.UNKNOWN:
+            return ("local_instant", datetime.fromisoformat(text))
+    return None
+
+
+def _validate_window_order(
+    start: TemporalValue | None,
+    end: TemporalValue | None,
+    *,
+    field: str,
+) -> None:
+    if start is None or end is None:
+        return
+    start_key = _window_order_key(start)
+    end_key = _window_order_key(end)
+    if start_key is None or end_key is None:
+        return
+    if start_key[0] != end_key[0]:
+        raise ValueError(
+            f"{field}: window_start and window_end have incompatible "
+            "precision or timezone"
+        )
+    if start_key[1] > end_key[1]:
+        raise ValueError(f"{field}: window_start must not be after window_end")
+
+
 @dataclass(frozen=True)
 class Measurement:
     metric: str
@@ -1045,11 +1095,10 @@ class Measurement:
         )
         if not METRIC_RE.fullmatch(metric):
             raise ValueError(f"{field}.metric must be a typed metric name; got {metric!r}")
-        value = require_present(source, "value", field=field)
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{field}.value must be a finite number")
-        if not math.isfinite(value):
-            raise ValueError(f"{field}.value must be a finite number")
+        value = _require_finite_number(
+            require_present(source, "value", field=field),
+            field=f"{field}.value",
+        )
         unit = require_string(
             require_present(source, "unit", field=field),
             field=f"{field}.unit",
@@ -1068,6 +1117,7 @@ class Measurement:
             if end_raw is not None
             else None
         )
+        _validate_window_order(start, end, field=f"{field}.window")
         return cls(metric, value, unit, start, end)
 
     def to_dict(self) -> dict[str, Any]:
