@@ -8,6 +8,7 @@ from littleinfinity.intelligence.classification import process_changes
 from littleinfinity.storage.processing import ProcessingUnit,BatchObservation
 from littleinfinity.storage.vault import SourceAccount,SourceFile
 from littleinfinity.privacy.derivatives import publish_artifact
+from dataclasses import replace
 
 
 def test_delta_processing_preserves_prior_revisions_and_skips_replay(vault_engine):
@@ -52,3 +53,21 @@ def test_multiple_same_kind_claims_use_independent_work_keys(vault_engine):
         two=publish_artifact(s,aid,payload="Second candidate",work_key="span/2",**kwargs)
         assert one!=two
         assert one==publish_artifact(s,aid,payload="First candidate",work_key="span/1",**kwargs)
+
+
+def test_unchanged_bytes_with_changed_title_create_a_revision(vault_engine):
+    d=candidate();aid,bid=setup_batch(vault_engine,[d])
+    with Session(vault_engine) as s,s.begin():
+        commit_unit(s,bid,d.selector,d.raw_bytes,d);finish_batch(s,bid)
+    changed=replace(d,title='Renamed project',selector='renamed.md')
+    with Session(vault_engine) as s,s.begin():
+        b2=begin_batch(s,aid,'d'*64,[InputUnit(changed.selector,changed.sha256,len(changed.raw_bytes))],
+            parser_version=changed.adapter_version,policy_version='local-test-v1')
+        assert commit_unit(s,b2,changed.selector,changed.raw_bytes,changed)=='imported_new'
+        finish_batch(s,b2)
+        assert process_changes(s,aid)['new_units']==2
+    from littleinfinity.retrieval.documents import search_documents,open_document
+    with Session(vault_engine) as s:
+        hit=search_documents(s,aid,'Renamed project')[0]
+        opened=open_document(s,aid,hit['evidence_id'])
+        assert opened['revision']==2 and opened['title']=='Renamed project'

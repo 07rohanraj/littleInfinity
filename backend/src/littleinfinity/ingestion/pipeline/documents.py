@@ -108,7 +108,9 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
         return unit.disposition
     current = session.scalar(select(SourceEvidence).where(SourceEvidence.source_record_id == rid,
         SourceEvidence.revision == record.active_revision, SourceEvidence.revision > 0))
-    if current is not None and current.checksum == digest and current.transform_version == document.adapter_version:
+    if (current is not None and current.checksum == digest and current.transform_version == document.adapter_version
+            and current.title == document.title and current.author_role == document.author_role
+            and current.text == document.text):
         if session.get(BatchObservation,(unit.id,current.id)) is None:
             session.add(BatchObservation(source_file_id=unit.id,evidence_id=current.id))
         unit.disposition = "observed_unchanged"
