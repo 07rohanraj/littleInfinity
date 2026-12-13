@@ -1,9 +1,9 @@
 {
-  "task_id": "OC-API-SECURITY-HEADERS-001",
+  "task_id": "OC-API-BODY-LIMIT-001",
   "status": "ready_for_review",
-  "branch": "feature/api-security-headers",
+  "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/api/security_headers.py",
+    "backend/src/littleinfinity/api/request_limits.py",
     "backend/src/littleinfinity/api/app.py",
     "Docs/ARCHITECTURE_AND_STACK.md",
     "tests/unit/test_api_security.py",
@@ -11,13 +11,10 @@
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Auth/origin/privacy/security-header focused tests: 30 passed",
-    "Full tests/unit: 456 passed, 2 skipped, 23 subtests passed",
-    "Real browser/API/PostgreSQL gate passed",
-    "Headers apply to successful API responses and local-boundary 400 responses"
+    "API security tests: 7 passed, including declared and streamed oversized bodies.",
+    "Body limit is 1 MiB and applies before local-boundary/app parsing; static 413/no-store."
   ],
   "blockers": [
-    "No CSP is added for the separate Vite-hosted UI; production static hosting remains a release concern.",
-    "No real Data/ source was inspected or processed."
+    "Upload endpoints are not implemented; they will need a separate bounded-stream policy."
   ]
 }

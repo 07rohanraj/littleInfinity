@@ -113,3 +113,47 @@ def test_defensive_headers_cover_success_auth_failure_and_boundary_rejection():
     assert rejected.status_code == 400
     assert rejected.headers["x-content-type-options"] == "nosniff"
     assert rejected.headers["x-frame-options"] == "DENY"
+
+
+def test_request_body_limit_rejects_declared_and_streamed_oversize():
+    c = _client_with_hash("right")
+    oversized = b"x" * (1_048_576 + 1)
+    response = c.post("/api/v1/session", content=oversized, headers={"content-type": "application/json"})
+    assert response.status_code == 413
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.json() == {"detail": "request_too_large"}
+
+    import asyncio
+
+    from littleinfinity.api.request_limits import RequestSizeLimit
+
+    async def exercise_stream() -> list[dict]:
+        chunks = [
+            {"type": "http.request", "body": b"x" * 600_000, "more_body": True},
+            {"type": "http.request", "body": b"x" * 600_000, "more_body": False},
+        ]
+        messages: list[dict] = []
+
+        async def receive() -> dict:
+            return chunks.pop(0)
+
+        async def send(message: dict) -> None:
+            messages.append(message)
+
+        async def app(scope, receive, send) -> None:
+            while (await receive()).get("more_body"):
+                pass
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"ok"})
+
+        await RequestSizeLimit(app)(
+            {"type": "http", "method": "POST", "path": "/api/v1/session", "headers": []},
+            receive,
+            send,
+        )
+        return messages
+
+    messages = asyncio.run(exercise_stream())
+    assert messages[0]["type"] == "http.response.start"
+    assert messages[0]["status"] == 413

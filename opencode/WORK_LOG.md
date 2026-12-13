@@ -1974,3 +1974,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added an outermost ASGI middleware setting `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin` and a restrictive Permissions Policy on API responses and local-boundary rejections.
 - Added coverage for health, auth failure and invalid-host responses. Focused security/API tests: **30 passed**; full `tests/unit`: **456 passed, 2 skipped, 23 subtests**; real browser/API/PostgreSQL gate passed.
 - No CSP was added for the separately hosted Vite UI; that remains a production static-hosting decision. No personal data accessed.
+
+## 2026-12-13 - OC-API-BODY-LIMIT-001 bounded API bodies (ready_for_review)
+- Added `RequestSizeLimit` middleware with a 1 MiB cap checked against both declared Content-Length and actual ASGI stream bytes. Oversized/invalid lengths return static 413/400 no-store responses; security headers still wrap the result.
+- Tests cover declared oversize and a direct ASGI streamed oversize. API security suite: **7 passed**. Upload endpoints still need their own reviewed streaming policy.
