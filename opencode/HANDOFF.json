@@ -1,8 +1,15 @@
 {
   "task_id": "OC-ACCEPTANCE-MATRIX-001",
-  "status": "working",
+  "status": "ready_for_review",
   "branch": "opencode/development",
-  "changed_paths": [],
-  "checks": [],
+  "changed_paths": [
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
+    "opencode/HANDOFF.json",
+    "opencode/WORK_LOG.md"
+  ],
+  "checks": [
+    "Documentation-only acceptance matrix; git diff --check clean.",
+    "Lists focused commands and current evidence for canonical, CSV, CLI, auth/body/header, PostgreSQL gate and full-suite checks."
+  ],
   "blockers": []
 }

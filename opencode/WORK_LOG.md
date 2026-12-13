@@ -2032,3 +2032,6 @@ o_handler (worker return + stored error code) and updated tests.
 
 ## 2026-12-13 - OC-SECURITY-HEADERS-002 COOP and conditional HSTS (ready_for_review)
 - Added `Cross-Origin-Opener-Policy: same-origin` to defensive headers and conditional `Strict-Transport-Security` when `LI_SESSION_COOKIE_SECURE=1`. API security suite: **9 passed**.
+
+## 2026-12-13 - OC-ACCEPTANCE-MATRIX-001 acceptance evidence matrix (ready_for_review)
+- Added a compact acceptance-evidence table to the durable import contract with focused commands and current counts for canonical, CSV, CLI, auth/body/header, PostgreSQL gate and full-suite checks. Documentation-only.
