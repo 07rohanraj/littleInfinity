@@ -154,3 +154,26 @@ def test_application_auth_state_is_isolated() -> None:
     issued = first.state.auth.issue_session()
     assert first.state.auth.validate_session(issued.session_id)
     assert second.state.auth.validate_session(issued.session_id) is None
+
+
+def test_auth_store_rejects_out_of_range_configuration() -> None:
+    for kwargs in (
+        {"max_sessions": 0},
+        {"max_sessions": 4097},
+        {"attempt_limit": 0},
+        {"attempt_limit": 101},
+        {"attempt_window_seconds": 0},
+        {"attempt_window_seconds": 3601},
+    ):
+        with pytest.raises(ValueError):
+            store(Clock(), **kwargs)
+
+
+def test_empty_and_unknown_session_operations_are_safe() -> None:
+    auth = store(Clock())
+    assert auth.validate_session(None) is None
+    assert auth.validate_session("missing") is None
+    assert auth.validate_csrf(None, None) is False
+    auth.destroy_session(None)
+    auth.destroy_session("missing")
+    assert auth.session_count() == 0

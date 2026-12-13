@@ -1998,3 +1998,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-CSV-EDGES-001 remaining canonical/CSV edge coverage (ready_for_review)
 - Added canonical dashed/uppercase page-key normalization, invalid CSV record-ID, boolean occurrence rejection and mismatched plan-base cases. No production behavior changed.
 - Canonical/CSV suites: **105 passed, 7 subtests passed**.
+
+## 2026-12-13 - OC-AUTH-EDGE-TESTS-001 auth configuration/session edges (ready_for_review)
+- Added out-of-range constructor checks and safe empty/unknown-session validation, CSRF and destroy behavior. No production change.
+- Auth/API security suites: **17 passed**.
