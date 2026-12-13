@@ -13,6 +13,8 @@ from littleinfinity.ingestion.adapters.notion_csv import (
     inventory_notion_csv,
     inventory_notion_csv_files,
     parse_notion_csv,
+    row_fingerprint,
+    row_fingerprints,
 )
 
 
@@ -233,3 +235,26 @@ def test_canonical_mapping_records_form_a_valid_v3_bundle() -> None:
     bundle = Bundle.from_dict(raw)
     assert len(bundle.records) == 2
     assert bundle.to_dict() == raw
+
+
+def test_row_fingerprint_is_stable_and_shape_sensitive() -> None:
+    table = parse_notion_csv(b"Name,Notes\nA,x\n", "Table.csv")
+    fingerprint = row_fingerprint(table, table.rows[0])
+    assert fingerprint == row_fingerprint(table, table.rows[0])
+    assert len(fingerprint) == 64
+    changed_cells = parse_notion_csv(b"Name,Notes\nB,x\n", "Table.csv")
+    assert row_fingerprint(changed_cells, changed_cells.rows[0]) != fingerprint
+    changed_headers = parse_notion_csv(b"Name,Tag\nA,x\n", "Table.csv")
+    assert row_fingerprint(changed_headers, changed_headers.rows[0]) != fingerprint
+    changed_table = parse_notion_csv(b"Name,Notes\nA,x\n", "Other.csv")
+    assert row_fingerprint(changed_table, changed_table.rows[0]) != fingerprint
+
+
+def test_row_fingerprints_number_duplicate_rows() -> None:
+    table = parse_notion_csv(b"Name,Notes\nA,x\nA,x\nB,y\n", "Table.csv")
+    fingerprints = row_fingerprints(table)
+    assert len(fingerprints) == 3
+    assert fingerprints[0][0] == fingerprints[1][0]
+    assert (fingerprints[0][1], fingerprints[1][1]) == (0, 1)
+    assert fingerprints[2][0] != fingerprints[0][0]
+    assert fingerprints[2][1] == 0

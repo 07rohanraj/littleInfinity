@@ -7,12 +7,15 @@ and cells keep their original order and duplicates, ragged rows are never padded
 or dropped, and page identity comes only from an explicit validated ID column.
 Table titles are reported for review but never used as identity. A caller with a
 validated base record can map a table into canonical v3 row observations without
-inferring dates, metrics, or page identity.
+inferring dates, metrics, or page identity. A versioned fingerprint helper supports
+reimport identity for rows without an explicit page ID.
 """
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
+import json
 import re
 from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
@@ -200,3 +203,39 @@ def canonical_table_rows(
             )
         )
     return tuple(records)
+
+
+ROW_FINGERPRINT_VERSION = "notion-csv-row-v1"
+
+
+def row_fingerprint(table: NotionCsvTable, row: NotionCsvRow) -> str:
+    """Fingerprint a row's table/header/cell shape, not its position or title.
+
+    This is not a replacement for an explicit page ID. Callers that need row
+    identity add a deterministic occurrence number for repeated fingerprints
+    and keep edited or ambiguous matches reviewable.
+    """
+    payload = json.dumps(
+        {
+            "version": ROW_FINGERPRINT_VERSION,
+            "table_selector": table.selector,
+            "headers": list(table.headers),
+            "cells": list(row.cells),
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def row_fingerprints(table: NotionCsvTable) -> tuple[tuple[str, int], ...]:
+    """Return ``(fingerprint, zero-based occurrence)`` for rows in source order."""
+    counts: dict[str, int] = {}
+    result: list[tuple[str, int]] = []
+    for row in table.rows:
+        fingerprint = row_fingerprint(table, row)
+        occurrence = counts.get(fingerprint, 0)
+        counts[fingerprint] = occurrence + 1
+        result.append((fingerprint, occurrence))
+    return tuple(result)

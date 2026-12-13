@@ -1904,3 +1904,8 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-NOTION-ADAPTER-DESIGN-MAP-NOTE-001 design boundary note (ready_for_review)
 - Recorded the implemented `canonical_table_rows` boundary in `Docs/NOTION_ADAPTER_DESIGN.md`: it maps verified rows to v3 observations with caller-supplied identity/context and no inference, while fingerprint/occurrence identity, persistence and reconciliation remain open.
 - Documentation-only; no code or tests changed. This keeps the adapter design from implying that CSV import or reconciliation is complete.
+
+## 2026-12-13 - OC-NOTION-CSV-ROW-FINGERPRINT-001 versioned row identity helpers (ready_for_review)
+- Added `row_fingerprint` (versioned SHA-256 over table selector, headers and cells) and `row_fingerprints` (fingerprint plus zero-based occurrence in source order) to the Notion CSV adapter. Row position and table title are not identity; explicit page IDs still take precedence for callers.
+- Tests prove stability, sensitivity to header/cell/selector changes, and occurrence numbering for duplicate rows. Adapter tests: **14 passed**. Full `tests/unit`: **374 passed, 2 skipped, 23 subtests passed**.
+- Updated the Notion design and durable-import notes: helpers exist, but the full identity policy, persistence and reconciliation remain open. No capture bytes or persistence behavior changed.
