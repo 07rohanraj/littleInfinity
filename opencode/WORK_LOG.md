@@ -2002,3 +2002,6 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-AUTH-EDGE-TESTS-001 auth configuration/session edges (ready_for_review)
 - Added out-of-range constructor checks and safe empty/unknown-session validation, CSRF and destroy behavior. No production change.
 - Auth/API security suites: **17 passed**.
+
+## 2026-12-13 - OC-STATUS-REFRESH-002 security status refresh (ready_for_review)
+- Updated the workspace and GitHub README status plus `Docs/WHERE_WE_ARE.md` to include bounded authentication, request-body limits, configurable Secure cookies and defensive headers. Documentation-only; final suite counts will be refreshed after the last verification task.

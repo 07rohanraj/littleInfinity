@@ -33,7 +33,8 @@ the remaining source-specific librarians, real-data gates, recovery, and release
 - Exact and PostgreSQL lexical retrieval with provenance, plus typed knowledge statements, history
   links, owner rejection and exclusion-aware reads.
 - An owner API and React knowledge/search interface, loopback Host/Origin enforcement, CSRF,
-  bounded login verification, session limits and no-store responses.
+  bounded login verification, session limits, capped request bodies, defensive headers and
+  no-store responses.
 - A default-disabled read-only MCP proof of concept and an optional offline embedding pilot.
 - Synthetic and isolated-PostgreSQL regression coverage across these paths.
 

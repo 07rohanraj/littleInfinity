@@ -1,15 +1,19 @@
 {
-  "task_id": "OC-AUTH-EDGE-TESTS-001",
+  "task_id": "OC-STATUS-REFRESH-002",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "tests/unit/test_auth_resource_bounds.py",
+    "opencode/README.md",
+    "README.md",
+    "Docs/WHERE_WE_ARE.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Auth/API security suites: 17 passed.",
-    "Added constructor-bound and empty/unknown-session edge coverage."
+    "Documentation-only status refresh; git diff --check clean.",
+    "Added current auth/body/header hardening to the owner-facing README and workspace status."
   ],
-  "blockers": []
+  "blockers": [
+    "The verification snapshot will be updated after the final full-suite run."
+  ]
 }

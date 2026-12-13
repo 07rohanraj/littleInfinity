@@ -18,6 +18,7 @@ facts.
 - Retained-document import and scoped exact/lexical search with provenance.
 - Typed knowledge and evolution links that respect rejection and exclusion.
 - A React + TypeScript owner interface with a saved-document knowledge view.
+- Bounded owner authentication, capped API request bodies, configurable Secure cookies, and defensive response headers.
 - A default-disabled, read-only MCP surface over authenticated, bounded read services.
 - An optional offline embedding pilot; it does not enable cloud AI.
 - Synthetic and isolated-PostgreSQL regression coverage across these paths.
