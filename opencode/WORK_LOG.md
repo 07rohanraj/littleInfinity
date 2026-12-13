@@ -1895,3 +1895,8 @@ o_handler (worker return + stored error code) and updated tests.
 - The base record's selector, headers and title must match the verified table, preventing cross-table or stale-template mapping. Header-only tables return no records.
 - Added a test that mapped records form a valid v3 `Bundle` with matching evidence. Adapter tests: **12 passed**. Full `tests/unit`: **372 passed, 2 skipped, 23 subtests passed**.
 - No persistence, reconciliation or worker wiring changed; CSV capture bytes remain `unsupported_preserved`. Docs and opencode status updated.
+
+## 2026-12-13 - OC-FULL-HEAD-PG-VERIFY-003 full suite at fc301fd (ready_for_review)
+- Added a detached worktree at `fc301fd` plus a separate isolated PostgreSQL18 database; set `LI_PG_BIN` to the matching client binaries.
+- Full `pytest tests`: **456 passed, 4 skipped, 23 subtests passed** (12m16s). This includes the canonical CSV mapper and all prior v3/jobs/import work.
+- Dropped the database and removed the worktree. Root's `li_release_test_20261213` remained present and untouched. This supersedes the `008afe3` full-suite run.
