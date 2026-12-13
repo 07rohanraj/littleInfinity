@@ -47,9 +47,9 @@ Last updated: 2026-12-13. `HANDOFF.json` is authoritative for the task in progre
   links. No Codex-owned directory remains.
 - Durable jobs, typed documents, knowledge evolution, provenance, loopback request boundaries,
   offline embedding pilot code, read-only MCP, and the owner web app are implemented with
-  synthetic and PostgreSQL coverage. The last recorded full PostgreSQL run before retirement
-  passed **502 tests and 23 subtests, with 7 expected skips**; a later unit run recorded **429
-  passes**. Re-run the current suite before claiming a new full-gate result.
+  synthetic and PostgreSQL coverage. The post-takeover full run at `6d68f54` passed **597
+  tests and 23 subtests, with 8 expected skips**. Re-run the suite before claiming a newer
+  full-gate result.
 - Canonical v3 accepts `document` and `table_row_observation` records with validated evidence,
   attribution, privacy, page IDs, and ordered measurement windows. A pure Notion CSV-to-v3 row
   mapper, versioned row fingerprints, candidate identities, and non-persistent table plans exist;
