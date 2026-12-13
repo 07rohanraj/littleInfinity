@@ -38,7 +38,7 @@ the remaining source-specific librarians, real-data gates, recovery, and release
 - A default-disabled read-only MCP proof of concept and an optional offline embedding pilot.
 - Synthetic and isolated-PostgreSQL regression coverage across these paths.
 
-The latest full backend run at `9b0a2cb` passed **604 tests, 23 subtests and 8 expected skips** on
+The latest full backend run at `30d306d` passed **618 tests, 23 subtests and 8 expected skips** on
 PostgreSQL 18. A real browser/API/PostgreSQL synthetic journey also passed. These are engineering
 checks, not personal-data release acceptance.
 

@@ -2009,3 +2009,8 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-GATE-SCRIPT-002 extended PostgreSQL gate (ready_for_review)
 - Added document-replay, cursor-freshness and identity-freshness modules to the gate script; deselected SQLite-only variants and used an explicit pytest basetemp to avoid the sandbox default-temp permission error.
 - Verified on a separate PostgreSQL18 database: **20 passed, 14 deselected** (2m56s). Dropped the database; root's `li_release_test_20261213` remained untouched.
+
+## 2026-12-13 - OC-FINAL-VERIFY-001 ten-task hardening checkpoint (ready_for_review)
+- Completed the ten-task hardening batch: API body limit, Secure-cookie configuration, typed bundle accessors/summary, canonical validator CLI, canonical/CSV edge tests, auth edge tests, status refresh, extended PostgreSQL gate, and final web/backend verification.
+- Web: typecheck passed, **10 tests** passed, production build passed. Full backend suite at `30d306d` on isolated PostgreSQL18: **618 passed, 8 skipped, 23 subtests passed**.
+- Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated README/status snapshots.

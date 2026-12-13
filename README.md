@@ -116,7 +116,7 @@ Use an isolated synthetic database and never point tests at personal data.
 
 ## Verification snapshot
 
-The post-takeover full backend run at `6d68f54` passed **597 tests with 23 subtests and 8 expected
+The full backend run at `30d306d` passed **618 tests with 23 subtests and 8 expected
 skips** on isolated PostgreSQL 18. Focused jobs, import, retrieval, replay, and freshness checks
 are also recorded in the work log. Browser end-to-end journeys have separate evidence and should
 be rerun before a release claim.
