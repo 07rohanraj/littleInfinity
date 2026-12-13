@@ -1935,3 +1935,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Finished the pending replay/freshness work carried over from Codex: committed-unit replay verification, account-lock flushing, fresh cursor/identity-policy reads, and the capacity eligible-role count correction. Added the three new regression modules.
 - Checks: SQLite freshness/replay **14 passed, 14 skipped**; PostgreSQL **28 passed**; broader replay/freshness/import/retrieval run **64 passed, 2 skipped**. Active and archived Markdown link checks found no broken relative links. No `Data/` access.
 - Not rerun: the full PostgreSQL suite after the merge. The last recorded pre-retirement full run was **502 tests and 23 subtests, 7 expected skips**.
+
+## 2026-12-13 - OC-FULL-SUITE-TAKEOVER-001 post-merge gate (ready_for_review)
+- Ran the complete backend suite on an isolated PostgreSQL18 database at `6d68f54`, with `LI_PG_BIN` set to matching clients: **597 passed, 8 skipped, 23 subtests passed** (18m20s).
+- This covers the merged docs/agent workspace plus Codex's carried-over replay, cursor-freshness, identity-policy freshness and capacity-count fixes. Dropped the isolated database; root's `li_release_test_20261213` remained untouched.
+- Cleaned temporary pytest directories. Browser e2e journeys were not rerun in this pass; the last recorded real browser/API/PostgreSQL journey remains the pre-retirement evidence.

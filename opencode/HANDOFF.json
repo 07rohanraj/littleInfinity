@@ -1,32 +1,18 @@
 {
-  "task_id": "OC-MERGE-CODEX-001",
+  "task_id": "OC-FULL-SUITE-TAKEOVER-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "AGENTS.md",
     "opencode/README.md",
-    "opencode/PROJECT_UNDERSTANDING.md",
-    "opencode/archive/ (all former Codex documents plus archive README)",
-    "Docs/ active references and retirement decision",
-    "scripts/continue_opencode.ps1",
-    "backend/src/littleinfinity/ingestion/pipeline/documents.py",
-    "backend/src/littleinfinity/intelligence/classification.py",
-    "backend/src/littleinfinity/privacy/identity.py",
-    "backend/src/littleinfinity/storage/vault.py",
-    "backend/src/littleinfinity/capacity/estimator.py",
-    "tests/integration/test_document_unit_replay.py",
-    "tests/integration/test_processing_cursor_freshness.py",
-    "tests/integration/test_identity_view_freshness.py",
-    "tests/unit/test_capacity_estimator.py"
+    "opencode/WORK_LOG.md",
+    "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Focused SQLite freshness/replay suite: 14 passed, 14 skipped",
-    "Same suites on isolated PostgreSQL18: 28 passed",
-    "Broader replay/freshness/import/retrieval suite on PostgreSQL18: 64 passed, 2 skipped",
-    "Relative-link check across active Docs/opencode pages: 0 broken links; archive links: 0 broken links"
+    "Full backend suite on isolated PostgreSQL18 at 6d68f54 with matching LI_PG_BIN: 597 passed, 8 skipped, 23 subtests passed (18m20s)",
+    "Dropped the isolated takeover database; root's li_release_test_20261213 remained present and untouched",
+    "Removed temporary pytest directories created during verification"
   ],
   "blockers": [
-    "The full PostgreSQL suite was not rerun after the merge; the last recorded full run before retirement was 502 tests and 23 subtests with 7 expected skips.",
-    "The archive is historical context and is not kept in sync with current contracts.",
+    "This verifies Python/backend tests; the separate browser e2e journeys were not rerun in this pass.",
     "No real Data/ source was inspected or processed."
   ]
 }
