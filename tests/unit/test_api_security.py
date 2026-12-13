@@ -173,3 +173,16 @@ def test_session_cookie_flags_and_secure_configuration(monkeypatch):
     login = c.post("/api/v1/session", json={"passphrase": "right"})
     assert login.status_code == 200
     assert "secure" in login.headers["set-cookie"].lower()
+
+
+def test_coop_and_conditional_hsts_headers(monkeypatch):
+    monkeypatch.delenv("LI_SESSION_COOKIE_SECURE", raising=False)
+    c = _client_with_hash()
+    response = c.get("/api/v1/health")
+    assert response.headers["cross-origin-opener-policy"] == "same-origin"
+    assert "strict-transport-security" not in response.headers
+
+    monkeypatch.setenv("LI_SESSION_COOKIE_SECURE", "1")
+    c = _client_with_hash()
+    response = c.get("/api/v1/health")
+    assert response.headers["strict-transport-security"] == "max-age=31536000"
