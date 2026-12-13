@@ -345,6 +345,61 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match bundle schema_version 3"):
             Bundle.from_dict(raw)
 
+    def test_duplicate_v3_record_ids_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["record_id"] = raw["records"][3]["record_id"]
+        with self.assertRaisesRegex(ValueError, "duplicate identifiers"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_invalid_page_key_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["page_key"] = "not-a-page-id"
+        with self.assertRaisesRegex(ValueError, "explicit validated page ID"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_record_version_must_match_bundle(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["schema_version"] = 2
+        with self.assertRaisesRegex(ValueError, "must match bundle schema_version 3"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_evidence_must_match_source(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["source_record_id"] = "table_other"
+        with self.assertRaisesRegex(ValueError, "expected"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_requires_evidence_ids(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["evidence_ids"] = []
+        with self.assertRaisesRegex(ValueError, "must contain at least one item"):
+            Bundle.from_dict(raw)
+
+    def test_document_imported_at_rejects_naive_timestamp(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["imported_at"] = {
+            "value": "2026-12-13T00:00:00",
+            "precision": "second",
+            "timezone_status": "unknown",
+            "original": "2026-12-13T00:00:00",
+        }
+        with self.assertRaisesRegex(
+            ValueError, "must be a known timestamp with an explicit offset"
+        ):
+            Bundle.from_dict(raw)
+
+    def test_measurement_metric_must_be_a_typed_name(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["measurements"][0]["metric"] = "steps walked"
+        with self.assertRaisesRegex(ValueError, "typed metric name"):
+            Bundle.from_dict(raw)
+
+    def test_table_row_number_must_be_positive(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["row_number"] = 0
+        with self.assertRaisesRegex(ValueError, "must be >= 1"):
+            Bundle.from_dict(raw)
+
 
 if __name__ == "__main__":
     unittest.main()

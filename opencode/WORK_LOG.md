@@ -1850,3 +1850,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added positive ordinary-forward and same-instant zero-duration windows, naive/naive ordering without invented timezone, aware-versus-naive rejection, and duplicate-header/ragged-cell table-row round-trip preservation to `tests/unit/test_canonical_v3_records.py`.
 - `tests/unit/test_canonical_v3_records.py`: **28 passed, 4 subtests passed**. Both canonical suites: **63 passed, 4 subtests passed**. No production code changed; v1/v2 regression remained green.
 - This completes the review's requested positive/negative window matrix and records the source-row fidelity edge cases without adding adapter-specific metric rules.
+
+## 2026-12-13 - OC-CANONICAL-V3-INVARIANTS-001 bundle invariants (ready_for_review)
+- Added v3-path tests for duplicate record identifiers, invalid page keys, table-row record-version mismatch, table-row evidence/source mismatch, empty evidence lists, naive imported timestamps, untyped metric names and non-positive row numbers.
+- `tests/unit/test_canonical_v3_records.py`: **36 passed, 4 subtests passed**. Both canonical suites: **71 passed, 4 subtests passed**. No production code changed.
