@@ -1909,3 +1909,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added `row_fingerprint` (versioned SHA-256 over table selector, headers and cells) and `row_fingerprints` (fingerprint plus zero-based occurrence in source order) to the Notion CSV adapter. Row position and table title are not identity; explicit page IDs still take precedence for callers.
 - Tests prove stability, sensitivity to header/cell/selector changes, and occurrence numbering for duplicate rows. Adapter tests: **14 passed**. Full `tests/unit`: **374 passed, 2 skipped, 23 subtests passed**.
 - Updated the Notion design and durable-import notes: helpers exist, but the full identity policy, persistence and reconciliation remain open. No capture bytes or persistence behavior changed.
+
+## 2026-12-13 - OC-STATUS-REFRESH-001 workspace status refresh (ready_for_review)
+- Updated `opencode/README.md` to the latest unit-suite result (**374 passed, 2 skipped, 23 subtests**) and to distinguish the pure CSV-to-v3 mapper/fingerprint helpers from still-unimplemented persistence and end-to-end typed CSV import.
+- Documentation-only; no code or tests changed.
