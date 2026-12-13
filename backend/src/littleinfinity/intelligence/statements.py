@@ -12,7 +12,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from littleinfinity.privacy.derivatives import _STATEMENT_WRITE_TOKEN, publish_artifact, read_artifact
+from littleinfinity.privacy.derivatives import _STATEMENT_WRITE_TOKEN, publish_artifact, read_artifact, read_historical_artifact
 from littleinfinity.storage.identity import Entity
 from littleinfinity.storage.knowledge import StatementIndex
 from littleinfinity.storage.vault import ArtifactDependency, ArtifactEvidence, DerivedArtifact, SourceEvidence, SourceRecord, VaultConflict, lock_account
@@ -101,7 +101,7 @@ def publish_statement(session: Session, account_id: str, *, statement: Statement
     if predecessor_id is not None:
         if not isinstance(predecessor_id,str) or not predecessor_id or len(predecessor_id)>36 or '\x00' in predecessor_id:
             raise VaultConflict('statement_predecessor_not_eligible')
-        prior = read_artifact(session, account_id, predecessor_id)
+        prior = read_historical_artifact(session, account_id, predecessor_id)
         if prior is None or prior.kind != "knowledge_statement":
             raise VaultConflict("statement_predecessor_not_eligible")
         try:old = asdict(validate_retained_statement(session,prior))
@@ -116,18 +116,24 @@ def publish_statement(session: Session, account_id: str, *, statement: Statement
     artifact_id = publish_artifact(session, account_id, kind="knowledge_statement", payload=payload,
         recipe=recipe, work_key=work_key, expected_policy_epoch=expected_policy_epoch,
         expected_corpus_epoch=expected_corpus_epoch, evidence_ids=tuple({s.evidence_id for s in spans}),
-        parent_ids=parents,_statement_token=_STATEMENT_WRITE_TOKEN)
+        parent_ids=parents,_statement_token=_STATEMENT_WRITE_TOKEN,_history_parent_ids=parents)
     _store_index(session, session.get(DerivedArtifact,artifact_id), statement)
     return artifact_id
 
 
-def read_statement(session: Session, account_id: str, artifact_id: str) -> dict | None:
-    artifact = read_artifact(session, account_id, artifact_id)
+def read_statement(session: Session, account_id: str, artifact_id: str, *, include_history: bool=False) -> dict | None:
+    reader=read_historical_artifact if include_history else read_artifact
+    artifact = reader(session, account_id, artifact_id)
     if artifact is None or artifact.kind != "knowledge_statement":
         return None
     try:validate_retained_statement(session,artifact)
     except VaultConflict:return None
-    return {"id": artifact.id, **json.loads(artifact.payload)}
+    result={"id": artifact.id, **json.loads(artifact.payload)}
+    if include_history:
+        from littleinfinity.storage.vault import SourceAccount
+        account=session.get(SourceAccount,account_id)
+        result['analysis_state']='current' if artifact.corpus_epoch==account.corpus_epoch else 'historical'
+    return result
 
 
 def _utc(value: str | None) -> datetime | None:

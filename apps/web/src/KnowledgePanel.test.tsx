@@ -27,7 +27,7 @@ it("shows tentative evidence safely and sends CSRF when rejecting, then clears d
   expect(screen.getByText(item.spans[0].quote)).toBeVisible();
   expect(document.querySelector("script")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Open supporting evidence" }));
-  expect(open).toHaveBeenCalledWith("evidence-a");
+  expect(open).toHaveBeenCalledWith("evidence-a", false);
   await user.click(screen.getByRole("button", { name: "Reject interpretation" }));
   expect(await screen.findByText(/No current knowledge records/)).toBeVisible();
   expect(screen.queryByText(item.spans[0].quote)).toBeNull();
@@ -52,4 +52,16 @@ it("filters on the server and clears the owner session on expiry", async () => {
   await userEvent.setup().selectOptions(screen.getByLabelText("Knowledge type"), "goal");
   await waitFor(() => expect(expired).toHaveBeenCalledOnce());
   expect(fetch.mock.calls[0][0]).toContain("kind=goal");
+});
+
+it("opens earlier analysis only after explicit selection and requests historical support", async () => {
+  const old = { ...item, analysis_state: "historical", id: "old-claim" };
+  const fetch = vi.fn((_url: string, _options?: RequestInit) => Promise.resolve(response([old])));
+  vi.stubGlobal("fetch", fetch); const open = vi.fn();
+  render(<KnowledgePanel accountId="account-a" csrf="csrf" onExpired={vi.fn()} onOpenEvidence={open} />);
+  await userEvent.setup().click(screen.getByLabelText("Include earlier analysis"));
+  expect(await screen.findByText("Earlier analysis")).toBeVisible();
+  expect(fetch.mock.calls[0][0]).toContain("history=true");
+  await userEvent.setup().click(screen.getByRole("button", { name: "Open supporting evidence" }));
+  expect(open).toHaveBeenCalledWith("evidence-a", true);
 });

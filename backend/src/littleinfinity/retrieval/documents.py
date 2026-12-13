@@ -5,9 +5,10 @@ from sqlalchemy.orm import Session
 from littleinfinity.storage.vault import SourceAccount, SourceEvidence, SourceRecord
 
 
-def _eligible(account_id: str):
+def _eligible(account_id: str, include_history: bool=False):
     return (SourceRecord.source_account_id == account_id, SourceRecord.source_kind == "document",
-            SourceRecord.excluded.is_(False), SourceEvidence.revision == SourceRecord.active_revision,
+            SourceRecord.excluded.is_(False),
+            SourceEvidence.revision <= SourceRecord.active_revision if include_history else SourceEvidence.revision == SourceRecord.active_revision,
             SourceEvidence.revision > 0)
 
 
@@ -25,14 +26,17 @@ def search_documents(session: Session, account_id: str, query: str, limit: int =
     return [dict(row._mapping) for row in session.execute(stmt.order_by(SourceRecord.id).limit(limit))]
 
 
-def open_document(session: Session, account_id: str, evidence_id: str) -> dict | None:
+def open_document(session: Session, account_id: str, evidence_id: str, *, include_history: bool=False) -> dict | None:
     from littleinfinity.storage.database import assert_database_ready
     assert_database_ready(session.connection())
     row = session.execute(select(SourceRecord.id, SourceEvidence.id.label("evidence_id"), SourceEvidence.title,
         SourceEvidence.text, SourceEvidence.selector, SourceEvidence.checksum, SourceEvidence.revision,
-        SourceEvidence.author_role).join(SourceRecord, SourceRecord.id == SourceEvidence.source_record_id)
-        .where(*_eligible(account_id), SourceEvidence.id == evidence_id)).first()
-    return dict(row._mapping) if row else None
+        SourceEvidence.author_role,SourceRecord.active_revision).join(SourceRecord, SourceRecord.id == SourceEvidence.source_record_id)
+        .where(*_eligible(account_id,include_history), SourceEvidence.id == evidence_id)).first()
+    if row is None:return None
+    result=dict(row._mapping)
+    result['historical']=result['revision']!=result.pop('active_revision')
+    return result
 
 
 def open_document_window(session: Session, account_id: str, evidence_id: str, *, start: int=0, length: int=3000) -> dict | None:

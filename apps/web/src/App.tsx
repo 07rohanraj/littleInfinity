@@ -24,6 +24,7 @@ export default function App() {
   const [searchError, setSearchError] = useState("");
   const [evidence, setEvidence] = useState<DocumentEvidence | null>(null);
   const [evidenceId, setEvidenceId] = useState("");
+  const [evidenceHistory, setEvidenceHistory] = useState(false);
   const [opening, setOpening] = useState(false);
   const [evidenceError, setEvidenceError] = useState("");
   const searchRun = useRef(0), evidenceRun = useRef(0);
@@ -33,7 +34,7 @@ export default function App() {
   const clearPrivateView = useCallback(() => {
     searchAbort.current?.abort(); evidenceAbort.current?.abort();
     searchRun.current += 1; evidenceRun.current += 1;
-    setHits([]); setEvidence(null); setEvidenceId(""); setQuery("");
+    setHits([]); setEvidence(null); setEvidenceId(""); setEvidenceHistory(false); setQuery("");
     setHasSearched(false); setSearching(false); setOpening(false); setSearchError(""); setEvidenceError("");
   }, []);
 
@@ -117,13 +118,13 @@ export default function App() {
     } finally { if (run === searchRun.current) setSearching(false); }
   }
 
-  async function openEvidence(id: string) {
+  async function openEvidence(id: string, history = false) {
     evidenceAbort.current?.abort();
     const controller = new AbortController(); evidenceAbort.current = controller;
     const run = ++evidenceRun.current;
-    setEvidenceId(id); setEvidence(null); setEvidenceError(""); setOpening(true);
+    setEvidenceId(id); setEvidenceHistory(history); setEvidence(null); setEvidenceError(""); setOpening(true);
     try {
-      const data = await getDocument(account.trim(), id, controller.signal);
+      const data = await getDocument(account.trim(), id, controller.signal, history);
       if (run === evidenceRun.current) { setEvidence(data); window.setTimeout(() => evidenceHeading.current?.focus(), 0); }
     } catch (error) {
       if (run !== evidenceRun.current || isAbort(error)) return;
@@ -163,7 +164,8 @@ export default function App() {
               <ul className={styles.resultList}>{hits.map((hit) => <li key={hit.evidence_id}><button className={`${styles.result} ${evidenceId === hit.evidence_id ? styles.selected : ""}`} onClick={() => openEvidence(hit.evidence_id)} aria-pressed={evidenceId === hit.evidence_id}><strong>{hit.title || "Untitled document"}</strong><span>{hit.excerpt || "No text preview"}</span><small>Open original text <span aria-hidden="true">↗</span></small></button></li>)}</ul>
               {hasSearched && !searching && hits.length === limit && <p className={styles.notice}>The result limit was reached. Narrow your phrase or choose a higher limit.</p>}
             </section>
-            <section className={styles.evidence} aria-labelledby="evidence-heading" aria-busy={opening}><div className={styles.sectionHeading}><h2 id="evidence-heading" ref={evidenceHeading} tabIndex={-1}>Original evidence</h2>{evidenceId && <button className={styles.textButton} disabled={opening} onClick={() => openEvidence(evidenceId)}>Refresh</button>}</div>
+            <section className={styles.evidence} aria-labelledby="evidence-heading" aria-busy={opening}><div className={styles.sectionHeading}><h2 id="evidence-heading" ref={evidenceHeading} tabIndex={-1}>Original evidence</h2>{evidenceId && <button className={styles.textButton} disabled={opening} onClick={() => openEvidence(evidenceId, evidenceHistory)}>Refresh</button>}</div>
+              {evidence?.historical && <p className={styles.notice}>Earlier retained revision. A different version was imported later.</p>}
               {opening && <p role="status" className={styles.notice}>Opening retained evidence…</p>}{evidenceError && <p role="alert" className={styles.error}>{evidenceError}</p>}{!opening && !evidenceError && !evidence && <p className={styles.notice}>Select a document to inspect its retained text and source reference.</p>}
               {evidence && <article><h3>{evidence.title || "Untitled document"}</h3><dl className={styles.metadata}><div><dt>Source reference</dt><dd>{evidence.selector}</dd></div><div><dt>Authorship</dt><dd>{evidence.author_role === "unknown" ? "Not established" : evidence.author_role}</dd></div><div><dt>Retained revision</dt><dd>{evidence.revision}</dd></div><div><dt>SHA-256</dt><dd className={styles.digest}>{evidence.checksum}</dd></div></dl><p className={styles.sourceNote}>Original text is shown below. Source statements may include quotations or other people’s words.</p><pre className={styles.original}>{evidence.text || "This retained document is empty."}</pre></article>}
             </section>

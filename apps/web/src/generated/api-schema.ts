@@ -277,6 +277,11 @@ export interface components {
             revision: number;
             /** Author Role */
             author_role: string;
+            /**
+             * Historical
+             * @default false
+             */
+            historical: boolean;
         };
         /** DocumentHit */
         DocumentHit: {
@@ -322,6 +327,12 @@ export interface components {
             spans: components["schemas"]["SpanData"][];
             /** Predecessor Id */
             predecessor_id: string | null;
+            /**
+             * Analysis State
+             * @default current
+             * @enum {string}
+             */
+            analysis_state: "current" | "historical";
         };
         /** KnowledgeList */
         KnowledgeList: {
@@ -468,6 +479,7 @@ export interface operations {
         parameters: {
             query: {
                 account_id: string;
+                history?: boolean;
             };
             header?: never;
             path: {
@@ -504,6 +516,7 @@ export interface operations {
                 kind?: ("preference" | "belief" | "goal" | "interest" | "decision" | "event" | "relationship") | null;
                 entity_id?: string | null;
                 limit?: number;
+                history?: boolean;
             };
             header?: never;
             path?: never;
@@ -535,6 +548,7 @@ export interface operations {
         parameters: {
             query: {
                 account_id: string;
+                history?: boolean;
             };
             header?: never;
             path: {

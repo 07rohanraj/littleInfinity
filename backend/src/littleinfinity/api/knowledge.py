@@ -40,6 +40,7 @@ class KnowledgeItem(BaseModel):
     statement: StatementData
     spans: list[SpanData]
     predecessor_id: str | None
+    analysis_state: Literal['current','historical'] = 'current'
 
 
 class KnowledgeList(BaseModel):
@@ -65,21 +66,24 @@ def _owner(request: Request, response: Response, *, write: bool = False):
 @router.get('', response_model=KnowledgeList)
 def browse(request: Request, response: Response, account_id: str = Query(max_length=36),
            kind: KnowledgeKind | None = None, entity_id: str | None = Query(default=None, min_length=1,max_length=36),
-           limit: int = Query(default=20,ge=1,le=50)):
+           limit: int = Query(default=20,ge=1,le=50), history: bool=False):
     _owner(request,response)
     with db_session() as session:
-        try:return {'items': find_statements(session,account_id,kind=kind,entity_id=entity_id,limit=limit)}
+        try:return {'items': find_statements(session,account_id,kind=kind,entity_id=entity_id,limit=limit,include_history=history)}
         except VaultConflict as error:
-            if str(error)=='knowledge_index_backfill_required':
-                raise HTTPException(503,detail='knowledge_index_backfill_required') from None
+            if str(error) in {'knowledge_index_backfill_required','history_lineage_limit_exceeded'}:
+                raise HTTPException(503,detail=str(error)) from None
             raise
 
 
 @router.get('/{artifact_id}', response_model=KnowledgeItem)
-def inspect(artifact_id: str,request: Request,response: Response,account_id: str = Query(max_length=36)):
+def inspect(artifact_id: str,request: Request,response: Response,account_id: str = Query(max_length=36),history: bool=False):
     _owner(request,response)
     with db_session() as session:
-        found=read_statement(session,account_id,artifact_id)
+        try:found=read_statement(session,account_id,artifact_id,include_history=history)
+        except VaultConflict as error:
+            if str(error)=='history_lineage_limit_exceeded':raise HTTPException(503,detail=str(error)) from None
+            raise
         if found is None:raise HTTPException(404,detail='Knowledge unavailable')
         return found
 

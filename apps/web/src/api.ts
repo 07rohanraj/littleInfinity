@@ -24,7 +24,7 @@ export function searchDocuments(account: string, query: string, limit: number, s
   return request<DocumentSearchResponse>(`/api/v1/documents/search?${params}`, { signal });
 }
 
-export function getDocument(account: string, evidenceId: string, signal: AbortSignal) {
-  const params = new URLSearchParams({ account_id: account });
+export function getDocument(account: string, evidenceId: string, signal: AbortSignal, history = false) {
+  const params = new URLSearchParams({ account_id: account, history: String(history) });
   return request<DocumentEvidence>(`/api/v1/documents/${encodeURIComponent(evidenceId)}?${params}`, { signal });
 }

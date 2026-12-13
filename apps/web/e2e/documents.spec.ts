@@ -1,5 +1,36 @@
 import { expect, test } from "@playwright/test";
 
+test("owner explicitly opens earlier analysis and retains historical evidence mode on refresh", async ({ page }) => {
+  const old = { id: "old-claim", format: "knowledge-statement-v1", interpretation: true, analysis_state: "historical",
+    statement: { kind: "preference", subject_id: "person-a", predicate: "drink", value: "coffee", object_entity_id: null,
+      certainty: "tentative", valid_from: null, valid_until: null },
+    spans: [{ evidence_id: "old-evidence", start: 0, end: 15, quote: "I prefer coffee" }], predecessor_id: null };
+  const requestedHistory: string[] = [];
+  await page.route("**/api/v1/**", async route => {
+    const url = new URL(route.request().url()); const path = url.pathname;
+    let body: unknown; let status = 200;
+    if (path === "/api/v1/session") body = { csrf_token: "synthetic-csrf" };
+    else if (path === "/api/v1/accounts") body = { items: [{ id: "synthetic-account", provider: "notion", display_name: "Synthetic notes" }] };
+    else if (path === "/api/v1/knowledge") body = { items: url.searchParams.get("history") === "true" ? [old] : [] };
+    else if (path === "/api/v1/documents/old-evidence") {
+      requestedHistory.push(url.searchParams.get("history") || "false");
+      if (url.searchParams.get("history") !== "true") { status = 404; body = {}; }
+      else body = { id: "record-a", evidence_id: "old-evidence", title: "Earlier original", text: "I prefer coffee.",
+        selector: "synthetic.md", checksum: "a".repeat(64), revision: 1, author_role: "unknown", historical: true };
+    } else { status = 404; body = {}; }
+    await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Include earlier analysis" }).check();
+  const earlier = page.getByRole("article").filter({ hasText: "Earlier analysis" });
+  await earlier.getByRole("button", { name: "Open supporting evidence" }).click();
+  await expect(page.getByRole("region", { name: "Original evidence" })).toContainText("I prefer coffee.");
+  await expect(page.getByText("Earlier retained revision. A different version was imported later.")).toBeVisible();
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect.poll(() => requestedHistory.length).toBe(2);
+  expect(requestedHistory).toEqual(["true", "true"]);
+});
+
 test("owner inspects tentative knowledge support and rejects an interpretation", async ({ page }) => {
   let rejected = false; let csrf = "";
   const item = { id: "claim-a", format: "knowledge-statement-v1", interpretation: true,

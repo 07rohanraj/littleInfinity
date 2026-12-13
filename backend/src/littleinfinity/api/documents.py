@@ -33,6 +33,7 @@ class DocumentEvidence(BaseModel):
     checksum: str | None
     revision: int
     author_role: str
+    historical: bool = False
 
 
 class AccountSummary(BaseModel):
@@ -77,10 +78,10 @@ def search(req: Request, resp: Response, account_id: str = Query(max_length=36),
 
 
 @router.get("/documents/{evidence_id}", response_model=DocumentEvidence)
-def document(evidence_id: str, req: Request, resp: Response, account_id: str = Query(max_length=36)):
+def document(evidence_id: str, req: Request, resp: Response, account_id: str = Query(max_length=36),history: bool=False):
     _owner(req, resp)
     with db_session() as session:
-        found = open_document(session, account_id, evidence_id)
+        found = open_document(session, account_id, evidence_id,include_history=history)
     if found is None:
         raise HTTPException(404, detail="Document unavailable", headers={"Cache-Control": "no-store"})
     return found

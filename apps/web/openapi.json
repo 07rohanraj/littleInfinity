@@ -156,6 +156,16 @@
               "maxLength": 36,
               "title": "Account Id"
             }
+          },
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "History"
+            }
           }
         ],
         "responses": {
@@ -254,6 +264,16 @@
               "default": 20,
               "title": "Limit"
             }
+          },
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "History"
+            }
           }
         ],
         "responses": {
@@ -305,6 +325,16 @@
               "type": "string",
               "maxLength": 36,
               "title": "Account Id"
+            }
+          },
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "History"
             }
           }
         ],
@@ -936,6 +966,11 @@
           "author_role": {
             "type": "string",
             "title": "Author Role"
+          },
+          "historical": {
+            "type": "boolean",
+            "title": "Historical",
+            "default": false
           }
         },
         "type": "object",
@@ -1068,6 +1103,15 @@
               }
             ],
             "title": "Predecessor Id"
+          },
+          "analysis_state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "historical"
+            ],
+            "title": "Analysis State",
+            "default": "current"
           }
         },
         "type": "object",

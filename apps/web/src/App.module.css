@@ -49,6 +49,8 @@
 .footer { padding: 2rem 0; color: #6d7b6a; font-size: .7rem; }
 .knowledge { border: 1px solid #d8ded3; background: #fffefa; border-radius: 10px; margin-top: 1.4rem; overflow: hidden; padding-bottom: 1rem; }
 .knowledge > label { margin-left: 1.4rem; }
+.historyToggle { display: flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: .7rem; font-size: .85rem; }
+.historyToggle input { width: 18px; height: 18px; min-height: 18px; padding: 0; flex-shrink: 0; }
 .knowledgeList { list-style: none; margin: 1rem; padding: 0; }
 .knowledgeList > li { padding: 1rem; border-top: 1px solid #e4e8df; overflow-wrap: anywhere; }
 .knowledgeList h3 { font-size: 1rem; }
