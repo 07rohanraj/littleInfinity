@@ -1,17 +1,8 @@
 {
-  "task_id": "OC-SECURITY-HEADERS-002",
-  "status": "ready_for_review",
+  "task_id": "OC-ACCEPTANCE-MATRIX-001",
+  "status": "working",
   "branch": "opencode/development",
-  "changed_paths": [
-    "backend/src/littleinfinity/api/security_headers.py",
-    "Docs/ARCHITECTURE_AND_STACK.md",
-    "tests/unit/test_api_security.py",
-    "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json"
-  ],
-  "checks": [
-    "API security suite: 9 passed.",
-    "COOP is always set; HSTS appears only with LI_SESSION_COOKIE_SECURE=1."
-  ],
+  "changed_paths": [],
+  "checks": [],
   "blockers": []
 }
