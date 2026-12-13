@@ -26,6 +26,7 @@ dev = [
 [project.scripts]
 littleinfinity-worker = "littleinfinity.jobs.worker:main"
 littleinfinity-api = "littleinfinity.api.run:main"
+littleinfinity-maintenance = "littleinfinity.recovery.maintenance:main"
 
 
 [tool.setuptools]
