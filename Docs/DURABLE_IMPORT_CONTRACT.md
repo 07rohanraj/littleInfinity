@@ -158,7 +158,7 @@ The first usable outcome is a searchable retained Notion library. Broader source
 | Canonical validator/diff tools | `pytest tests/unit/test_validate_canonical_bundle.py tests/unit/test_compare_canonical_bundles.py -q` | 4 passed |
 | Auth bounds, body limit, cookies, headers | `pytest tests/unit/test_auth_resource_bounds.py tests/unit/test_request_limits.py tests/unit/test_api_security.py -q` | 21 passed |
 | PostgreSQL jobs/import/replay/freshness gate | `scripts/run_jobs_postgres_gate.ps1 -DatabaseUrl <isolated-url>` | 20 passed, 14 SQLite variants deselected |
-| Full backend suite | `pytest tests -q` with isolated PostgreSQL18 and `LI_PG_BIN` | 618 passed, 8 skipped, 23 subtests |
+| Full backend suite | `pytest tests -q` with isolated PostgreSQL18 and `LI_PG_BIN` | 628 passed, 8 skipped, 23 subtests |
 
 Counts are a snapshot, not release acceptance. Real-data import, source-specific libraries, encrypted recovery and owner release gates remain open.
 

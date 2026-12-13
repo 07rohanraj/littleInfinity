@@ -2045,3 +2045,8 @@ o_handler (worker return + stored error code) and updated tests.
 
 ## 2026-12-13 - OC-WEB-CHECKS-SCRIPT-001 web check wrapper (ready_for_review)
 - Added `scripts/run_web_checks.ps1` to run web typecheck, tests and production build with fail-fast exit codes, and documented it in the README. Executed successfully.
+
+## 2026-12-13 - OC-BATCH2-FINAL-VERIFY-001 second ten-task checkpoint (ready_for_review)
+- Completed the second hardening batch: bundle-diff CLI, request-limit edges, auth retry edges, CSV plan summary, COOP/conditional HSTS, acceptance matrix, CSV preview CLI, configurable body limit, web check wrapper and final verification.
+- Web wrapper passed typecheck/tests/build. Full backend suite at `a92644a` on isolated PostgreSQL18: **628 passed, 8 skipped, 23 subtests passed**.
+- Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated status snapshots.
