@@ -29,3 +29,15 @@ Vitest component tests use synthetic responses and cover safe rendering, expiry,
 The earlier router 6 dependency produced npm audit advisories. This client uses patched `react-router-dom` 7.18.7 with the same minimal router APIs, locked by `package-lock.json`; build and journey tests cover that focused upgrade.
 
 On Windows, the sandbox must allow the test runner to stop its own browser/Vite child processes for a clean browser-suite exit. Use an unused `LI_E2E_PORT` when another local server is running. `LI_E2E_BROWSER_CHANNEL=chrome` or `msedge` can use an existing system browser; omitting it selects Playwright's bundled Chromium. Current verification: build, 10 component cases and 4 synthetic browser journeys passed. The browser API responses are mocked; backend PostgreSQL acceptance runs separately.
+
+The separate real-stack gate runs from the repository root with the backend Python:
+
+```powershell
+$env:LI_TEST_DATABASE_URL = '<disposable-loopback-PostgreSQL-test-URL>'
+$env:LI_ALLOW_DESTRUCTIVE_DB_TESTS = '1'
+backend/.venv/Scripts/python.exe -m scripts.run_real_web_gate
+```
+
+It creates its own random test database, migrates it, imports a synthetic capture through the claimed durable handler, removes that synthetic original, and serves a real API on loopback port18891 and Vite on5194. The supplied database is not migrated or cleared. The browser uses a random ephemeral owner passphrase and performs actual sign-in, literal/lexical search, evidence inspection, CSRF refusal, interpretation rejection and sign-out. The runner verifies rejection in PostgreSQL, stops its spawned processes and drops only its newly created database. It never reads `Data/` or the owner's configured vault. Use `--api-port`/`--web-port` for unused alternatives. Requires Node, installed web dependencies and a Playwright browser. `LI_E2E_API_ORIGIN` changes only the development proxy and accepts loopback HTTP only; ordinary default remains port8000.
+
+The real case is skipped in the ordinary mocked browser suite and enabled by the runner. A Windows real-stack run passed with clean exit and cleanup. Standalone worker-daemon crash/reclaim tests remain separate; the real browser gate runs the actual claimed import handler synchronously, not a daemon. POSIX process-group cleanup is implemented but has not been exercised in this Windows session.
