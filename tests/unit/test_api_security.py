@@ -186,3 +186,16 @@ def test_coop_and_conditional_hsts_headers(monkeypatch):
     c = _client_with_hash()
     response = c.get("/api/v1/health")
     assert response.headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_request_body_limit_can_be_configured_and_validated(monkeypatch):
+    monkeypatch.setenv("LI_MAX_REQUEST_BYTES", "1024")
+    c = _client_with_hash("right")
+    response = c.post("/api/v1/session", content=b"x" * 2000, headers={"content-type": "application/json"})
+    assert response.status_code == 413
+
+    monkeypatch.setenv("LI_MAX_REQUEST_BYTES", "0")
+    from littleinfinity.api.app import create_app
+    import pytest
+    with pytest.raises(RuntimeError, match="invalid_request_body_limit"):
+        create_app()

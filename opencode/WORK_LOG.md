@@ -2039,3 +2039,6 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-CSV-PREVIEW-CLI-001 redacted CSV preview (ready_for_review)
 - Added `scripts/preview_notion_csv.py` with bounded row output, fingerprints, candidate identities, linked/unlinked/duplicate counts and static failure JSON. Documented the command.
 - Subprocess tests cover duplicate rows/truncation and invalid page IDs. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-BODY-LIMIT-CONFIG-001 bounded body-limit override (ready_for_review)
+- Added `LI_MAX_REQUEST_BYTES` with a 1 KiB-16 MiB validated range, wired into the request middleware at app creation. Invalid values fail closed. Request-limit/API security suites: **12 passed**.

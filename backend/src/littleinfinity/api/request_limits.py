@@ -1,9 +1,26 @@
 """Bounded JSON/API request bodies before application parsing."""
+import os
+
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_REQUEST_BYTES = 1_048_576
+MIN_REQUEST_BYTES = 1_024
+MAX_CONFIGURED_REQUEST_BYTES = 16 * 1_048_576
+
+
+def configured_max_request_bytes() -> int:
+    raw = os.environ.get("LI_MAX_REQUEST_BYTES")
+    if raw is None:
+        return MAX_REQUEST_BYTES
+    try:
+        value = int(raw)
+    except ValueError:
+        raise RuntimeError("invalid_request_body_limit") from None
+    if not MIN_REQUEST_BYTES <= value <= MAX_CONFIGURED_REQUEST_BYTES:
+        raise RuntimeError("invalid_request_body_limit")
+    return value
 
 
 class _RequestTooLarge(Exception):
