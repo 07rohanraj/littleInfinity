@@ -64,7 +64,9 @@ def create_app(auth_store: AuthStore | None = None) -> FastAPI:
     auth = auth_store or AuthStore()
     app.state.auth = auth
     from .local_boundary import LocalBoundary
+    from .security_headers import SecurityHeaders
     app.add_middleware(LocalBoundary)
+    app.add_middleware(SecurityHeaders)
     from .documents import router as documents_router
     app.include_router(documents_router)
     from .knowledge import router as knowledge_router
