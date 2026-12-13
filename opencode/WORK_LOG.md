@@ -1889,3 +1889,9 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-WEB-VERIFY-001 web checkpoint (ready_for_review)
 - Ran the committed web app checks in `apps/web`: `npm run typecheck` passed, `npm test` passed **9 tests in 2 files**, and `npm run build` produced the production bundle (44 modules).
 - Did not rerun Playwright e2e; root previously passed its assertions but reported sandbox child-process teardown stalls. No web code changed.
+
+## 2026-12-13 - OC-NOTION-CSV-CANONICAL-MAP-001 pure canonical row mapping (ready_for_review)
+- Added `canonical_table_rows` to the Notion CSV adapter: given a validated v3 base record, it maps verified table rows into `TableRowObservationRecord`s using only table headers, row cells, row numbers and explicit normalized page IDs. It clears measurements and never infers dates, metrics or identity.
+- The base record's selector, headers and title must match the verified table, preventing cross-table or stale-template mapping. Header-only tables return no records.
+- Added a test that mapped records form a valid v3 `Bundle` with matching evidence. Adapter tests: **12 passed**. Full `tests/unit`: **372 passed, 2 skipped, 23 subtests passed**.
+- No persistence, reconciliation or worker wiring changed; CSV capture bytes remain `unsupported_preserved`. Docs and opencode status updated.

@@ -1,17 +1,22 @@
 {
-  "task_id": "OC-WEB-VERIFY-001",
+  "task_id": "OC-NOTION-CSV-CANONICAL-MAP-001",
   "status": "ready_for_review",
   "changed_paths": [
+    "backend/src/littleinfinity/ingestion/adapters/notion_csv.py",
+    "tests/unit/test_notion_csv_adapter.py",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
+    "opencode/README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "apps/web npm run typecheck: passed",
-    "apps/web npm test: 2 files, 9 tests passed",
-    "apps/web npm run build: passed (44 modules, production bundle generated)"
+    "tests/unit/test_notion_csv_adapter.py: 12 passed",
+    "Full tests/unit: 372 passed, 2 skipped, 23 subtests passed",
+    "Mapped rows were also validated inside a v3 Bundle with matching evidence."
   ],
   "blockers": [
-    "Playwright e2e was not rerun; root previously passed its assertions but reported sandbox child-process teardown stalls.",
+    "No persistence or import coordinator; CSV bytes remain unsupported_preserved.",
+    "Measurement inference is intentionally absent; cells stay text.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

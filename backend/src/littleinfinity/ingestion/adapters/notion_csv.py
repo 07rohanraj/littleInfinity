@@ -1,21 +1,25 @@
 """Notion CSV table-candidate adapter.
 
 The reader preserves CSV evidence as ``unsupported_preserved`` until a reviewed
-canonical table extension exists. This helper only converts already-verified
-capture bytes into positional, lossless row candidates: headers and cells keep
-their original order and duplicates, ragged rows are never padded or dropped,
-and page identity comes only from an explicit validated ID column. Table titles
-are reported for review but never used as identity.
+canonical table extension is wired into reviewed import. This helper converts
+already-verified capture bytes into positional, lossless row candidates: headers
+and cells keep their original order and duplicates, ragged rows are never padded
+or dropped, and page identity comes only from an explicit validated ID column.
+Table titles are reported for review but never used as identity. A caller with a
+validated base record can map a table into canonical v3 row observations without
+inferring dates, metrics, or page identity.
 """
 from __future__ import annotations
 
 import csv
 import io
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
-from typing import Iterable
+from typing import Callable, Iterable
 
+from littleinfinity.domain.records import TableRowObservationRecord
+from littleinfinity.domain.validation import require_id
 from littleinfinity.ingestion.readers.capture import CaptureReader
 
 
@@ -159,3 +163,40 @@ def inventory_notion_csv_files(files: Iterable[tuple[str, bytes]]) -> NotionCsvI
         if PurePosixPath(selector).suffix.lower() == ".csv"
     )
     return _summarise(tables)
+
+
+def canonical_table_rows(
+    table: NotionCsvTable,
+    *,
+    base: TableRowObservationRecord,
+    record_id: Callable[[NotionCsvRow], str],
+) -> tuple[TableRowObservationRecord, ...]:
+    """Map verified CSV rows onto a validated canonical-v3 base record.
+
+    The base record supplies source, batch, attribution, time, evidence, privacy
+    and extension context. Row-specific fields come only from the verified table
+    and row. Measurements stay empty: CSV cells are preserved as text rather than
+    guessed into typed dates or metrics.
+    """
+    if base.table_selector != table.selector:
+        raise ValueError("notion_csv_base_table_selector_mismatch")
+    if base.headers != table.headers:
+        raise ValueError("notion_csv_base_headers_mismatch")
+    if base.table_title != table.title:
+        raise ValueError("notion_csv_base_title_mismatch")
+    records: list[TableRowObservationRecord] = []
+    for row in table.rows:
+        identifier = require_id(
+            record_id(row), field=f"record_id for row {row.row_number}"
+        )
+        records.append(
+            replace(
+                base,
+                record_id=identifier,
+                row_number=row.row_number,
+                cells=row.cells,
+                page_key=row.page_id,
+                measurements=(),
+            )
+        )
+    return tuple(records)

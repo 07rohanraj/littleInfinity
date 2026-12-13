@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from littleinfinity.domain.records import Bundle, TableRowObservationRecord
 from littleinfinity.ingestion.adapters.notion_csv import (
+    canonical_table_rows,
     inventory_notion_csv,
     inventory_notion_csv_files,
     parse_notion_csv,
@@ -113,3 +115,121 @@ def test_capture_inventory_uses_only_csv_entries(tmp_path: Path) -> None:
     assert [table.selector for table in inventory.tables] == ["Table.csv"]
     assert inventory.coverage.table_count == 1
     assert inventory.coverage.identity_linked_row_count == 1
+
+
+def canonical_base(
+    table,
+    *,
+    selector: str | None = None,
+    headers: tuple[str, ...] | None = None,
+    title: str | None = None,
+) -> TableRowObservationRecord:
+    raw = {
+        "schema_version": 3,
+        "record_id": "rec_base",
+        "record_kind": "table_row_observation",
+        "source_id": "src_notion",
+        "source_record_id": "table_1",
+        "import_batch_id": "batch_1",
+        "actor_id": "self",
+        "author_role": "user",
+        "observed_at": {
+            "value": None,
+            "precision": "unknown",
+            "timezone_status": "absent",
+            "original": None,
+        },
+        "imported_at": {
+            "value": "2026-12-13T00:00:00+00:00",
+            "precision": "second",
+            "timezone_status": "explicit_offset",
+            "original": "2026-12-13T00:00:00+00:00",
+        },
+        "table_selector": table.selector if selector is None else selector,
+        "table_title": table.title if title is None else title,
+        "row_number": 1,
+        "headers": list(table.headers if headers is None else headers),
+        "cells": [],
+        "evidence_ids": ["ev_1"],
+        "privacy": {
+            "local_search": True,
+            "local_analysis": True,
+            "external_ai": False,
+        },
+        "metadata": {},
+    }
+    return TableRowObservationRecord.from_dict(raw, field="base", version=3)
+
+
+def test_canonical_mapping_preserves_rows_without_inference() -> None:
+    table = parse_notion_csv(b"Name,Name,Notes\nA,B,x\nC\n", "Table.csv")
+    records = canonical_table_rows(
+        table, base=canonical_base(table), record_id=lambda row: f"rec_row_{row.row_number}"
+    )
+    assert [row.record_id for row in records] == ["rec_row_2", "rec_row_3"]
+    assert records[0].headers == ("Name", "Name", "Notes")
+    assert records[0].cells == ("A", "B", "x")
+    assert records[1].cells == ("C",)
+    assert all(row.measurements == () for row in records)
+    assert all(row.page_key is None for row in records)
+    assert all(row.table_selector == "Table.csv" for row in records)
+    assert all(row.table_title == "A" for row in records)
+
+
+def test_canonical_mapping_normalises_explicit_page_id() -> None:
+    raw = b"ID,Title\n01234567-89ab-cdef-0123-456789abcdef,With id\n"
+    table = parse_notion_csv(raw, "rows.csv")
+    records = canonical_table_rows(
+        table, base=canonical_base(table), record_id=lambda row: "rec_linked"
+    )
+    assert records[0].page_key == "0123456789abcdef0123456789abcdef"
+    assert records[0].cells == ("01234567-89ab-cdef-0123-456789abcdef", "With id")
+
+
+def test_canonical_mapping_requires_matching_base_metadata() -> None:
+    table = parse_notion_csv(b"Title\nX\n", "one.csv")
+    other = parse_notion_csv(b"Title\nX\n", "two.csv")
+    with pytest.raises(ValueError, match="notion_csv_base_table_selector_mismatch"):
+        canonical_table_rows(table, base=canonical_base(other), record_id=lambda row: "rec")
+    with pytest.raises(ValueError, match="notion_csv_base_headers_mismatch"):
+        canonical_table_rows(
+            table, base=canonical_base(table, headers=("Other",)), record_id=lambda row: "rec"
+        )
+    with pytest.raises(ValueError, match="notion_csv_base_title_mismatch"):
+        canonical_table_rows(
+            table, base=canonical_base(table, title="Other"), record_id=lambda row: "rec"
+        )
+
+
+def test_canonical_mapping_header_only_table_returns_no_records() -> None:
+    table = parse_notion_csv(b"Name,Notes\n", "header.csv")
+    assert canonical_table_rows(table, base=canonical_base(table), record_id=lambda row: "rec") == ()
+
+
+def test_canonical_mapping_records_form_a_valid_v3_bundle() -> None:
+    table = parse_notion_csv(b"Name,Notes\nA,x\nB\n", "Table.csv")
+    records = canonical_table_rows(
+        table, base=canonical_base(table), record_id=lambda row: f"rec_row_{row.row_number}"
+    )
+    raw = {
+        "schema_version": 3,
+        "evidence": [
+            {
+                "evidence_id": "ev_1",
+                "source_id": "src_notion",
+                "source_record_id": "table_1",
+                "retained_text": "Name,Notes\nA,x\nB\n",
+                "source_selector": "Table.csv",
+                "provenance": {
+                    "parser": "notion_csv",
+                    "parser_version": "notion-csv-v1",
+                    "source_checksum": "sha256:synthetic",
+                },
+                "source_extension": {"li.synthetic.notion.csv": "table"},
+            }
+        ],
+        "records": [record.to_dict() for record in records],
+    }
+    bundle = Bundle.from_dict(raw)
+    assert len(bundle.records) == 2
+    assert bundle.to_dict() == raw
