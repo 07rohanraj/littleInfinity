@@ -1969,3 +1969,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Added the explicit multi-record unit contract to `Docs/DURABLE_IMPORT_CONTRACT.md`: one retained unit, many records bound by exact `SourceSlice`, stable source/context keys, role/branch projections, record dispositions and mapping-version revisions.
 - Defined replay conflicts for changed unit/slice/context/mapping, ChatGPT conversation/message branch semantics, CSV table/row semantics, shared-container erasure, and required synthetic acceptance cases.
 - Documentation-only; no persistence, schema, or test behavior changed. No personal data accessed.
+
+## 2026-12-13 - OC-API-SECURITY-HEADERS-001 defensive response headers (ready_for_review)
+- Added an outermost ASGI middleware setting `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin` and a restrictive Permissions Policy on API responses and local-boundary rejections.
+- Added coverage for health, auth failure and invalid-host responses. Focused security/API tests: **30 passed**; full `tests/unit`: **456 passed, 2 skipped, 23 subtests**; real browser/API/PostgreSQL gate passed.
+- No CSP was added for the separately hosted Vite UI; that remains a production static-hosting decision. No personal data accessed.

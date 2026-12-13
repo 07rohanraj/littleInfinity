@@ -1,18 +1,23 @@
 {
-  "task_id": "OC-MULTI-RECORD-CONTRACT-001",
+  "task_id": "OC-API-SECURITY-HEADERS-001",
   "status": "ready_for_review",
-  "branch": "opencode/development",
+  "branch": "feature/api-security-headers",
   "changed_paths": [
-    "Docs/DURABLE_IMPORT_CONTRACT.md",
+    "backend/src/littleinfinity/api/security_headers.py",
+    "backend/src/littleinfinity/api/app.py",
+    "Docs/ARCHITECTURE_AND_STACK.md",
+    "tests/unit/test_api_security.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Documentation-only contract addition; git diff --check clean.",
-    "Defines exact unit/slice binding, stable source/context keys, dispositions, replay conflicts, ChatGPT branch/role treatment, CSV schema/row treatment, shared-evidence erasure and synthetic acceptance cases."
+    "Auth/origin/privacy/security-header focused tests: 30 passed",
+    "Full tests/unit: 456 passed, 2 skipped, 23 subtests passed",
+    "Real browser/API/PostgreSQL gate passed",
+    "Headers apply to successful API responses and local-boundary 400 responses"
   ],
   "blockers": [
-    "No ChatGPT/CSV multi-record persistence is implemented yet; schema and coordinator work remain.",
+    "No CSP is added for the separate Vite-hosted UI; production static hosting remains a release concern.",
     "No real Data/ source was inspected or processed."
   ]
 }

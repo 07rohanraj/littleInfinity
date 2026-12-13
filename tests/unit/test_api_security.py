@@ -96,3 +96,20 @@ def test_login_rate_limit_returns_bounded_retry_after():
     assert "wrong" not in blocked.text and "right" not in blocked.text
     clock.monotonic += 60
     assert c.post("/api/v1/session", json={"passphrase": "right"}).status_code == 200
+
+
+def test_defensive_headers_cover_success_auth_failure_and_boundary_rejection():
+    c = _client_with_hash()
+    responses = [c.get("/api/v1/health"), c.get("/api/v1/session")]
+    for response in responses:
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["referrer-policy"] == "no-referrer"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert response.headers["cross-origin-resource-policy"] == "same-origin"
+
+    from littleinfinity.api.app import create_app
+
+    rejected = TestClient(create_app(), base_url="http://evil.example").get("/api/v1/health")
+    assert rejected.status_code == 400
+    assert rejected.headers["x-content-type-options"] == "nosniff"
+    assert rejected.headers["x-frame-options"] == "DENY"
