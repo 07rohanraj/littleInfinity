@@ -223,6 +223,10 @@ def run_worker_forever(
 
 def register_configured_handlers() -> None:
     """Register explicitly enabled handlers. No implicit imports/registration."""
+    if os.environ.get("LI_ENABLE_DOCUMENT_IMPORT_HANDLER") == "1":
+        from littleinfinity.jobs.handlers.document_import import handle_document_import
+        if "imports.documents" not in registry.registered_job_types():
+            registry.register_handler("imports.documents",handle_document_import)
     if os.environ.get("LI_ENABLE_HEALTH_PING_HANDLER") == "1":
         from littleinfinity.jobs.handlers.health_ping import handle_health_ping
 
