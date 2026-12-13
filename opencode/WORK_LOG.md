@@ -1795,3 +1795,9 @@ o_handler (worker return + stored error code) and updated tests.
 - Rewrote `opencode/README.md`: removed the stale append-only task dump, corrected the 2026-12-12/13 job, CSV and estimator status, and recorded that `HANDOFF.json` is the authoritative current task.
 - Confirmed no duplicate `IG-CONTRACT-024-C1` work-log entry remains (the earlier removal note is the only relevant reference).
 - Rule update now matches `AGENTS.md`: OpenCode may choose useful work and record the reason, while `Codex/` remains read-only.
+
+## 2026-12-13 - Verification: web library, concurrent architecture commits, HEAD suite
+- Independently verified the committed `OC-DOC-UI-001` web app at `7e89c27`: `npm run typecheck` passed, `npm test` 6 passed, `npm run build` passed, and `npm run test:e2e` 2 passed after installing Playwright chromium and using `LI_E2E_PORT=5199` (5173 was already occupied by another server).
+- Concurrent commits `58ae820..7e89c27` (identity/incremental processing, typed document APIs, durable import worker, attributed ChatGPT branches + workload estimate, bounded MCP proof, owner web app) were locally pending; name-only sensitive-path check showed no `Data/`, `Codex/`, environment or personal-export files, and they were pushed to `origin/main`.
+- At the new HEAD (with another actor's in-progress uncommitted edits present), full `tests/unit` passed: `317 passed, 2 skipped, 16 subtests`; focused recheck of my CSV, capacity, attempt-boundary, jobs-service and redaction slices passed 32 tests.
+- Left untracked/in-progress work untouched: personal-export scripts/status docs, Codex handoff docs, identity/lexical/statements modules and their tests.

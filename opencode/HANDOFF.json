@@ -1,17 +1,22 @@
 {
-  "task_id": "OPENCODE-WORKSPACE-HOUSEKEEPING",
+  "task_id": "VERIFY-WEB-AND-CONCURRENT-PUSH",
   "status": "ready_for_review",
   "changed_paths": [
-    "opencode/README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "No duplicate IG-CONTRACT-024-C1 entry remains in opencode/WORK_LOG.md",
-    "README status matches WORK_LOG through the 2026-12-13 CSV and capacity slices"
+    "apps/web: npm run typecheck (passed)",
+    "apps/web: npm test (6 passed)",
+    "apps/web: npm run build (passed)",
+    "apps/web: npm run test:e2e with LI_E2E_PORT=5199 (2 passed; Playwright chromium installed)",
+    "Pushed origin/main 6fe7035..7e89c27 after sensitive-path name check",
+    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp> tests/unit (317 passed, 2 skipped, 16 subtests)",
+    "Focused CSV/capacity/attempt-boundary/jobs-service/redaction tests (32 passed)"
   ],
   "blockers": [
     "No disposable Postgres environment in this session for remaining PG-backed concurrency gates.",
+    "Another actor has uncommitted in-progress identity/lexical/recovery edits in the shared worktree; left untouched.",
     "CSV candidates remain unsupported_preserved until a reviewed canonical table extension exists.",
     "Capacity estimator is planning-only; no provider or rate card is selected.",
     "Codex/ has local uncommitted changes owned by Codex; not edited or committed."
