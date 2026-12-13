@@ -1834,3 +1834,8 @@ o_handler (worker return + stored error code) and updated tests.
 - `tests/integration/test_job_concurrency_postgres.py`: **1 passed** (two real sessions race for one claim; the stale token cannot complete or renew after reclaim).
 - Dropped the verification database after the run. Full SQLite unit suite remains green (`346 passed, 2 skipped, 20 subtests` at `1968aa5`).
 - Remaining jobs evidence: end-to-end handler-effect/checkpoint and crash-resume proof depends on the configured import handler rather than the jobs schema. No real `Data/` accessed.
+
+## 2026-12-13 - OC-CORE-DB-JOBS-C1-PG-VERIFY-002 handler checkpoint/cancel on PostgreSQL
+- Created a second isolated database `li_opencode_import_gate_20261213` on the same root-provided loopback cluster; root's database was not touched.
+- `tests/integration/test_document_import_worker.py` with both backends: **6 passed** (3 SQLite + 3 PostgreSQL). The PostgreSQL variants exercised crash-before-unit with checkpoint resume under a new owner, cancellation preventing unit effects, and rejection of a stale owner's attempt; each asserts the job reaches `done` only after reconciled batch/effect state.
+- Dropped the database after the run. This closes the focused handler-effect/checkpoint jobs evidence; a full-suite PostgreSQL rerun was not attempted while another actor has uncommitted changes.

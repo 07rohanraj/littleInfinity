@@ -1,5 +1,5 @@
 {
-  "task_id": "OC-CORE-DB-JOBS-C1-PG-VERIFY-001",
+  "task_id": "OC-CORE-DB-JOBS-C1-PG-VERIFY-002",
   "status": "ready_for_review",
   "changed_paths": [
     "opencode/WORK_LOG.md",
@@ -7,13 +7,13 @@
     "opencode/README.md"
   ],
   "checks": [
-    "Isolated PG18 DB li_opencode_jobs_gate_20261213 on 127.0.0.1:55433 with LI_ALLOW_DESTRUCTIVE_DB_TESTS=1: tests/integration/test_core_db_jobs_postgres_gate.py (5 passed)",
+    "Isolated PG18 DB li_opencode_jobs_gate_20261213: tests/integration/test_core_db_jobs_postgres_gate.py (5 passed)",
     "Same isolated DB: tests/integration/test_job_concurrency_postgres.py (1 passed)",
-    "Full SQLite unit suite at prior commit 1968aa5: 346 passed, 2 skipped, 20 subtests"
+    "Isolated PG18 DB li_opencode_import_gate_20261213: tests/integration/test_document_import_worker.py (6 passed: 3 SQLite + 3 PostgreSQL, incl. crash/reclaim, cancel, stale-owner)",
+    "Full SQLite unit suite at 1968aa5: 346 passed, 2 skipped, 20 subtests"
   ],
   "blockers": [
-    "Full worker handler/checkpoint crash-and-resume proof still depends on the document import handler configuration, not this jobs gate.",
-    "The verification database was dropped after use; root's li_release_test_20261213 was not touched.",
+    "Full-suite PostgreSQL rerun was not attempted while another actor has uncommitted changes; focused jobs/import gates passed on separate dropped databases.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }
