@@ -1885,3 +1885,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Added a detached worktree at `008afe3` so peer uncommitted edits could not affect the result, plus a separate isolated PostgreSQL18 database.
 - Set `LI_PG_BIN` to the matching PostgreSQL 18 client binaries from the start: **451 passed, 4 skipped, 23 subtests passed** (6m28s). No failure or client-version workaround was needed this time.
 - Dropped the isolated database and removed the worktree. Root's `li_release_test_20261213` remained present and untouched. This supersedes the earlier `ff1f601` run where the default PATH selected PostgreSQL 17 clients.
+
+## 2026-12-13 - OC-WEB-VERIFY-001 web checkpoint (ready_for_review)
+- Ran the committed web app checks in `apps/web`: `npm run typecheck` passed, `npm test` passed **9 tests in 2 files**, and `npm run build` produced the production bundle (44 modules).
+- Did not rerun Playwright e2e; root previously passed its assertions but reported sandbox child-process teardown stalls. No web code changed.

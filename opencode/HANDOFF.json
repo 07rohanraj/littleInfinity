@@ -1,17 +1,17 @@
 {
-  "task_id": "OC-FULL-HEAD-PG-VERIFY-002",
+  "task_id": "OC-WEB-VERIFY-001",
   "status": "ready_for_review",
   "changed_paths": [
     "opencode/WORK_LOG.md",
-    "opencode/HANDOFF.json",
-    "opencode/README.md"
+    "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Clean detached worktree at 008afe3 with isolated PostgreSQL18 DB and LI_PG_BIN set: full pytest tests -> 451 passed, 4 skipped, 23 subtests passed (6m28s)",
-    "Dropped the isolated database and removed the worktree; root's li_release_test_20261213 remained present and untouched."
+    "apps/web npm run typecheck: passed",
+    "apps/web npm test: 2 files, 9 tests passed",
+    "apps/web npm run build: passed (44 modules, production bundle generated)"
   ],
   "blockers": [
-    "This verifies committed HEAD 008afe3; another actor's uncommitted worktree edits were not included.",
-    "v3 persistence and typed CSV import remain unimplemented."
+    "Playwright e2e was not rerun; root previously passed its assertions but reported sandbox child-process teardown stalls.",
+    "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }
