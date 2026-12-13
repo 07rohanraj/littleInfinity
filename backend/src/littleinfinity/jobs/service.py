@@ -156,7 +156,7 @@ def mark_exhausted_jobs_failed(session: Session, *, now: datetime | None = None,
     )
     if session.get_bind().dialect.name == "postgresql":
         stmt = stmt.with_for_update(skip_locked=True)
-    rows = session.execute(stmt).scalars().all()
+    rows = session.execute(stmt.execution_options(populate_existing=True)).scalars().all()
     if not rows:
         return 0
     for job in rows:
@@ -190,7 +190,7 @@ def mark_cancel_requested_pending_failed(
     )
     if session.get_bind().dialect.name == "postgresql":
         stmt = stmt.with_for_update(skip_locked=True)
-    rows = session.execute(stmt).scalars().all()
+    rows = session.execute(stmt.execution_options(populate_existing=True)).scalars().all()
     if not rows:
         return 0
     for job in rows:
@@ -255,7 +255,7 @@ def _claim_candidate(
     dialect = bind.dialect.name if bind is not None else ""
     if dialect == "postgresql":
         stmt = stmt.with_for_update(skip_locked=True)
-    job = session.execute(stmt).scalar_one_or_none()
+    job = session.execute(stmt.execution_options(populate_existing=True)).scalar_one_or_none()
     if job is None:
         return None
     lease_expires_at = job.lease_expires_at
@@ -295,6 +295,8 @@ def mark_job_done(session: Session, job_id: str, *, worker_id: str | None = None
         return None
     if job.status in ("done", "failed"):
         return job
+    if not claim_token:
+        return None
     if job.cancel_requested_at is not None:
         return None
     now = _utcnow()
@@ -362,6 +364,13 @@ def mark_job_failed(
         Job.id == job_id,
         Job.status.notin_(["done", "failed"]),
     ]
+    # Administrative failure is only valid while the committed job is still
+    # unclaimed/pending. A cached pending ORM row must not authorize a write to
+    # an attempt claimed by another session after that row was read.
+    if claim_token is None:
+        conditions.append(Job.claim_token.is_(None))
+    if not fenced:
+        conditions.append(Job.status == "pending")
     if fenced:
         conditions.extend([Job.status == "running", Job.lease_expires_at > now])
         if worker_id is not None:
@@ -418,6 +427,10 @@ def mark_job_retryable(
         Job.id == job_id,
         Job.status.notin_(["done", "failed"]),
     ]
+    if claim_token is None:
+        base.append(Job.claim_token.is_(None))
+    if not fenced:
+        base.append(Job.status == "pending")
     if fenced:
         base.extend([Job.status == "running", Job.lease_expires_at > now])
         if worker_id is not None:
