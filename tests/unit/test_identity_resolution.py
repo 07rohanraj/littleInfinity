@@ -26,7 +26,7 @@ def engine():
     if pg_url:
         from tests.integration.pg_gate_guard import assert_disposable_postgres_test_target
         assert_disposable_postgres_test_target(pg_url)
-        result=subprocess.run([sys.executable,"-m","alembic","-c","backend/alembic.ini","upgrade","20261213_000006"],
+        result=subprocess.run([sys.executable,"-m","alembic","-c","backend/alembic.ini","upgrade","head"],
             env={**os.environ,"LI_DATABASE_URL":pg_url},capture_output=True,text=True)
         assert result.returncode==0,"identity migration failed"
     engine=create_engine(pg_url or "sqlite+pysqlite:///:memory:")

@@ -1,10 +1,12 @@
 """Owner-authenticated retained document browsing."""
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
+from typing import Literal
 from sqlalchemy import select
 
 from littleinfinity.api.security import SESSION_COOKIE_NAME, validate_session
 from littleinfinity.retrieval.documents import open_document, search_documents
+from littleinfinity.retrieval.document_lexical import search_lexical
 from littleinfinity.storage.database import db_session
 from littleinfinity.storage.vault import SourceAccount
 
@@ -62,12 +64,16 @@ def accounts(req: Request, resp: Response, limit: int = Query(default=50, ge=1, 
 
 @router.get("/documents/search", response_model=DocumentSearchResponse)
 def search(req: Request, resp: Response, account_id: str = Query(max_length=36),
-           q: str = Query(min_length=1, max_length=200), limit: int = Query(default=20, ge=1, le=50)):
+           q: str = Query(min_length=1, max_length=200), limit: int = Query(default=20, ge=1, le=50),
+           mode: Literal["literal", "lexical"] = "literal"):
     _owner(req, resp)
     if not q.strip():
         raise HTTPException(422, detail="invalid_search_bounds", headers={"Cache-Control": "no-store"})
     with db_session() as session:
-        return {"items": search_documents(session, account_id, q, limit), "mode": "literal"}
+        if mode == "lexical" and session.get_bind().dialect.name != "postgresql":
+            raise HTTPException(503, detail="lexical_requires_postgresql")
+        retrieve = search_lexical if mode == "lexical" else search_documents
+        return {"items": retrieve(session, account_id, q, limit), "mode": mode}
 
 
 @router.get("/documents/{evidence_id}", response_model=DocumentEvidence)

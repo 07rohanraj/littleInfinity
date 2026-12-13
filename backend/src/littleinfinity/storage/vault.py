@@ -1,7 +1,7 @@
 """Mappings for the existing vault scaffold and retained document evidence."""
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, Index, text as sql_text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, Index, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -94,6 +94,17 @@ class SourceEvidence(Base):
     author_role: Mapped[str] = mapped_column(String(32), default="unknown", server_default="unknown")
     __table_args__ = (Index("uq_document_evidence_revision", "source_record_id", "revision", unique=True,
         postgresql_where=sql_text("revision > 0"),sqlite_where=sql_text("revision > 0")),)
+
+
+class EvidenceChunk(Base):
+    __tablename__ = "evidence_chunks"
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("source_evidences.id"), primary_key=True)
+    ordinal: Mapped[int] = mapped_column(Integer, primary_key=True)
+    start_char: Mapped[int] = mapped_column(Integer)
+    end_char: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    __table_args__ = (CheckConstraint("ordinal >= 0 AND start_char >= 0 AND end_char > start_char AND end_char-start_char <= 4000",
+                                    name="ck_evidence_chunk_bounds"),)
 
 
 class VaultChange(Base):

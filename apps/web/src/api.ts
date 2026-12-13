@@ -19,8 +19,8 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   return response.json() as Promise<T>;
 }
 
-export function searchDocuments(account: string, query: string, limit: number, signal: AbortSignal) {
-  const params = new URLSearchParams({ account_id: account, q: query, limit: String(limit) });
+export function searchDocuments(account: string, query: string, limit: number, signal: AbortSignal, mode: "literal" | "lexical" = "literal") {
+  const params = new URLSearchParams({ account_id: account, q: query, limit: String(limit), mode });
   return request<DocumentSearchResponse>(`/api/v1/documents/search?${params}`, { signal });
 }
 

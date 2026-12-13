@@ -316,6 +316,7 @@ export interface operations {
                 account_id: string;
                 q: string;
                 limit?: number;
+                mode?: "literal" | "lexical";
             };
             header?: never;
             path?: never;

@@ -120,6 +120,8 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
         title=document.title, author_role=document.author_role))
     session.flush()
     session.add(BatchObservation(source_file_id=unit.id,evidence_id=evidence_id))
+    from littleinfinity.retrieval.chunks import replace_chunks
+    replace_chunks(session, session.get(SourceEvidence, evidence_id))
     record.active_revision = revision
     account.corpus_epoch += 1
     session.add(VaultChange(id=str(uuid4()), account_id=account.id, record_id=rid,
