@@ -1854,3 +1854,8 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-CANONICAL-V3-INVARIANTS-001 bundle invariants (ready_for_review)
 - Added v3-path tests for duplicate record identifiers, invalid page keys, table-row record-version mismatch, table-row evidence/source mismatch, empty evidence lists, naive imported timestamps, untyped metric names and non-positive row numbers.
 - `tests/unit/test_canonical_v3_records.py`: **36 passed, 4 subtests passed**. Both canonical suites: **71 passed, 4 subtests passed**. No production code changed.
+
+## 2026-12-13 - OC-CANONICAL-V3-DOC-VALIDATION-001 document validation hardening (ready_for_review)
+- Added failing tests first: a valid 100-character source_id was rejected because document validation reused `DocumentCandidate` identity limits, and lone-surrogate text raised `UnicodeEncodeError` instead of a validation error.
+- Replaced the adapter-candidate reuse with a dedicated `_validate_document_text` check for supported text media types, UTF-8 encodability, BOM-normalized equality and content match. Canonical source IDs now use the canonical ID limits, not adapter-candidate limits.
+- `tests/unit/test_canonical_v3_records.py` + v1 canonical regression: **74 passed, 4 subtests passed**. Full `tests/unit`: **362 passed, 2 skipped, 20 subtests passed**. Updated the durable-import implementation note; no persistence or adapter behavior changed.

@@ -400,6 +400,28 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be >= 1"):
             Bundle.from_dict(raw)
 
+    def test_document_long_source_id_is_not_rejected_as_a_candidate(self) -> None:
+        raw = self.load_v3_fixture()
+        source_id = "src_" + "a" * 96
+        raw["records"][0]["source_id"] = source_id
+        raw["evidence"][0]["source_id"] = source_id
+        bundle = Bundle.from_dict(raw)
+        document = self.record_by_id(bundle, "rec_v3_document_001")
+        self.assertEqual(document.source_id, source_id)
+
+    def test_document_unsupported_media_type_rejected(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["media_type"] = "application/pdf"
+        with self.assertRaisesRegex(ValueError, "document_unsupported_media_type"):
+            Bundle.from_dict(raw)
+
+    def test_document_lone_surrogate_is_a_validation_error(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["content"] = "\ud800"
+        raw["records"][0]["original_text"] = "\ud800"
+        with self.assertRaisesRegex(ValueError, "document_invalid_encoding"):
+            Bundle.from_dict(raw)
+
 
 if __name__ == "__main__":
     unittest.main()

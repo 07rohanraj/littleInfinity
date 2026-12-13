@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import math
 import re
 from dataclasses import dataclass, field
@@ -8,7 +7,6 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Mapping
 
-from .documents import DocumentCandidate
 from .time import TimePrecision, TimezoneStatus, TemporalValue
 from .validation import (
     reject_unknown_fields,
@@ -1132,6 +1130,22 @@ class Measurement:
         return result
 
 
+DOCUMENT_MEDIA_TYPES = frozenset({"text/markdown", "text/plain"})
+
+
+def _validate_document_text(
+    *, content: str, original_text: str, media_type: str
+) -> None:
+    if media_type not in DOCUMENT_MEDIA_TYPES:
+        raise ValueError("document_unsupported_media_type")
+    try:
+        decoded = original_text.encode("utf-8").decode("utf-8-sig")
+    except UnicodeError:
+        raise ValueError("document_invalid_encoding") from None
+    if decoded != content:
+        raise ValueError("document_text_mismatch")
+
+
 @dataclass(frozen=True)
 class DocumentRecord:
     schema_version: int
@@ -1216,17 +1230,10 @@ class DocumentRecord:
             require_present(source, "media_type", field=field),
             field=f"{field}.media_type",
         )
-        raw_bytes = original_text.encode("utf-8")
-        DocumentCandidate(
-            source_family=_source_id_from(source, field),
-            source_key=_source_record_id_from(source, field),
-            selector=_source_record_id_from(source, field),
-            sha256=hashlib.sha256(raw_bytes).hexdigest(),
-            raw_bytes=raw_bytes,
-            text=content,
-            title=title,
+        _validate_document_text(
+            content=content,
+            original_text=original_text,
             media_type=media_type,
-            adapter_version="canonical-v3",
         )
         raw_evidence = require_list(
             require_present(source, "evidence_ids", field=field),

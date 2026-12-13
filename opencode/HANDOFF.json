@@ -1,14 +1,17 @@
 {
-  "task_id": "OC-CANONICAL-V3-INVARIANTS-001",
+  "task_id": "OC-CANONICAL-V3-DOC-VALIDATION-001",
   "status": "ready_for_review",
   "changed_paths": [
+    "backend/src/littleinfinity/domain/records.py",
     "tests/unit/test_canonical_v3_records.py",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "tests/unit/test_canonical_v3_records.py + tests/unit/test_canonical_records.py: 71 passed, 4 subtests passed",
-    "tests/unit/test_canonical_v3_records.py alone: 36 passed, 4 subtests passed"
+    "tests/unit/test_canonical_v3_records.py + tests/unit/test_canonical_records.py: 74 passed, 4 subtests passed",
+    "Full tests/unit: 362 passed, 2 skipped, 20 subtests passed",
+    "New regressions proved before the fix: a valid 100-character source_id was rejected by adapter identity limits, and a lone-surrogate document text raised UnicodeEncodeError instead of a bounded validation error."
   ],
   "blockers": [
     "v3 persistence and typed CSV import remain unimplemented.",
