@@ -12,7 +12,7 @@ from littleinfinity.storage.processing import ProcessingCursor,ProcessingUnit
 def process_changes(session: Session,account_id: str,*,recipe: str="document-classification-v1",limit: int=100) -> dict:
     if not recipe or len(recipe)>128 or not 1<=limit<=500:raise VaultConflict("invalid_processing_scope")
     account=lock_account(session,account_id)
-    cursor=session.get(ProcessingCursor,(account_id,recipe))
+    cursor=session.get(ProcessingCursor,(account_id,recipe),populate_existing=True)
     if cursor is None:
         cursor=ProcessingCursor(account_id=account_id,consumer=recipe,last_epoch=0)
         session.add(cursor);session.flush()

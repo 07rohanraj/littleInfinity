@@ -161,11 +161,12 @@ def resolved_component(session: Session, entity_id: str, *, allowed_account_ids:
         return ()
     entities = {start.id:start}
     epochs = {a.id:a.policy_epoch for a in session.scalars(select(SourceAccount).where(SourceAccount.id.in_(scopes))
-        .order_by(SourceAccount.id).with_for_update(read=True))}
+        .order_by(SourceAccount.id).with_for_update(read=True).execution_options(populate_existing=True))}
     visited={entity_id};frontier={entity_id}
     while frontier:
         edges = session.scalars(select(IdentityResolution).where(IdentityResolution.state=="accepted",
-            (IdentityResolution.left_id.in_(frontier)) | (IdentityResolution.right_id.in_(frontier))).limit(limit*2+1)).all()
+            (IdentityResolution.left_id.in_(frontier)) | (IdentityResolution.right_id.in_(frontier)))
+            .limit(limit*2+1).execution_options(populate_existing=True)).all()
         if len(edges)>limit*2:
             raise VaultConflict("identity_component_limit")
         next_frontier=set()

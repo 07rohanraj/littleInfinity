@@ -1,8 +1,8 @@
 # Durable import contract and implementation slices
 
-**Prepared:** 12 December 2026. **Status:** detailed technical proposal for synthetic implementation and review. This extends the chosen PostgreSQL/modular direction. It does not apply a migration or enable personal-data processing in OpenCode. Rohan's authorization to Codex to preserve the named exports remains valid. Consequential retention and identity ambiguities remain visible rather than silently resolved.
+**Prepared:** 12 December 2026. **Status:** detailed technical proposal for synthetic implementation and review. This extends the chosen PostgreSQL/modular direction. It does not apply a migration or enable personal-data processing in OpenCode. The earlier authorization to preserve the named exports remains valid. Consequential retention and identity ambiguities remain visible rather than silently resolved.
 
-Read with [the master plan](PROJECT_MASTER_PLAN.md), [retention design](DATA_AND_RETENTION.md), [Notion mapping](NOTION_ADAPTER_DESIGN.md), [capture results](PERSONAL_EXPORT_CAPTURE_STATUS.md), and [worker correction order](../Codex/OPEN_CODE_FIX_ORDER_2026-12-10.md).
+Read with [the master plan](PROJECT_MASTER_PLAN.md), [retention design](DATA_AND_RETENTION.md), [Notion mapping](NOTION_ADAPTER_DESIGN.md), [capture results](PERSONAL_EXPORT_CAPTURE_STATUS.md), and [worker correction order](../opencode/archive/OPEN_CODE_FIX_ORDER_2026-12-10.md).
 
 ## Findings from the current code
 
@@ -79,6 +79,10 @@ Process bounded chunks. Inside each commit transaction, lock/check the shared po
 
 Crash before commit repeats the chunk; crash after commit resumes beyond its checkpoint. A retry must reproduce the same identity/effect keys. The checkpoint binds plan digest and deterministic unit order, never a bare row offset in mutable input. Partial batches can expose only committed, policy-eligible units with a partial-coverage badge. Final publication changes batch coverage state; it does not recreate records.
 
+Committed document-unit replay now verifies the candidate against its original batch observation and retained evidence before returning the terminal outcome. A changed title, identity, adapter/family or preservation-versus-document mapping in the same batch is a conflict. An unchanged retry remains valid after a later batch advances the record revision; it compares the observed revision, not the new active one. Preserved bytes and currently suppressed identities are checked separately. Missing/ambiguous historical observations return `unit_outcome_unverifiable` rather than guessed success and require explicit reconciliation.
+
+The account guard flushes prior already-guarded transaction effects before refreshing ORM state, including when application sessions disable autoflush. Unit/record/cursor and identity-policy/accepted-edge reads refresh mutable cached state after acquiring their guards. A lock alone does not refresh an ORM identity map. Regressions cover discarded corpus increments, duplicate latest revisions, cursor rewind, stale policy eligibility and owner reacceptance across independent sessions.
+
 Newer source revision does not erase user correction. Rejected interpretations immediately become ineligible and invalidate every dependent conclusion; usable generated interpretations need no per-item approval. Deletion removes retained content and derivatives according to the selected erasure mode, with restore enforcement. If the owner chooses minimal deletion metadata, retain only the permitted locator needed to prevent resurrection. If total erasure removes that locator, do not promise automatic suppression on a later deliberate reimport.
 
 ## 6. Reconciliation and acceptance
@@ -109,7 +113,7 @@ The Notion pilot must account for all 4,667 Markdown and 136 CSV source files in
 3. `IMPORT-SCHEMA-001`: reconcile mappings with the scaffold and add additive migrations for identity/revisions/content/batch observations/outcomes. Prove uniqueness including unknown-account namespaces and isolated PostgreSQL upgrade/restore.
 4. `IMPORT-COMMIT-001`: implement bounded coordinator/checkpoint, shared privacy guard and fencing with real multi-session PostgreSQL race tests. Finish outstanding worker corrections before enabling this handler.
 5. `IMPORT-NOTION-001`: synthetic Markdown plus CSV evidence reader and reconciliation; identity/link ambiguity stays visible. Add exact evidence retrieval after input removal.
-6. Return schema diff, input/output examples using synthetic data, exact test commands, failures/skips, disk measurements and acceptance-case matrix. Then Codex reviews against the named real snapshot under existing authorization before any real import run.
+6. Return schema diff, input/output examples using synthetic data, exact test commands, failures/skips, disk measurements and acceptance-case matrix. Then complete a focused review against the named real snapshot under existing authorization before any real import run.
 
 The first usable outcome is a searchable retained Notion library. Broader source adapters reuse these contracts. No graph, embedding model or AI extractor is required to prove the import foundation.
 

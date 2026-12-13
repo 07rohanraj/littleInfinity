@@ -182,7 +182,7 @@ def estimate_workload(
     return WorkloadEstimate(
         tokenizer_revision=tokenizer.revision,
         histogram=tuple(sorted(histogram.items())),
-        eligible_unit_count=len(current) - excluded,
+        eligible_unit_count=len(current) - excluded - excluded_roles,
         independent_owner_unit_count=independent,
         duplicate_representation_count=duplicates,
         excluded_scope_unit_count=excluded,

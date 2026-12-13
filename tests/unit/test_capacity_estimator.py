@@ -123,6 +123,7 @@ def test_eligible_roles_and_representation_counts_are_separate() -> None:
     ]
     estimate = estimate_workload(units, tokenizer=synthetic_tokenizer(), eligible_roles={"user"})
     assert estimate.excluded_role_unit_count == 2
+    assert estimate.eligible_unit_count == 1
     assert estimate.independent_owner_unit_count == 1
     assert estimate.input_tokens == len("owner fact")
     assert dict(estimate.representation_counts) == {

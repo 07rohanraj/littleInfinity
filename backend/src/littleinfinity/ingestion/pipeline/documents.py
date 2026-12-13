@@ -77,15 +77,55 @@ def _locked_batch(session: Session, bid: str) -> tuple[SourceAccount, ImportBatc
     return account, batch
 
 
+def _verify_replay(session: Session, account: SourceAccount, unit: SourceFile,
+                   raw: bytes, document: DocumentCandidate | None) -> None:
+    if document is None:
+        expected = "unsupported_preserved" if raw else "empty_preserved"
+        if unit.disposition != expected or unit.raw_bytes != raw:
+            raise ImportConflict("unit_outcome_conflict")
+        return
+    if unit.disposition == "excluded_by_policy":
+        from littleinfinity.privacy.erasure import source_key_digest
+        from littleinfinity.storage.vault import DeletionMarker
+        marker = session.get(DeletionMarker, (account.id,
+            source_key_digest(account.id, document.source_family, document.source_key)))
+        record = session.get(SourceRecord, _id(json.dumps([account.id, document.source_family, document.source_key])),
+            populate_existing=True)
+        if marker is None and (record is None or not record.excluded):
+            raise ImportConflict("unit_outcome_conflict")
+        return
+    if unit.disposition not in {"imported_new", "observed_unchanged"}:
+        raise ImportConflict("unit_outcome_conflict")
+    rows = session.execute(select(SourceEvidence, SourceRecord)
+        .join(SourceRecord, SourceRecord.id == SourceEvidence.source_record_id)
+        .join(BatchObservation, BatchObservation.evidence_id == SourceEvidence.id)
+        .where(BatchObservation.source_file_id == unit.id).limit(2)
+        .execution_options(populate_existing=True)).all()
+    if len(rows) != 1:
+        raise ImportConflict("unit_outcome_unverifiable")
+    evidence, record = rows[0]
+    if (record.source_account_id != account.id or record.source_kind != "document"
+            or record.source_record_key != document.source_key or evidence.revision <= 0
+            or evidence.checksum != document.sha256 or evidence.raw_bytes != raw
+            or evidence.transform_version != document.adapter_version or evidence.title != document.title
+            or evidence.author_role != document.author_role or evidence.text != document.text):
+        raise ImportConflict("unit_outcome_conflict")
+
+
 def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document: DocumentCandidate | None = None) -> str:
     if len(raw) > 8 * 1024 * 1024:
         raise ImportConflict("unit_limit_exceeded")
     account, batch = _locked_batch(session, bid)
-    unit = session.get(SourceFile, _id(bid + selector))
+    unit = session.get(SourceFile, _id(bid + selector), populate_existing=True)
     digest = sha256(raw).hexdigest()
     if unit is None or unit.sha256 != digest:
         raise ImportConflict("input_changed")
+    if document is not None and (not isinstance(document, DocumentCandidate)
+            or document.selector != selector or document.raw_bytes != raw or document.sha256 != digest
+            or document.source_family != account.provider or document.adapter_version != batch.parser_version):
+        raise ImportConflict("candidate_plan_mismatch")
     if unit.disposition != "pending":
+        _verify_replay(session, account, unit, raw, document)
         return unit.disposition
     if batch.status != "running":
         raise ImportConflict("batch_not_running")
@@ -94,9 +134,6 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
         unit.raw_bytes = raw
         unit.disposition = "unsupported_preserved" if raw else "empty_preserved"
         return unit.disposition
-    if (document.selector != selector or document.raw_bytes != raw or document.sha256 != digest
-            or document.source_family != account.provider or document.adapter_version != batch.parser_version):
-        raise ImportConflict("candidate_plan_mismatch")
     from littleinfinity.privacy.erasure import source_key_digest
     from littleinfinity.storage.vault import DeletionMarker
     if session.get(DeletionMarker,(account.id,source_key_digest(account.id,document.source_family,document.source_key))) is not None:
@@ -106,7 +143,7 @@ def commit_unit(session: Session, bid: str, selector: str, raw: bytes, document:
         unit.disposition = "excluded_by_policy"
         return unit.disposition
     rid = _id(json.dumps([account.id, document.source_family, document.source_key]))
-    record = session.get(SourceRecord, rid)
+    record = session.get(SourceRecord, rid, populate_existing=True)
     if record is None:
         record = SourceRecord(id=rid, import_batch_id=bid, source_account_id=account.id,
             source_record_key=document.source_key, source_kind="document", time_precision="unknown")

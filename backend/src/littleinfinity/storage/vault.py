@@ -20,6 +20,9 @@ class VaultConflict(ValueError):
 def lock_account(session: Session, aid: str) -> "SourceAccount":
     from .database import assert_database_ready
     assert_database_ready(session.connection())
+    # A reentrant guard must not overwrite this transaction's earlier effects
+    # when populate_existing refreshes an account with autoflush disabled.
+    session.flush()
     account = session.scalar(select(SourceAccount).where(SourceAccount.id == aid).with_for_update().execution_options(populate_existing=True))
     if account is None:
         raise VaultConflict("account_missing")
