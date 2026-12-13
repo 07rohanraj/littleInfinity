@@ -1763,3 +1763,17 @@ o_handler (worker return + stored error code) and updated tests.
 - Hardened `health_ping` idempotency with unique `health_ping_records.job_id` model+ migration `20261205_000003_health_ping_unique_job_id.py` and IntegrityError-safe handler.
 - Checks: `test_jobs_claim_token_fencing.py` passed; health_ping handler/worker/e2e 3 passed; full `tests/unit` 221 passed,1 skipped,16 subtests; Alembic upgrade head on temp sqlite EXIT:0.
 - Not claimed: isolated Postgres re-gate / full redaction-log audit / all PG-only concurrency proofs.
+
+## 2026-12-12 - CORE-DB-JOBS-C1 safety continuation (synthetic)
+- Hardened PG gate fail-closed (disposable DB sentinel + DB-name marker + python/py launcher) and PG integration test skip/refuse guard.
+- Job runtime safety: unique default worker IDs, idempotency payload conflict -> 409, expired-running exhausted no-reclaim, cancel/terminal guards, no persisted free-form `last_error_detail`.
+- Added claim-token fencing (model+migration+service+worker) and health_ping idempotency (unique job_id migration + IntegrityError-safe handler); redacted worker exception logs to error_type only.
+- Added/verified synthetic tests incl. fencing, stale-owner race, worker error redaction, registry process isolation; full unit suite green (`229 passed, 1 skipped, 16 subtests`), temp-sqlite Alembic upgrade head OK.
+- Blocked: disposable Postgres re-gate/proofs (needs `LI_TEST_DATABASE_URL` + `LI_ALLOW_DESTRUCTIVE_DB_TESTS=1`); broader redaction/logging audit.
+
+## 2026-12-13 - CORE-DB-JOBS-C1 attempt-boundary hardening (ready_for_review)
+- Tightened `jobs.service` transitions: claimed jobs require their token, renew/done/failed/retryable require `running` + unexpired lease, pending jobs cannot be marked done, expired exhausted jobs do not hide later runnable work, and cancel cannot overwrite a completion committed after a stale read.
+- Retryable fallback now stores the safe `retry` code instead of persisting unknown codes; strengthened synthetic boundary coverage (`tests/unit/test_worker_attempt_boundary.py`) and stale no-token regression (`tests/unit/test_no_token_stale_snapshot.py`), refreshed affected service-edge expectations.
+- Checks: targeted jobs/boundary `17 passed`; full `tests/unit` => `299 passed, 2 skipped, 16 subtests` using `--basetemp` under the user temp dir (default workspace temp path is ACL-restricted on this machine).
+- Pushed `origin/main` through `1a6355d` (`b367b5d` fencing/effects guard, `a13d3ca` retained-documents foundation, `1a6355d` stale no-token transitions).
+- Not claimed: disposable Postgres re-gate/concurrency proofs; broader redaction audit. No real `Data/` accessed; `Codex/` left untouched.

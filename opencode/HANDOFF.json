@@ -1,24 +1,27 @@
 {
-  "task_id": "OC-CORE-DB-JOBS-C1-FENCING-SLICE-001",
+  "task_id": "OC-CORE-DB-JOBS-C1-ATTEMPT-BOUNDARY-005",
   "status": "ready_for_review",
   "changed_paths": [
-    "backend/src/littleinfinity/storage/models.py",
     "backend/src/littleinfinity/jobs/service.py",
     "backend/src/littleinfinity/jobs/worker.py",
+    "backend/src/littleinfinity/jobs/errors.py",
     "backend/src/littleinfinity/jobs/handlers/health_ping.py",
-    "backend/migrations/versions/20261205_000002_add_jobs_claim_token.py",
-    "backend/migrations/versions/20261205_000003_health_ping_unique_job_id.py",
-    "tests/unit/test_jobs_claim_token_fencing.py",
+    "tests/unit/test_worker_attempt_boundary.py",
+    "tests/unit/test_no_token_stale_snapshot.py",
+    "tests/unit/test_jobs_service.py",
+    "tests/unit/test_jobs_service_edges.py",
     "opencode/HANDOFF.json",
     "opencode/WORK_LOG.md"
   ],
   "checks": [
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_jobs_claim_token_fencing.py (1 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_health_ping_handler_idempotent.py tests/unit/test_health_ping_worker.py tests/integration/test_jobs_health_ping_e2e.py (3 passed)",
-    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit (221 passed, 1 skipped, 16 subtests)",
-    "Alembic upgrade head on temp sqlite DB (EXIT:0)"
+    "PYTHONPATH=backend/src py -3 -m pytest -q tests/unit/test_jobs_service.py tests/unit/test_worker_attempt_boundary.py (17 passed)",
+    "PYTHONPATH=backend/src py -3 -m pytest -q --basetemp=<user-temp>/pytest-bt tests/unit (299 passed, 2 skipped, 16 subtests)",
+    "git push origin main (2b3651d..1a6355d)"
   ],
   "blockers": [
-    "Remaining CORE-DB-JOBS-C1 gates: safe isolated Postgres re-gate not run in this session; full secret/redaction/logging audit still needed; attempt-token fencing now wired in service/worker/migrations but needs PG-backed proof and Codex/user gate run on disposable DB."
+    "No LI_TEST_DATABASE_URL + LI_ALLOW_DESTRUCTIVE_DB_TESTS=1 disposable Postgres in this session; PG-backed stale-worker/concurrency proofs for the latest fencing still unrun.",
+    "Default pytest temp root on this Windows host is ACL-restricted; use --basetemp under the user temp directory for full-suite runs.",
+    "Scoped redaction audit incomplete beyond touched paths.",
+    "Codex/ has local uncommitted changes owned by Codex; not edited or committed."
   ]
 }
