@@ -1940,3 +1940,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Ran the complete backend suite on an isolated PostgreSQL18 database at `6d68f54`, with `LI_PG_BIN` set to matching clients: **597 passed, 8 skipped, 23 subtests passed** (18m20s).
 - This covers the merged docs/agent workspace plus Codex's carried-over replay, cursor-freshness, identity-policy freshness and capacity-count fixes. Dropped the isolated database; root's `li_release_test_20261213` remained untouched.
 - Cleaned temporary pytest directories. Browser e2e journeys were not rerun in this pass; the last recorded real browser/API/PostgreSQL journey remains the pre-retirement evidence.
+
+## 2026-12-13 - OC-BRANCH-README-001 branch and GitHub README (ready_for_review)
+- Created `opencode/development` from `main` and documented the branch workflow: stable `main`, active integration on `opencode/development`, and isolated `feature/<topic>` branches.
+- Replaced the two-line root README with a GitHub-facing overview: current capabilities, honest development status, architecture, repository map, local setup and verification commands, privacy boundaries, documentation links, and the PostgreSQL-verified snapshot.
+- Added the branch workflow to `AGENTS.md` and a `branch` field to the current handoff. README/AGENTS relative links checked; `git diff --check` clean.

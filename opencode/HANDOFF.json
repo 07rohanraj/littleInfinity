@@ -1,18 +1,19 @@
 {
-  "task_id": "OC-FULL-SUITE-TAKEOVER-001",
+  "task_id": "OC-BRANCH-README-001",
   "status": "ready_for_review",
+  "branch": "opencode/development",
   "changed_paths": [
-    "opencode/README.md",
+    "README.md",
+    "AGENTS.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Full backend suite on isolated PostgreSQL18 at 6d68f54 with matching LI_PG_BIN: 597 passed, 8 skipped, 23 subtests passed (18m20s)",
-    "Dropped the isolated takeover database; root's li_release_test_20261213 remained present and untouched",
-    "Removed temporary pytest directories created during verification"
+    "Created and switched to opencode/development from main.",
+    "README and AGENTS relative links checked: 0 broken links.",
+    "git diff --check: clean."
   ],
   "blockers": [
-    "This verifies Python/backend tests; the separate browser e2e journeys were not rerun in this pass.",
-    "No real Data/ source was inspected or processed."
+    "The README describes the current implementation and verification snapshot; update it when a release gate changes those claims."
   ]
 }
