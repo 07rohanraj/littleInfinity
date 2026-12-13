@@ -2018,3 +2018,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-BUNDLE-DIFF-CLI-001 canonical bundle comparison (ready_for_review)
 - Added `scripts/compare_canonical_bundles.py` to validate two bundles and report summary deltas plus left/right-only evidence and record IDs, capped at 100 IDs per side. Invalid input fails with static JSON.
 - Subprocess tests cover v3-vs-v2 comparison and invalid input. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-BODY-LIMIT-EDGES-001 request-limit edge coverage (ready_for_review)
+- Added direct ASGI tests for malformed and negative Content-Length, a valid small body, and invalid middleware configuration. No production change.
+- Request-limit/API security suites: **10 passed**.
