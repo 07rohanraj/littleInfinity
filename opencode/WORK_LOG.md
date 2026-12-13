@@ -2035,3 +2035,7 @@ o_handler (worker return + stored error code) and updated tests.
 
 ## 2026-12-13 - OC-ACCEPTANCE-MATRIX-001 acceptance evidence matrix (ready_for_review)
 - Added a compact acceptance-evidence table to the durable import contract with focused commands and current counts for canonical, CSV, CLI, auth/body/header, PostgreSQL gate and full-suite checks. Documentation-only.
+
+## 2026-12-13 - OC-CSV-PREVIEW-CLI-001 redacted CSV preview (ready_for_review)
+- Added `scripts/preview_notion_csv.py` with bounded row output, fingerprints, candidate identities, linked/unlinked/duplicate counts and static failure JSON. Documented the command.
+- Subprocess tests cover duplicate rows/truncation and invalid page IDs. CLI tests: **2 passed**.

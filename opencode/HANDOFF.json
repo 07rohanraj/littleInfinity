@@ -1,15 +1,17 @@
 {
-  "task_id": "OC-ACCEPTANCE-MATRIX-001",
+  "task_id": "OC-CSV-PREVIEW-CLI-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "Docs/DURABLE_IMPORT_CONTRACT.md",
-    "opencode/HANDOFF.json",
-    "opencode/WORK_LOG.md"
+    "scripts/preview_notion_csv.py",
+    "tests/unit/test_preview_notion_csv.py",
+    "README.md",
+    "opencode/WORK_LOG.md",
+    "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Documentation-only acceptance matrix; git diff --check clean.",
-    "Lists focused commands and current evidence for canonical, CSV, CLI, auth/body/header, PostgreSQL gate and full-suite checks."
+    "CSV preview CLI tests: 2 passed.",
+    "Reports redacted headers/counts and row identities/fingerprints with bounded output; invalid input exits 2."
   ],
   "blockers": []
 }
