@@ -1880,3 +1880,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Added a failing test first: nested source-extension values were shared by reference between the caller's input mapping, the frozen canonical record and `to_dict()` output, so later caller mutations changed an already-parsed record.
 - Extension parsing now defensively deep-copies values, and every record/evidence `to_dict()` deep-copies its extension mapping. Flat and nested source extensions remain lossless.
 - Canonical suites: **79 passed, 7 subtests passed**. Full `tests/unit`: **367 passed, 2 skipped, 23 subtests passed**.
+
+## 2026-12-13 - OC-FULL-HEAD-PG-VERIFY-002 full suite at 008afe3 (ready_for_review)
+- Added a detached worktree at `008afe3` so peer uncommitted edits could not affect the result, plus a separate isolated PostgreSQL18 database.
+- Set `LI_PG_BIN` to the matching PostgreSQL 18 client binaries from the start: **451 passed, 4 skipped, 23 subtests passed** (6m28s). No failure or client-version workaround was needed this time.
+- Dropped the isolated database and removed the worktree. Root's `li_release_test_20261213` remained present and untouched. This supersedes the earlier `ff1f601` run where the default PATH selected PostgreSQL 17 clients.
