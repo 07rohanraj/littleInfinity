@@ -438,6 +438,22 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         ):
             Bundle.from_dict(raw)
 
+    def test_source_extension_rejects_non_finite_numbers(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                raw = self.load_v3_fixture()
+                raw["records"][0]["source_extension"] = {"li.synthetic.bad": value}
+                with self.assertRaisesRegex(ValueError, "finite JSON number"):
+                    Bundle.from_dict(raw)
+
+    def test_nested_source_extension_rejects_non_finite_numbers(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["source_extension"] = {
+            "li.synthetic.bad": {"nested": [1, float("inf")]}
+        }
+        with self.assertRaisesRegex(ValueError, "finite JSON number"):
+            Bundle.from_dict(raw)
+
 
 if __name__ == "__main__":
     unittest.main()

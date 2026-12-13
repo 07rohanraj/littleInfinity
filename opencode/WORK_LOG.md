@@ -1865,3 +1865,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Bundle dispatch now rejects those kinds in v3 with an explicit "supported only for schema_version 2" message. v1/v2 behavior is unchanged and v2 collection round-trips still pass.
 - Documented that v3 currently covers event/document/table_row_observation while collection kinds remain v2-only.
 - Canonical suites: **76 passed, 4 subtests passed**. Full `tests/unit`: **364 passed, 2 skipped, 20 subtests passed**.
+
+## 2026-12-13 - OC-CANONICAL-V3-EXTENSION-FINITE-001 valid-JSON extensions (ready_for_review)
+- Added failing tests for NaN and positive/negative infinity in top-level and nested source-extension values; the recursive validator previously accepted them.
+- Source extensions now reject non-finite floats with a bounded validation error, keeping canonical metadata serializable as valid JSON. Integers, booleans, nulls, strings, lists and string-keyed mappings remain accepted.
+- Canonical suites: **78 passed, 7 subtests passed**. Full `tests/unit`: **366 passed, 2 skipped, 23 subtests passed**.

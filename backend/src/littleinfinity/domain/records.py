@@ -98,7 +98,11 @@ def _parse_enum(enum_type: type[Enum], raw: Any, *, field: str) -> Enum:
 
 
 def _validate_json_value(value: Any, *, field: str) -> None:
-    if value is None or isinstance(value, (bool, int, float, str)):
+    if value is None or isinstance(value, (bool, int, str)):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"{field} must be a finite JSON number")
         return
     if isinstance(value, list):
         for index, item in enumerate(value):
