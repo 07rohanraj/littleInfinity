@@ -454,6 +454,24 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite JSON number"):
             Bundle.from_dict(raw)
 
+    def test_nested_source_extension_is_isolated_from_input_and_output(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][0]["source_extension"]["li.synthetic.nested"] = {
+            "values": [1, 2]
+        }
+        bundle = Bundle.from_dict(raw)
+        document = self.record_by_id(bundle, "rec_v3_document_001")
+        expected = {"values": [1, 2]}
+
+        raw["records"][0]["source_extension"]["li.synthetic.nested"]["values"].append(3)
+        self.assertEqual(document.source_extension["li.synthetic.nested"], expected)
+
+        exported = bundle.to_dict()
+        exported["records"][0]["source_extension"]["li.synthetic.nested"][
+            "values"
+        ].append(4)
+        self.assertEqual(document.source_extension["li.synthetic.nested"], expected)
+
 
 if __name__ == "__main__":
     unittest.main()

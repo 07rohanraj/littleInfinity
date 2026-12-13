@@ -1,17 +1,19 @@
 {
-  "task_id": "OC-CORE-DB-JOBS-C1-RUNBOOK-REFRESH-001",
+  "task_id": "OC-CANONICAL-EXTENSION-IMMUTABILITY-001",
   "status": "ready_for_review",
   "changed_paths": [
-    "opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md",
+    "backend/src/littleinfinity/domain/records.py",
+    "tests/unit/test_canonical_v3_records.py",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Documentation-only refresh; no tests rerun for this task.",
-    "Commands and safeguards match the previously recorded PostgreSQL18.7 runs: jobs gate 5 passed, concurrency 1 passed, document import worker 6 passed, full suite 429 passed with the recovery test passing under LI_PG_BIN."
+    "tests/unit/test_canonical_v3_records.py + tests/unit/test_canonical_records.py: 79 passed, 7 subtests passed",
+    "Full tests/unit: 367 passed, 2 skipped, 23 subtests passed",
+    "Added a failing test first: nested source-extension values were aliased between the input mapping and the frozen parsed record."
   ],
   "blockers": [
-    "The runbook intentionally uses placeholders rather than machine-specific paths or credentials.",
+    "v3 persistence and typed CSV import remain unimplemented.",
     "Another actor has uncommitted in-progress edits in the shared worktree; left untouched."
   ]
 }

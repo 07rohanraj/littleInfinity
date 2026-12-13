@@ -1875,3 +1875,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Replaced the stale Docker/PG16-only runbook with the verified isolated-PostgreSQL procedure: guard, unique database, venv Python, explicit pytest `--basetemp`, jobs gate + concurrency reuse, import-worker probes, recovery client compatibility via `LI_PG_BIN`, and cleanup checks.
 - Uses placeholders instead of machine-specific paths/credentials. No code or test behavior changed; no tests rerun for this documentation task.
 - The documented expected results match the previously recorded runs in this log: jobs gate 5 passed, concurrency 1 passed, import worker 6 passed, and the full suite's single PATH-related recovery failure resolved by `LI_PG_BIN` (PG18).
+
+## 2026-12-13 - OC-CANONICAL-EXTENSION-IMMUTABILITY-001 frozen record isolation (ready_for_review)
+- Added a failing test first: nested source-extension values were shared by reference between the caller's input mapping, the frozen canonical record and `to_dict()` output, so later caller mutations changed an already-parsed record.
+- Extension parsing now defensively deep-copies values, and every record/evidence `to_dict()` deep-copies its extension mapping. Flat and nested source extensions remain lossless.
+- Canonical suites: **79 passed, 7 subtests passed**. Full `tests/unit`: **367 passed, 2 skipped, 23 subtests passed**.

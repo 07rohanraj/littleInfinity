@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 import math
 import re
 from dataclasses import dataclass, field
@@ -124,7 +125,7 @@ def _parse_extension(raw: Any, *, field: str) -> dict[str, Any]:
                 f"{field} key must be namespaced with at least one dot; got {name!r}"
             )
         _validate_json_value(item, field=f"{field}.{name}")
-        result[name] = item
+        result[name] = deepcopy(item)
     return result
 
 
@@ -440,7 +441,7 @@ class Evidence:
             "retained_text": self.retained_text,
             "source_selector": self.source_selector,
             "provenance": self.provenance.to_dict(),
-            "source_extension": dict(self.source_extension),
+            "source_extension": deepcopy(self.source_extension),
         }
 
 
@@ -758,7 +759,7 @@ class EventRecord:
                     "post": self.post.to_dict() if self.post is not None else None,
                     "media": [item.to_dict() for item in self.media],
                     "occurrence_index": self.occurrence_index,
-                    "source_extension": dict(self.source_extension),
+                    "source_extension": deepcopy(self.source_extension),
                 }
             )
         return result
@@ -903,7 +904,7 @@ class CollectionSnapshotRecord:
             "member_count": self.member_count,
             "evidence_ids": list(self.evidence_ids),
             "privacy": self.privacy.to_dict(),
-            "source_extension": dict(self.source_extension),
+            "source_extension": deepcopy(self.source_extension),
         }
 
 
@@ -1022,7 +1023,7 @@ class CollectionMembershipRecord:
             "source_selector": self.source_selector,
             "evidence_ids": list(self.evidence_ids),
             "privacy": self.privacy.to_dict(),
-            "source_extension": dict(self.source_extension),
+            "source_extension": deepcopy(self.source_extension),
         }
 
 
@@ -1297,7 +1298,7 @@ class DocumentRecord:
             "evidence_ids": list(self.evidence_ids),
             "privacy": self.privacy.to_dict(),
             "metadata": dict(self.metadata),
-            "source_extension": dict(self.source_extension),
+            "source_extension": deepcopy(self.source_extension),
         }
         if self.source_time is not None:
             result["source_time"] = self.source_time.to_dict()
@@ -1454,7 +1455,7 @@ class TableRowObservationRecord:
             "evidence_ids": list(self.evidence_ids),
             "privacy": self.privacy.to_dict(),
             "metadata": dict(self.metadata),
-            "source_extension": dict(self.source_extension),
+            "source_extension": deepcopy(self.source_extension),
         }
         if self.page_key is not None:
             result["page_key"] = self.page_key
