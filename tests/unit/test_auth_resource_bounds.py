@@ -143,3 +143,14 @@ def test_csrf_requires_the_exact_session_token() -> None:
     assert not auth.validate_csrf(item.session_id, item.csrf_token + "x")
     assert not auth.validate_csrf(item.session_id, None)
     assert not auth.validate_csrf(None, item.csrf_token)
+
+
+def test_application_auth_state_is_isolated() -> None:
+    from littleinfinity.api.app import create_app
+
+    first = create_app()
+    second = create_app()
+    assert first.state.auth is not second.state.auth
+    issued = first.state.auth.issue_session()
+    assert first.state.auth.validate_session(issued.session_id)
+    assert second.state.auth.validate_session(issued.session_id) is None

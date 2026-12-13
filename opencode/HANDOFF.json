@@ -23,7 +23,8 @@
     "Document/knowledge integration on SQLite and PostgreSQL18: 28 passed, 2 skipped",
     "Full tests/unit: 454 passed, 2 skipped, 23 subtests passed",
     "Full backend suite on isolated PostgreSQL18 at 9b0a2cb: 604 passed, 8 skipped, 23 subtests passed",
-    "Real browser/API/PostgreSQL gate passed on rerun; first browser launch failed transiently at the browser stage"
+    "Real browser/API/PostgreSQL gate passed on rerun; first browser launch failed transiently at the browser stage",
+    "Auth follow-up: 12 passed; X-Forwarded-For does not create separate buckets and separate app instances do not share sessions."
   ],
   "blockers": [
     "Limits are process-local and reset on restart; no distributed or multi-worker enforcement is claimed.",

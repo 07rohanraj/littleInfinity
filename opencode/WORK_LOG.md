@@ -1956,3 +1956,6 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 full-suite confirmation
 - Merged the auth feature into `opencode/development` as `9b0a2cb` and ran the complete backend suite on an isolated PostgreSQL18 database with matching `LI_PG_BIN`: **604 passed, 8 skipped, 23 subtests passed** (15m16s).
 - Dropped the isolated database and removed temporary pytest directories; root's `li_release_test_20261213` remained untouched. Browser/API/PostgreSQL gate also passed on rerun.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 follow-up assertions
+- Added direct tests that separate application instances have independent auth state and that varying `X-Forwarded-For` does not create separate login buckets. Focused auth/API security run: **12 passed**.

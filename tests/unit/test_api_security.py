@@ -79,9 +79,17 @@ def test_login_rate_limit_returns_bounded_retry_after():
         monotonic_clock=lambda: clock.monotonic,
     )
     c = _client_with_hash("right", auth_store=store)
-    for _ in range(2):
-        assert c.post("/api/v1/session", json={"passphrase": "wrong"}).status_code == 401
-    blocked = c.post("/api/v1/session", json={"passphrase": "wrong"})
+    for index in range(2):
+        assert c.post(
+            "/api/v1/session",
+            json={"passphrase": "wrong"},
+            headers={"X-Forwarded-For": f"10.0.0.{index}"},
+        ).status_code == 401
+    blocked = c.post(
+        "/api/v1/session",
+        json={"passphrase": "wrong"},
+        headers={"X-Forwarded-For": "10.0.0.99"},
+    )
     assert blocked.status_code == 429
     assert blocked.headers.get("retry-after") == "60"
     assert blocked.headers.get("cache-control") == "no-store"
