@@ -9,6 +9,8 @@ from dataclasses import dataclass
 import hashlib
 import json
 
+from .source_slices import SourceSlice
+
 
 @dataclass(frozen=True)
 class MessageEvidence:
@@ -44,8 +46,9 @@ class ConversationEvidence:
     hidden: bool
     deleted: bool
     do_not_remember: bool
+    input_slice: SourceSlice
     warnings: tuple[str, ...] = ()
-    adapter_version: str = "chatgpt-conversation-v1"
+    adapter_version: str = "chatgpt-conversation-v2"
 
     def __post_init__(self) -> None:
         if not self.source_key or len(self.source_key) > 512 or "\x00" in self.source_key:
@@ -54,6 +57,9 @@ class ConversationEvidence:
             raise ValueError("conversation_invalid_selector")
         if hashlib.sha256(self.raw_bytes).hexdigest() != self.sha256:
             raise ValueError("conversation_digest_mismatch")
+        if (not isinstance(self.input_slice, SourceSlice) or self.input_slice.payload_sha256 != self.sha256
+                or self.input_slice.end_byte - self.input_slice.start_byte != len(self.raw_bytes)):
+            raise ValueError("conversation_input_slice_mismatch")
 
     def source_tree(self) -> dict:
         """Return a fresh source object; mutations cannot change retained bytes."""

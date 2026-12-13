@@ -6,6 +6,7 @@ preserves tree-shaped evidence separately from role-labelled search projections.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import hashlib
 import json
 import math
@@ -14,6 +15,7 @@ import re
 from typing import Iterator
 
 from littleinfinity.domain.conversations import ConversationEvidence, MessageEvidence
+from littleinfinity.domain.source_slices import HashedInput, SourceSlice
 from littleinfinity.ingestion.readers.capture import CaptureEntry, CaptureReader
 
 
@@ -67,7 +69,7 @@ def _flag(obj: dict, *keys: str) -> bool:
     return any(key in obj and obj[key] is not None and obj[key] is not False for key in keys)
 
 
-def _conversation(obj: object, raw: bytes, selector: str) -> ConversationEvidence:
+def _conversation(obj: object, raw: bytes, selector: str, input_slice: SourceSlice) -> ConversationEvidence:
     if not isinstance(obj, dict) or not isinstance(obj.get("mapping"), dict):
         raise ChatGPTError("chatgpt_invalid_conversation")
     key = _identity(obj.get("id", obj.get("conversation_id")))
@@ -119,10 +121,18 @@ def _conversation(obj: object, raw: bytes, selector: str) -> ConversationEvidenc
         # Unknown/multimodal attachment structures remain intact in source JSON.
         text_parts = tuple(part for part in parts if isinstance(part, str)) if content_type in {"text", "multimodal_text"} else ()
         created = message.get("create_time")
-        if type(created) not in (float, int) or not math.isfinite(created):
+        try:
+            if type(created) not in (float, int) or not math.isfinite(created):
+                raise ValueError()
+            datetime.fromtimestamp(created, timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            if created is not None:
+                warnings.add("unrepresentable_message_time")
             created = None
         internal = content_type not in {"text", "multimodal_text"} or _flag(metadata, "is_user_system_message")
-        internal = internal or message.get("channel") not in {None, "final"}
+        # Unknown channel encodings suppress projection; lists/dicts must not
+        # escape as an unredacted TypeError from hash-based membership tests.
+        internal = internal or message.get("channel") not in (None, "final")
         internal = internal or _flag(metadata, "is_reasoning", "is_internal")
         messages.append(MessageEvidence(
             node_id=node_id, message_id=message_id, parent_node_id=parent, child_node_ids=children,
@@ -155,7 +165,7 @@ def _conversation(obj: object, raw: bytes, selector: str) -> ConversationEvidenc
         title=title, current_node_id=current, active_branch_node_ids=tuple(reversed(branch)),
         messages=tuple(messages), source_node_count=len(mapping), archived=_flag(obj, "is_archived"),
         hidden=_flag(obj, "is_hidden", "hidden"), deleted=_flag(obj, "is_deleted", "deleted"),
-        do_not_remember=_flag(obj, "is_do_not_remember"), warnings=tuple(sorted(warnings)),
+        do_not_remember=_flag(obj, "is_do_not_remember"), input_slice=input_slice, warnings=tuple(sorted(warnings)),
     )
 
 
@@ -164,6 +174,9 @@ def parse_shard(raw: bytes, selector: str) -> tuple[ConversationEvidence, ...]:
         raise ChatGPTError("chatgpt_shard_limit")
     try:
         text = raw.decode("utf-8-sig")
+        source = HashedInput(selector, raw)
+        byte_cursor = 3 if raw.startswith(b"\xef\xbb\xbf") else 0
+        char_cursor = 0
         decoder = json.JSONDecoder(object_pairs_hook=_pairs, parse_constant=_nonfinite, parse_float=_float)
         position = 0
 
@@ -184,7 +197,15 @@ def parse_shard(raw: bytes, selector: str) -> tuple[ConversationEvidence, ...]:
                 raise ChatGPTError("chatgpt_conversation_limit")
             start = position
             obj, position = decoder.raw_decode(text, position)
-            conversation = _conversation(obj, text[start:position].encode("utf-8"), selector + f"#/{len(result)}")
+            # JSON decoder offsets are Unicode characters. Retention references
+            # bytes, including the unit's BOM and intervening separators. Track
+            # each gap once rather than repeatedly encoding the entire prefix.
+            start_byte = byte_cursor + len(text[char_cursor:start].encode("utf-8"))
+            payload = text[start:position].encode("utf-8")
+            end_byte = start_byte + len(payload)
+            span = source.slice(start_byte, end_byte)
+            conversation = _conversation(obj, payload, selector + f"#/{len(result)}", span)
+            byte_cursor, char_cursor = end_byte, position
             if conversation.source_key in keys:
                 raise ChatGPTError("chatgpt_duplicate_conversation_id")
             keys.add(conversation.source_key)
