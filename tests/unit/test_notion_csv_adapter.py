@@ -14,6 +14,7 @@ from littleinfinity.ingestion.adapters.notion_csv import (
     inventory_notion_csv,
     inventory_notion_csv_files,
     parse_notion_csv,
+    plan_canonical_table,
     row_fingerprint,
     row_fingerprints,
 )
@@ -280,3 +281,52 @@ def test_candidate_row_identity_uses_fingerprint_and_occurrence() -> None:
     assert first != second
     with pytest.raises(ValueError, match="notion_csv_invalid_occurrence"):
         candidate_row_identity(table, table.rows[0], occurrence=-1)
+
+
+def test_canonical_table_plan_distinguishes_duplicate_unlinked_rows() -> None:
+    table = parse_notion_csv(b"Name\nA\nA\nB\n", "Table.csv")
+    plan = plan_canonical_table(table, base=canonical_base(table))
+    assert plan.row_count == 3
+    assert plan.duplicate_row_count == 1
+    assert plan.linked_row_count == 0
+    assert plan.unlinked_row_count == 3
+    assert plan.rows[0].fingerprint == plan.rows[1].fingerprint
+    assert plan.rows[0].candidate_id != plan.rows[1].candidate_id
+    assert [record.record_id for record in plan.records] == [
+        row.candidate_id for row in plan.rows
+    ]
+
+
+def test_canonical_table_plan_links_unique_explicit_page_ids() -> None:
+    raw = (
+        b"ID,Title\n"
+        b"00000000000000000000000000000001,A\n"
+        b"00000000000000000000000000000002,B\n"
+    )
+    table = parse_notion_csv(raw, "rows.csv")
+    plan = plan_canonical_table(table, base=canonical_base(table, title="A"))
+    assert plan.linked_row_count == 2
+    assert plan.unlinked_row_count == 0
+    assert plan.duplicate_row_count == 0
+    assert [row.candidate_id for row in plan.rows] == [
+        "page_00000000000000000000000000000001",
+        "page_00000000000000000000000000000002",
+    ]
+
+
+def test_canonical_table_plan_fails_closed_on_duplicate_explicit_ids() -> None:
+    raw = (
+        b"ID,Title\n"
+        b"00000000000000000000000000000001,A\n"
+        b"00000000000000000000000000000001,B\n"
+    )
+    table = parse_notion_csv(raw, "rows.csv")
+    with pytest.raises(ValueError, match="notion_csv_duplicate_candidate_identity"):
+        plan_canonical_table(table, base=canonical_base(table))
+
+
+def test_canonical_table_plan_header_only_is_empty() -> None:
+    table = parse_notion_csv(b"Name,Notes\n", "header.csv")
+    plan = plan_canonical_table(table, base=canonical_base(table))
+    assert plan.row_count == 0
+    assert plan.records == ()

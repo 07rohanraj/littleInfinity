@@ -70,6 +70,30 @@ class NotionCsvInventory:
     coverage: NotionCsvCoverage
 
 
+@dataclass(frozen=True)
+class NotionCsvRowPlan:
+    row_number: int
+    candidate_id: str
+    fingerprint: str
+    occurrence: int
+    explicit_page_id: bool
+
+
+@dataclass(frozen=True)
+class NotionCsvTablePlan:
+    table_selector: str
+    table_title: str
+    rows: tuple[NotionCsvRowPlan, ...]
+    records: tuple[TableRowObservationRecord, ...]
+    linked_row_count: int
+    unlinked_row_count: int
+    duplicate_row_count: int
+
+    @property
+    def row_count(self) -> int:
+        return len(self.rows)
+
+
 def _normalise_header(value: str) -> str:
     return " ".join(value.strip().lower().replace("_", " ").replace("-", " ").split())
 
@@ -256,3 +280,49 @@ def candidate_row_identity(
     if type(occurrence) is not int or occurrence < 0:
         raise ValueError("notion_csv_invalid_occurrence")
     return f"row_{row_fingerprint(table, row)}_{occurrence}"
+
+
+def plan_canonical_table(
+    table: NotionCsvTable, *, base: TableRowObservationRecord
+) -> NotionCsvTablePlan:
+    """Build a validated, non-persistent plan for one verified CSV table.
+
+    Candidate identities make duplicate unlinked rows distinct by occurrence.
+    Repeated explicit page IDs are ambiguous, so the plan fails closed instead
+    of returning records that could not share a valid bundle.
+    """
+    fingerprints = row_fingerprints(table)
+    rows = tuple(
+        NotionCsvRowPlan(
+            row_number=row.row_number,
+            candidate_id=candidate_row_identity(
+                table, row, occurrence=occurrence
+            ),
+            fingerprint=fingerprint,
+            occurrence=occurrence,
+            explicit_page_id=row.page_id is not None,
+        )
+        for row, (fingerprint, occurrence) in zip(
+            table.rows, fingerprints, strict=True
+        )
+    )
+    identities = [row.candidate_id for row in rows]
+    if len(set(identities)) != len(identities):
+        raise ValueError("notion_csv_duplicate_candidate_identity")
+    identity_by_row = {row.row_number: row.candidate_id for row in rows}
+    records = canonical_table_rows(
+        table,
+        base=base,
+        record_id=lambda row: identity_by_row[row.row_number],
+    )
+    linked = sum(row.explicit_page_id for row in rows)
+    duplicates = sum(row.occurrence > 0 for row in rows)
+    return NotionCsvTablePlan(
+        table_selector=table.selector,
+        table_title=table.title,
+        rows=rows,
+        records=records,
+        linked_row_count=linked,
+        unlinked_row_count=len(rows) - linked,
+        duplicate_row_count=duplicates,
+    )

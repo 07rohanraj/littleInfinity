@@ -1918,3 +1918,8 @@ o_handler (worker return + stored error code) and updated tests.
 - Added `candidate_row_identity`: explicit normalized page ID wins; otherwise use `row_<versioned fingerprint>_<zero-based occurrence>`. Invalid occurrence values fail closed. The helper is deterministic input for a future coordinator, not a final persistence policy.
 - Tests cover explicit-ID precedence, duplicate-row occurrence distinction and invalid occurrence rejection. Adapter tests: **16 passed**. Full `tests/unit`: **376 passed, 2 skipped, 23 subtests passed**.
 - Updated design/durable-import notes and opencode status. Changed/ambiguous rows still require review, and persistence/reconciliation remain unimplemented.
+
+## 2026-12-13 - OC-NOTION-CSV-IDENTITY-PLAN-001 non-persistent table plans (ready_for_review)
+- Added `plan_canonical_table`: returns validated v3 records plus per-row candidate identity/fingerprint/occurrence and linked/unlinked/duplicate counts. Duplicate unlinked rows stay distinct by occurrence; repeated explicit page IDs are ambiguous and fail closed; header-only tables return an empty plan.
+- Adapter tests: **20 passed**. Full `tests/unit`: **383 passed, 2 skipped, 23 subtests passed**.
+- Updated Notion design, durable-import notes and opencode status. No persistence, reconciliation or capture disposition changed.
