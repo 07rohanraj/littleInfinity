@@ -1,17 +1,17 @@
 {
-  "task_id": "OC-BUNDLE-SUMMARY-001",
+  "task_id": "OC-CANONICAL-CLI-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/domain/records.py",
-    "tests/unit/test_canonical_v3_records.py",
+    "scripts/validate_canonical_bundle.py",
+    "tests/unit/test_validate_canonical_bundle.py",
+    "README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Canonical v1/v3 suites: 81 passed, 7 subtests passed.",
-    "Bundle.summary counts evidence, records, kinds and table-row measurements.",
-    "Corrected the test-file placement so the new accessor and summary tests are actually collected."
+    "Canonical CLI tests: 2 passed.",
+    "Valid v3 example prints schema/summary; invalid empty bundle exits 2 with a static JSON error."
   ],
   "blockers": []
 }

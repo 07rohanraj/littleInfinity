@@ -76,6 +76,12 @@ API and worker entry points are `littleinfinity-api` and `littleinfinity-worker`
 `PYTHONPATH=backend/src`). Database configuration uses `LI_DATABASE_URL`; migrations live in
 `backend/migrations/` and are applied with Alembic.
 
+Validate a synthetic canonical bundle with:
+
+```powershell
+python scripts/validate_canonical_bundle.py contracts/examples/canonical_bundle_v3.json
+```
+
 The PostgreSQL verification procedure and destructive-test guard are documented in
 [opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md](opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md).
 Use an isolated synthetic database and never point tests at personal data.

@@ -1990,3 +1990,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-BUNDLE-SUMMARY-001 canonical summary counts (ready_for_review)
 - Added `Bundle.summary()` with evidence/record/kind and table-row measurement counts.
 - Added summary coverage and corrected the prior test-file placement so both the accessor and summary tests are collected inside the test class. Canonical v1/v3 suites: **81 passed, 7 subtests passed**.
+
+## 2026-12-13 - OC-CANONICAL-CLI-001 synthetic bundle validator (ready_for_review)
+- Added `scripts/validate_canonical_bundle.py`, which parses a JSON bundle through `Bundle.from_dict` and prints either the schema/summary or a static failure JSON with exit code 2. Added the command to the README.
+- Subprocess tests cover the public v3 example and an invalid empty bundle. CLI tests: **2 passed**.
