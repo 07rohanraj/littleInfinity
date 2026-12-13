@@ -116,7 +116,7 @@ def create_app(auth_store: AuthStore | None = None) -> FastAPI:
             value=issued.session_id,
             httponly=True,
             samesite="lax",
-            secure=False,  # loopback HTTP dev; set True when HTTPS configured
+            secure=os.environ.get("LI_SESSION_COOKIE_SECURE") == "1",
             path="/",
         )
         return {"csrf_token": issued.csrf_token}

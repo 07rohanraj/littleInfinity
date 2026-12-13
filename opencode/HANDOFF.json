@@ -1,9 +1,8 @@
 {
-  "task_id": "OC-API-BODY-LIMIT-001",
+  "task_id": "OC-SESSION-COOKIE-SECURE-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/api/request_limits.py",
     "backend/src/littleinfinity/api/app.py",
     "Docs/ARCHITECTURE_AND_STACK.md",
     "tests/unit/test_api_security.py",
@@ -11,10 +10,10 @@
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "API security tests: 7 passed, including declared and streamed oversized bodies.",
-    "Body limit is 1 MiB and applies before local-boundary/app parsing; static 413/no-store."
+    "API security tests: 8 passed.",
+    "Default cookie remains HttpOnly/SameSite=Lax without Secure; LI_SESSION_COOKIE_SECURE=1 adds Secure."
   ],
   "blockers": [
-    "Upload endpoints are not implemented; they will need a separate bounded-stream policy."
+    "HTTPS termination is not configured; this is a deployment setting, not remote-access support."
   ]
 }

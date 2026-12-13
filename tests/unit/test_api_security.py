@@ -157,3 +157,19 @@ def test_request_body_limit_rejects_declared_and_streamed_oversize():
     messages = asyncio.run(exercise_stream())
     assert messages[0]["type"] == "http.response.start"
     assert messages[0]["status"] == 413
+
+
+def test_session_cookie_flags_and_secure_configuration(monkeypatch):
+    monkeypatch.delenv("LI_SESSION_COOKIE_SECURE", raising=False)
+    c = _client_with_hash("right")
+    login = c.post("/api/v1/session", json={"passphrase": "right"})
+    assert login.status_code == 200
+    cookie = login.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=lax" in cookie
+    assert "secure" not in cookie
+
+    monkeypatch.setenv("LI_SESSION_COOKIE_SECURE", "1")
+    c = _client_with_hash("right")
+    login = c.post("/api/v1/session", json={"passphrase": "right"})
+    assert login.status_code == 200
+    assert "secure" in login.headers["set-cookie"].lower()
