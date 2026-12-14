@@ -1,0 +1,13 @@
+Data
+.git
+.gitignore
+backend/.venv
+backend/__pycache__
+backend/**/__pycache__
+backend/**/*.pyc
+apps/web/node_modules
+apps/web/dist
+.pytest_cache
+.ruff_cache
+.mypy_cache
+opencode

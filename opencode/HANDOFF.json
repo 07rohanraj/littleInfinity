@@ -1,20 +1,22 @@
 {
-  "task_id": "OC-WEB-STATIC-SERVE-001",
+  "task_id": "OC-DEPLOY-SCAFFOLD-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/api/app.py",
-    "tests/unit/test_web_static.py",
-    "README.md",
-    "Docs/ARCHITECTURE_AND_STACK.md",
+    ".dockerignore",
+    "deploy/Dockerfile.api",
+    "deploy/Dockerfile.worker",
+    "deploy/docker-compose.yml",
+    "deploy/README.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Static-serving/API security tests: 2 static tests passed (plus existing API checks).",
-    "API routes keep precedence; assets/deep links are served only under LI_WEB_DIST; invalid dist fails app creation."
+    "docker compose -f deploy/docker-compose.yml config passed with synthetic env values.",
+    "API image builds the web client and serves it via LI_WEB_DIST; migrate runs Alembic before API/worker; DB has no published port."
   ],
   "blockers": [
-    "The UI is served only when LI_WEB_DIST is configured; deploy packaging still needs a release task."
+    "Images were not built or started in this task; full deploy/restore acceptance remains open.",
+    "No real secrets or Data/ content were used."
   ]
 }

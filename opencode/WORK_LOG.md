@@ -2054,3 +2054,7 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-WEB-STATIC-SERVE-001 optional API-hosted UI (ready_for_review)
 - Added opt-in static serving through `LI_WEB_DIST`: API routes take precedence, assets are confined to the configured root, and unknown non-API paths fall back to `index.html` for SPA routing. Invalid roots fail app creation.
 - Added static-serving tests and documented the setting. No personal data or deployment packaging changed.
+
+## 2026-12-13 - OC-DEPLOY-SCAFFOLD-001 local Compose scaffold (ready_for_review)
+- Replaced placeholder Dockerfiles with Python 3.13 API/worker images; the API image builds the Vite client and serves it through `LI_WEB_DIST`. Added a `.dockerignore` and a PostgreSQL18/migrate/API/worker Compose skeleton with loopback-only API and no published DB port.
+- Validated `docker compose config` with synthetic env values. Images were not built/started; release/recovery acceptance remains open.
