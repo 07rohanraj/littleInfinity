@@ -1,22 +1,23 @@
 {
-  "task_id": "OC-DEPLOY-SCAFFOLD-001",
+  "task_id": "OC-FINAL-VERIFY-002",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
-    ".dockerignore",
-    "deploy/Dockerfile.api",
-    "deploy/Dockerfile.worker",
-    "deploy/docker-compose.yml",
-    "deploy/README.md",
+    "README.md",
+    "opencode/README.md",
+    "Docs/WHERE_WE_ARE.md",
+    "Docs/PROJECT_COMPLETION_ROADMAP.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "docker compose -f deploy/docker-compose.yml config passed with synthetic env values.",
-    "API image builds the web client and serves it via LI_WEB_DIST; migrate runs Alembic before API/worker; DB has no published port."
+    "Full backend suite on isolated PostgreSQL18 at 92231f5 with LI_PG_BIN: 630 passed, 8 skipped, 23 subtests passed.",
+    "Static web serving tests and the Compose config validation are included in the current tree.",
+    "Dropped the isolated database and cleaned temporary pytest directories; root's li_release_test_20261213 remained untouched."
   ],
   "blockers": [
-    "Images were not built or started in this task; full deploy/restore acceptance remains open.",
-    "No real secrets or Data/ content were used."
+    "Container images were not built/started; deployment/recovery acceptance remains open.",
+    "No real Data/ source was inspected or processed."
   ]
 }

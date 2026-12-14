@@ -2058,3 +2058,8 @@ o_handler (worker return + stored error code) and updated tests.
 ## 2026-12-13 - OC-DEPLOY-SCAFFOLD-001 local Compose scaffold (ready_for_review)
 - Replaced placeholder Dockerfiles with Python 3.13 API/worker images; the API image builds the Vite client and serves it through `LI_WEB_DIST`. Added a `.dockerignore` and a PostgreSQL18/migrate/API/worker Compose skeleton with loopback-only API and no published DB port.
 - Validated `docker compose config` with synthetic env values. Images were not built/started; release/recovery acceptance remains open.
+
+## 2026-12-13 - OC-FINAL-VERIFY-002 post-static/deploy checkpoint (ready_for_review)
+- Added optional API-hosted built UI (`LI_WEB_DIST`) with SPA fallback, safe root confinement and tests.
+- Replaced placeholder deployment files with Python 3.13 API/worker images, a Vite build stage, PostgreSQL18 Compose, a one-shot migration service and no published DB port; `docker compose config` passed with synthetic env values.
+- Full backend suite at `92231f5` on isolated PostgreSQL18: **630 passed, 8 skipped, 23 subtests passed**. Database dropped and temp directories cleaned.
