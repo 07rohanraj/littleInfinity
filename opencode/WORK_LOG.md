@@ -2050,3 +2050,7 @@ o_handler (worker return + stored error code) and updated tests.
 - Completed the second hardening batch: bundle-diff CLI, request-limit edges, auth retry edges, CSV plan summary, COOP/conditional HSTS, acceptance matrix, CSV preview CLI, configurable body limit, web check wrapper and final verification.
 - Web wrapper passed typecheck/tests/build. Full backend suite at `a92644a` on isolated PostgreSQL18: **628 passed, 8 skipped, 23 subtests passed**.
 - Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated status snapshots.
+
+## 2026-12-13 - OC-WEB-STATIC-SERVE-001 optional API-hosted UI (ready_for_review)
+- Added opt-in static serving through `LI_WEB_DIST`: API routes take precedence, assets are confined to the configured root, and unknown non-API paths fall back to `index.html` for SPA routing. Invalid roots fail app creation.
+- Added static-serving tests and documented the setting. No personal data or deployment packaging changed.

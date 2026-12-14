@@ -1,23 +1,20 @@
 {
-  "task_id": "OC-BATCH2-FINAL-VERIFY-001",
+  "task_id": "OC-WEB-STATIC-SERVE-001",
   "status": "ready_for_review",
   "branch": "opencode/development",
   "changed_paths": [
+    "backend/src/littleinfinity/api/app.py",
+    "tests/unit/test_web_static.py",
     "README.md",
-    "opencode/README.md",
-    "Docs/WHERE_WE_ARE.md",
-    "Docs/PROJECT_COMPLETION_ROADMAP.md",
-    "Docs/DURABLE_IMPORT_CONTRACT.md",
+    "Docs/ARCHITECTURE_AND_STACK.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Full backend suite on isolated PostgreSQL18 at a92644a with LI_PG_BIN: 628 passed, 8 skipped, 23 subtests passed (15m52s).",
-    "Web wrapper passed typecheck, component tests and production build.",
-    "Dropped the isolated database and cleaned temporary pytest directories; root's li_release_test_20261213 remained untouched."
+    "Static-serving/API security tests: 2 static tests passed (plus existing API checks).",
+    "API routes keep precedence; assets/deep links are served only under LI_WEB_DIST; invalid dist fails app creation."
   ],
   "blockers": [
-    "Browser e2e was not rerun in this final pass; the earlier real browser/API/PostgreSQL gate remains the recorded evidence.",
-    "No real Data/ source was inspected or processed."
+    "The UI is served only when LI_WEB_DIST is configured; deploy packaging still needs a release task."
   ]
 }

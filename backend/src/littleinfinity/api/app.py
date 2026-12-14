@@ -3,11 +3,12 @@ from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, inspect, or_, select
 
@@ -284,6 +285,22 @@ def create_app(auth_store: AuthStore | None = None) -> FastAPI:
         if auth.validate_session(sid) is None:
             raise HTTPException(status_code=401, detail="Not authenticated")
         raise HTTPException(status_code=501, detail="Import status not implemented")
+
+    web_dist = os.environ.get("LI_WEB_DIST")
+    if web_dist:
+        root = Path(web_dist).expanduser().resolve()
+        index = root / "index.html"
+        if not root.is_dir() or not index.is_file():
+            raise RuntimeError("invalid_web_dist")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_web(full_path: str):
+            if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+                raise HTTPException(status_code=404, detail="Not found")
+            target = (root / full_path).resolve()
+            if not target.is_relative_to(root):
+                raise HTTPException(status_code=404, detail="Not found")
+            return FileResponse(target if target.is_file() else index)
 
     return app
 

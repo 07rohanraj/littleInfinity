@@ -78,6 +78,10 @@ Or run the committed wrapper from the repository root:
 ./scripts/run_web_checks.ps1
 ```
 
+To serve the built UI from the API process, build `apps/web` and set
+`LI_WEB_DIST` to its `dist` directory. API routes keep precedence; unknown
+non-API paths fall back to the SPA index.
+
 API and worker entry points are `littleinfinity-api` and `littleinfinity-worker` (or
 `python -m littleinfinity.api.run` / `python -m littleinfinity.jobs.worker` with
 `PYTHONPATH=backend/src`). Database configuration uses `LI_DATABASE_URL`; migrations live in
