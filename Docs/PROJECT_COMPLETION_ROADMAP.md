@@ -6,7 +6,7 @@ Read this with the [master plan](PROJECT_MASTER_PLAN.md), [56-package backlog](.
 
 ## Audit: what exists and what remains
 
-The repository now has a working synthetic backend/API/web foundation: canonical v1-v3 records, bounded capture adapters, PostgreSQL migrations and a vault, checkpointed durable document import, exact/lexical retrieval, typed knowledge/history, identity/processing, privacy primitives, bounded owner authentication, a connected owner knowledge/search UI, a read-only MCP POC and an offline embedding pilot. The latest full PostgreSQL18 run at `9b0a2cb` passed **604 tests, 23 subtests and 8 expected skips**; a real browser/API/PostgreSQL synthetic journey also passed.
+The repository now has a working synthetic backend/API/web foundation: canonical v1-v3 records, bounded capture adapters, PostgreSQL migrations and a vault, checkpointed durable document import, exact/lexical retrieval, typed knowledge/history, identity/processing, privacy primitives, bounded owner authentication, a connected owner knowledge/search UI, a read-only MCP POC and an offline embedding pilot. The latest full PostgreSQL18 run at `92231f5` passed **630 tests, 23 subtests and 8 expected skips**; a real browser/API/PostgreSQL synthetic journey also passed.
 
 This is still not a personal-data release. No real export has been imported into a durable vault. Source-specific save/like/collection and message/comment persistence, full multi-record reconciliation, encrypted independent backup, the chosen erasure modes, remote access, semantic production indexing and release acceptance remain open.
 

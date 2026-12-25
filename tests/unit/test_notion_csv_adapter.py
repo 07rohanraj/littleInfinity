@@ -330,3 +330,36 @@ def test_canonical_table_plan_header_only_is_empty() -> None:
     plan = plan_canonical_table(table, base=canonical_base(table))
     assert plan.row_count == 0
     assert plan.records == ()
+
+
+def test_canonical_mapping_rejects_invalid_record_id() -> None:
+    table = parse_notion_csv(b"Name\nA\n", "Table.csv")
+    with pytest.raises(ValueError, match="stable identifier"):
+        canonical_table_rows(table, base=canonical_base(table), record_id=lambda row: "bad id")
+
+
+def test_candidate_row_identity_rejects_boolean_occurrence() -> None:
+    table = parse_notion_csv(b"Name\nA\n", "Table.csv")
+    with pytest.raises(ValueError, match="notion_csv_invalid_occurrence"):
+        candidate_row_identity(table, table.rows[0], occurrence=True)
+
+
+def test_canonical_table_plan_rejects_mismatched_base() -> None:
+    table = parse_notion_csv(b"Title\nX\n", "one.csv")
+    other = parse_notion_csv(b"Title\nX\n", "two.csv")
+    with pytest.raises(ValueError, match="notion_csv_base_table_selector_mismatch"):
+        plan_canonical_table(table, base=canonical_base(other))
+
+
+def test_canonical_table_plan_summary_is_redaction_safe() -> None:
+    table = parse_notion_csv(b"Name\nA\nA\nB\n", "Table.csv")
+    summary = plan_canonical_table(table, base=canonical_base(table)).summary()
+    assert summary == {
+        "table_selector": "Table.csv",
+        "table_title": "A",
+        "row_count": 3,
+        "linked_row_count": 0,
+        "unlinked_row_count": 3,
+        "duplicate_row_count": 1,
+    }
+    assert "A" not in {summary["table_selector"]}

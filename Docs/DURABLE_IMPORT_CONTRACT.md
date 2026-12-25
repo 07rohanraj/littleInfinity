@@ -149,6 +149,19 @@ exclusion/deletion; and proof that no whole shard is copied once per record.
 
 The first usable outcome is a searchable retained Notion library. Broader source adapters reuse these contracts. No graph, embedding model or AI extractor is required to prove the import foundation.
 
+## Current acceptance evidence
+
+| Area | Focused command | Current evidence |
+| --- | --- | --- |
+| Canonical v1/v3 records, windows, extensions, accessors/summary | `pytest tests/unit/test_canonical_records.py tests/unit/test_canonical_v3_records.py -q` | 81 passed, 7 subtests |
+| Notion CSV candidates, mapper, fingerprints, identities, plans | `pytest tests/unit/test_notion_csv_adapter.py -q` | 24 passed |
+| Canonical validator/diff tools | `pytest tests/unit/test_validate_canonical_bundle.py tests/unit/test_compare_canonical_bundles.py -q` | 4 passed |
+| Auth bounds, body limit, cookies, headers | `pytest tests/unit/test_auth_resource_bounds.py tests/unit/test_request_limits.py tests/unit/test_api_security.py -q` | 21 passed |
+| PostgreSQL jobs/import/replay/freshness gate | `scripts/run_jobs_postgres_gate.ps1 -DatabaseUrl <isolated-url>` | 20 passed, 14 SQLite variants deselected |
+| Full backend suite | `pytest tests -q` with isolated PostgreSQL18 and `LI_PG_BIN` | 630 passed, 8 skipped, 23 subtests |
+
+Counts are a snapshot, not release acceptance. Real-data import, source-specific libraries, encrypted recovery and owner release gates remain open.
+
 ## Reference checks
 
 **Multi-record byte-binding implementation, 13 December 2026:** `domain/source_slices.py` binds a payload's exact byte interval/digest to an immutable bounded input's selector and complete-unit digest. It hashes a unit once and refuses a slice from changed bytes, another locator or a forged payload. These digests establish byte binding, not identity or authorization; the coordinator must still match the approved manifest. The ChatGPT adapter now emits `chatgpt-conversation-v2` with these references and tracks UTF-8 BOM/separators/multibyte offsets without repeatedly rescanning the entire prefix. Reordering a shard changes provenance locations while source conversation IDs and unchanged payload digests remain stable. Unrepresentable source message timestamps remain in original JSON and become unknown in the projection with a warning. Unknown channel encodings are preserved but cannot enter searchable user projections.

@@ -33,11 +33,12 @@ the remaining source-specific librarians, real-data gates, recovery, and release
 - Exact and PostgreSQL lexical retrieval with provenance, plus typed knowledge statements, history
   links, owner rejection and exclusion-aware reads.
 - An owner API and React knowledge/search interface, loopback Host/Origin enforcement, CSRF,
-  bounded login verification, session limits and no-store responses.
+  bounded login verification, session limits, capped request bodies, defensive headers and
+  no-store responses.
 - A default-disabled read-only MCP proof of concept and an optional offline embedding pilot.
 - Synthetic and isolated-PostgreSQL regression coverage across these paths.
 
-The latest full backend run at `9b0a2cb` passed **604 tests, 23 subtests and 8 expected skips** on
+The latest full backend run at `92231f5` passed **630 tests, 23 subtests and 8 expected skips** on
 PostgreSQL 18. A real browser/API/PostgreSQL synthetic journey also passed. These are engineering
 checks, not personal-data release acceptance.
 

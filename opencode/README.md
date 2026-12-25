@@ -45,10 +45,13 @@ Last updated: 2026-12-13. `HANDOFF.json` is authoritative for the task in progre
 
 - The single-agent merge moved all former Codex documents into `archive/` and updated active
   links. No Codex-owned directory remains.
+- Owner-authentication hardening now bounds Argon2 work, login attempts and live sessions; API
+  request bodies are capped, session cookies can require HTTPS, and defensive response headers
+  cover boundary errors. See `Docs/ARCHITECTURE_AND_STACK.md`.
 - Durable jobs, typed documents, knowledge evolution, provenance, loopback request boundaries,
   offline embedding pilot code, read-only MCP, and the owner web app are implemented with
-  synthetic and PostgreSQL coverage. The post-takeover full run at `9b0a2cb` passed **604
-  tests and 23 subtests, with 8 expected skips**. Re-run the suite before claiming a newer
+  synthetic and PostgreSQL coverage. The latest full run at `92231f5` passed **630 tests
+  and 23 subtests, with 8 expected skips**. Re-run the suite before claiming a newer
   full-gate result.
 - Canonical v3 accepts `document` and `table_row_observation` records with validated evidence,
   attribution, privacy, page IDs, and ordered measurement windows. A pure Notion CSV-to-v3 row

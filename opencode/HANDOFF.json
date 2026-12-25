@@ -1,23 +1,23 @@
 {
-  "task_id": "OC-API-SECURITY-HEADERS-001",
+  "task_id": "OC-FINAL-VERIFY-002",
   "status": "ready_for_review",
-  "branch": "feature/api-security-headers",
+  "branch": "opencode/development",
   "changed_paths": [
-    "backend/src/littleinfinity/api/security_headers.py",
-    "backend/src/littleinfinity/api/app.py",
-    "Docs/ARCHITECTURE_AND_STACK.md",
-    "tests/unit/test_api_security.py",
+    "README.md",
+    "opencode/README.md",
+    "Docs/WHERE_WE_ARE.md",
+    "Docs/PROJECT_COMPLETION_ROADMAP.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Auth/origin/privacy/security-header focused tests: 30 passed",
-    "Full tests/unit: 456 passed, 2 skipped, 23 subtests passed",
-    "Real browser/API/PostgreSQL gate passed",
-    "Headers apply to successful API responses and local-boundary 400 responses"
+    "Full backend suite on isolated PostgreSQL18 at 92231f5 with LI_PG_BIN: 630 passed, 8 skipped, 23 subtests passed.",
+    "Static web serving tests and the Compose config validation are included in the current tree.",
+    "Dropped the isolated database and cleaned temporary pytest directories; root's li_release_test_20261213 remained untouched."
   ],
   "blockers": [
-    "No CSP is added for the separate Vite-hosted UI; production static hosting remains a release concern.",
+    "Container images were not built/started; deployment/recovery acceptance remains open.",
     "No real Data/ source was inspected or processed."
   ]
 }
