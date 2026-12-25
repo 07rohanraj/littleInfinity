@@ -143,3 +143,56 @@ def test_csrf_requires_the_exact_session_token() -> None:
     assert not auth.validate_csrf(item.session_id, item.csrf_token + "x")
     assert not auth.validate_csrf(item.session_id, None)
     assert not auth.validate_csrf(None, item.csrf_token)
+
+
+def test_application_auth_state_is_isolated() -> None:
+    from littleinfinity.api.app import create_app
+
+    first = create_app()
+    second = create_app()
+    assert first.state.auth is not second.state.auth
+    issued = first.state.auth.issue_session()
+    assert first.state.auth.validate_session(issued.session_id)
+    assert second.state.auth.validate_session(issued.session_id) is None
+
+
+def test_auth_store_rejects_out_of_range_configuration() -> None:
+    for kwargs in (
+        {"max_sessions": 0},
+        {"max_sessions": 4097},
+        {"attempt_limit": 0},
+        {"attempt_limit": 101},
+        {"attempt_window_seconds": 0},
+        {"attempt_window_seconds": 3601},
+    ):
+        with pytest.raises(ValueError):
+            store(Clock(), **kwargs)
+
+
+def test_empty_and_unknown_session_operations_are_safe() -> None:
+    auth = store(Clock())
+    assert auth.validate_session(None) is None
+    assert auth.validate_session("missing") is None
+    assert auth.validate_csrf(None, None) is False
+    auth.destroy_session(None)
+    auth.destroy_session("missing")
+    assert auth.session_count() == 0
+
+
+def test_retry_after_counts_down_and_blocked_calls_do_not_grow_the_window() -> None:
+    clock = Clock()
+    auth = store(clock, attempt_limit=2, attempt_window_seconds=60)
+    for _ in range(2):
+        with auth.login_gate():
+            pass
+    clock.monotonic += 1
+    with pytest.raises(AuthThrottled) as blocked:
+        with auth.login_gate():
+            pass
+    assert blocked.value.retry_after == 59
+    for _ in range(10):
+        with pytest.raises(AuthThrottled):
+            with auth.login_gate():
+                pass
+    assert auth.login_attempt_count() == 2
+    assert AuthThrottled(0).retry_after == 1
