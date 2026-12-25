@@ -150,7 +150,7 @@ def test_concurrent_commit_is_one_effect(vault_engine):
 def test_authenticated_document_api(vault_engine, monkeypatch):
     from fastapi.testclient import TestClient
     from littleinfinity.api.app import create_app
-    from littleinfinity.api.security import issue_session, SESSION_COOKIE_NAME
+    from littleinfinity.api.security import SESSION_COOKIE_NAME
     from littleinfinity.storage import database
     d=candidate();aid,bid=setup_batch(vault_engine,[d])
     with Session(vault_engine) as s,s.begin():
@@ -158,9 +158,10 @@ def test_authenticated_document_api(vault_engine, monkeypatch):
     monkeypatch.setattr(database,"_engine",vault_engine)
     monkeypatch.setattr(database,"_session_factory",None)
 
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    app=create_app()
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         assert client.get("/api/v1/documents/search",params={"account_id":aid,"q":"watercolor"}).status_code==401
-        client.cookies.set(SESSION_COOKIE_NAME,issue_session().session_id)
+        client.cookies.set(SESSION_COOKIE_NAME,app.state.auth.issue_session().session_id)
         result=client.get("/api/v1/documents/search",params={"account_id":aid,"q":"watercolor"})
         assert result.status_code==200 and result.headers['cache-control']=='no-store'
         eid=result.json()['items'][0]['evidence_id']

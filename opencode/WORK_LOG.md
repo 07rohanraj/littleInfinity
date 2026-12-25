@@ -1940,3 +1940,126 @@ o_handler (worker return + stored error code) and updated tests.
 - Ran the complete backend suite on an isolated PostgreSQL18 database at `6d68f54`, with `LI_PG_BIN` set to matching clients: **597 passed, 8 skipped, 23 subtests passed** (18m20s).
 - This covers the merged docs/agent workspace plus Codex's carried-over replay, cursor-freshness, identity-policy freshness and capacity-count fixes. Dropped the isolated database; root's `li_release_test_20261213` remained untouched.
 - Cleaned temporary pytest directories. Browser e2e journeys were not rerun in this pass; the last recorded real browser/API/PostgreSQL journey remains the pre-retirement evidence.
+
+## 2026-12-13 - OC-BRANCH-README-001 branch and GitHub README (ready_for_review)
+- Created `opencode/development` from `main` and documented the branch workflow: stable `main`, active integration on `opencode/development`, and isolated `feature/<topic>` branches.
+- Replaced the two-line root README with a GitHub-facing overview: current capabilities, honest development status, architecture, repository map, local setup and verification commands, privacy boundaries, documentation links, and the PostgreSQL-verified snapshot.
+- Added the branch workflow to `AGENTS.md` and a `branch` field to the current handoff. README/AGENTS relative links checked; `git diff --check` clean.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 bounded owner authentication (ready_for_review)
+- Moved session and login-limit state into an application-scoped `AuthStore`; `create_app` now accepts an injected store for deterministic tests. Routers read the store from `request.app.state.auth`.
+- Added one non-queuing Argon2 verification slot, a rolling five-attempts-per-minute limit including failed logins, static `429` responses with bounded `Retry-After` and `no-store`, a 64-session bound with expired pruning and deterministic oldest-session eviction, and one short-held session lock that never wraps Argon2 or I/O.
+- Added deterministic injected-clock tests for attempt expiry/retry timing, failure accounting and slot release, exclusive/no-queue verification, session bounds/expiry/eviction, concurrent session mutation, CSRF checks, and API-level throttling.
+- Checks: auth/API tests **11 passed**; auth/jobs/origin/privacy **51 passed**; document/knowledge integration **28 passed, 2 skipped**; full `tests/unit` **454 passed, 2 skipped, 23 subtests**. The real browser/API/PostgreSQL gate passed on rerun after one transient browser-stage failure.
+- Documented the process-local/reset limitations in `Docs/ARCHITECTURE_AND_STACK.md`. No personal data or external providers involved.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 full-suite confirmation
+- Merged the auth feature into `opencode/development` as `9b0a2cb` and ran the complete backend suite on an isolated PostgreSQL18 database with matching `LI_PG_BIN`: **604 passed, 8 skipped, 23 subtests passed** (15m16s).
+- Dropped the isolated database and removed temporary pytest directories; root's `li_release_test_20261213` remained untouched. Browser/API/PostgreSQL gate also passed on rerun.
+
+## 2026-12-13 - OC-AUTH-RESOURCE-BOUNDS-001 follow-up assertions
+- Added direct tests that separate application instances have independent auth state and that varying `X-Forwarded-For` does not create separate login buckets. Focused auth/API security run: **12 passed**.
+
+## 2026-12-13 - OC-STATUS-DOCS-001 current project-status refresh (ready_for_review)
+- Replaced the stale 6 December owner status with the current synthetic foundation, the verified PostgreSQL18 snapshot (**604 passed, 8 skipped, 23 subtests**), and the remaining personal-data/release boundaries.
+- Updated the completion roadmap audit to distinguish implemented foundation slices from unaccepted packages; all package checkboxes remain unchecked. Next sequence focuses on multi-record ingestion, the first source-specific library, retained-text choices, recovery/erasure and R1a acceptance.
+- Documentation-only; no code or tests changed. Relative links checked; `git diff --check` clean.
+
+## 2026-12-13 - OC-MULTI-RECORD-CONTRACT-001 shard-to-many contract (ready_for_review)
+- Added the explicit multi-record unit contract to `Docs/DURABLE_IMPORT_CONTRACT.md`: one retained unit, many records bound by exact `SourceSlice`, stable source/context keys, role/branch projections, record dispositions and mapping-version revisions.
+- Defined replay conflicts for changed unit/slice/context/mapping, ChatGPT conversation/message branch semantics, CSV table/row semantics, shared-container erasure, and required synthetic acceptance cases.
+- Documentation-only; no persistence, schema, or test behavior changed. No personal data accessed.
+
+## 2026-12-13 - OC-API-SECURITY-HEADERS-001 defensive response headers (ready_for_review)
+- Added an outermost ASGI middleware setting `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin` and a restrictive Permissions Policy on API responses and local-boundary rejections.
+- Added coverage for health, auth failure and invalid-host responses. Focused security/API tests: **30 passed**; full `tests/unit`: **456 passed, 2 skipped, 23 subtests**; real browser/API/PostgreSQL gate passed.
+- No CSP was added for the separately hosted Vite UI; that remains a production static-hosting decision. No personal data accessed.
+
+## 2026-12-13 - OC-API-BODY-LIMIT-001 bounded API bodies (ready_for_review)
+- Added `RequestSizeLimit` middleware with a 1 MiB cap checked against both declared Content-Length and actual ASGI stream bytes. Oversized/invalid lengths return static 413/400 no-store responses; security headers still wrap the result.
+- Tests cover declared oversize and a direct ASGI streamed oversize. API security suite: **7 passed**. Upload endpoints still need their own reviewed streaming policy.
+
+## 2026-12-13 - OC-SESSION-COOKIE-SECURE-001 cookie flag configuration (ready_for_review)
+- Added `LI_SESSION_COOKIE_SECURE=1` to mark the session cookie Secure when HTTPS is configured; the loopback HTTP default remains HttpOnly/SameSite=Lax without Secure.
+- Tests assert default and enabled cookie flags. API security suite: **8 passed**. This does not add HTTPS or remote-access support.
+
+## 2026-12-13 - OC-BUNDLE-ACCESSORS-001 typed bundle accessors (ready_for_review)
+- Added `Bundle.documents` and `Bundle.table_rows` accessors alongside the existing event/collection helpers, with v3 and v2 regression coverage.
+- Canonical suites: **79 passed, 7 subtests passed**. No contract shape or serialization changed.
+
+## 2026-12-13 - OC-BUNDLE-SUMMARY-001 canonical summary counts (ready_for_review)
+- Added `Bundle.summary()` with evidence/record/kind and table-row measurement counts.
+- Added summary coverage and corrected the prior test-file placement so both the accessor and summary tests are collected inside the test class. Canonical v1/v3 suites: **81 passed, 7 subtests passed**.
+
+## 2026-12-13 - OC-CANONICAL-CLI-001 synthetic bundle validator (ready_for_review)
+- Added `scripts/validate_canonical_bundle.py`, which parses a JSON bundle through `Bundle.from_dict` and prints either the schema/summary or a static failure JSON with exit code 2. Added the command to the README.
+- Subprocess tests cover the public v3 example and an invalid empty bundle. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-CSV-EDGES-001 remaining canonical/CSV edge coverage (ready_for_review)
+- Added canonical dashed/uppercase page-key normalization, invalid CSV record-ID, boolean occurrence rejection and mismatched plan-base cases. No production behavior changed.
+- Canonical/CSV suites: **105 passed, 7 subtests passed**.
+
+## 2026-12-13 - OC-AUTH-EDGE-TESTS-001 auth configuration/session edges (ready_for_review)
+- Added out-of-range constructor checks and safe empty/unknown-session validation, CSRF and destroy behavior. No production change.
+- Auth/API security suites: **17 passed**.
+
+## 2026-12-13 - OC-STATUS-REFRESH-002 security status refresh (ready_for_review)
+- Updated the workspace and GitHub README status plus `Docs/WHERE_WE_ARE.md` to include bounded authentication, request-body limits, configurable Secure cookies and defensive headers. Documentation-only; final suite counts will be refreshed after the last verification task.
+
+## 2026-12-13 - OC-GATE-SCRIPT-002 extended PostgreSQL gate (ready_for_review)
+- Added document-replay, cursor-freshness and identity-freshness modules to the gate script; deselected SQLite-only variants and used an explicit pytest basetemp to avoid the sandbox default-temp permission error.
+- Verified on a separate PostgreSQL18 database: **20 passed, 14 deselected** (2m56s). Dropped the database; root's `li_release_test_20261213` remained untouched.
+
+## 2026-12-13 - OC-FINAL-VERIFY-001 ten-task hardening checkpoint (ready_for_review)
+- Completed the ten-task hardening batch: API body limit, Secure-cookie configuration, typed bundle accessors/summary, canonical validator CLI, canonical/CSV edge tests, auth edge tests, status refresh, extended PostgreSQL gate, and final web/backend verification.
+- Web: typecheck passed, **10 tests** passed, production build passed. Full backend suite at `30d306d` on isolated PostgreSQL18: **618 passed, 8 skipped, 23 subtests passed**.
+- Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated README/status snapshots.
+
+## 2026-12-13 - OC-BUNDLE-DIFF-CLI-001 canonical bundle comparison (ready_for_review)
+- Added `scripts/compare_canonical_bundles.py` to validate two bundles and report summary deltas plus left/right-only evidence and record IDs, capped at 100 IDs per side. Invalid input fails with static JSON.
+- Subprocess tests cover v3-vs-v2 comparison and invalid input. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-BODY-LIMIT-EDGES-001 request-limit edge coverage (ready_for_review)
+- Added direct ASGI tests for malformed and negative Content-Length, a valid small body, and invalid middleware configuration. No production change.
+- Request-limit/API security suites: **10 passed**.
+
+## 2026-12-13 - OC-AUTH-RETRY-EDGES-001 retry boundary coverage (ready_for_review)
+- Added retry-after countdown, repeated-blocked-call window stability and minimum retry-delay tests. No production change.
+- Auth resource suite: **10 passed**.
+
+## 2026-12-13 - OC-CSV-PLAN-SUMMARY-001 table plan summary (ready_for_review)
+- Added `NotionCsvTablePlan.summary()` with table metadata and linked/unlinked/duplicate row counts for previews. Adapter suite: **24 passed**.
+
+## 2026-12-13 - OC-SECURITY-HEADERS-002 COOP and conditional HSTS (ready_for_review)
+- Added `Cross-Origin-Opener-Policy: same-origin` to defensive headers and conditional `Strict-Transport-Security` when `LI_SESSION_COOKIE_SECURE=1`. API security suite: **9 passed**.
+
+## 2026-12-13 - OC-ACCEPTANCE-MATRIX-001 acceptance evidence matrix (ready_for_review)
+- Added a compact acceptance-evidence table to the durable import contract with focused commands and current counts for canonical, CSV, CLI, auth/body/header, PostgreSQL gate and full-suite checks. Documentation-only.
+
+## 2026-12-13 - OC-CSV-PREVIEW-CLI-001 redacted CSV preview (ready_for_review)
+- Added `scripts/preview_notion_csv.py` with bounded row output, fingerprints, candidate identities, linked/unlinked/duplicate counts and static failure JSON. Documented the command.
+- Subprocess tests cover duplicate rows/truncation and invalid page IDs. CLI tests: **2 passed**.
+
+## 2026-12-13 - OC-BODY-LIMIT-CONFIG-001 bounded body-limit override (ready_for_review)
+- Added `LI_MAX_REQUEST_BYTES` with a 1 KiB-16 MiB validated range, wired into the request middleware at app creation. Invalid values fail closed. Request-limit/API security suites: **12 passed**.
+
+## 2026-12-13 - OC-WEB-CHECKS-SCRIPT-001 web check wrapper (ready_for_review)
+- Added `scripts/run_web_checks.ps1` to run web typecheck, tests and production build with fail-fast exit codes, and documented it in the README. Executed successfully.
+
+## 2026-12-13 - OC-BATCH2-FINAL-VERIFY-001 second ten-task checkpoint (ready_for_review)
+- Completed the second hardening batch: bundle-diff CLI, request-limit edges, auth retry edges, CSV plan summary, COOP/conditional HSTS, acceptance matrix, CSV preview CLI, configurable body limit, web check wrapper and final verification.
+- Web wrapper passed typecheck/tests/build. Full backend suite at `a92644a` on isolated PostgreSQL18: **628 passed, 8 skipped, 23 subtests passed**.
+- Dropped the isolated database and cleaned temporary pytest directories; root's `li_release_test_20261213` remained untouched. Updated status snapshots.
+
+## 2026-12-13 - OC-WEB-STATIC-SERVE-001 optional API-hosted UI (ready_for_review)
+- Added opt-in static serving through `LI_WEB_DIST`: API routes take precedence, assets are confined to the configured root, and unknown non-API paths fall back to `index.html` for SPA routing. Invalid roots fail app creation.
+- Added static-serving tests and documented the setting. No personal data or deployment packaging changed.
+
+## 2026-12-13 - OC-DEPLOY-SCAFFOLD-001 local Compose scaffold (ready_for_review)
+- Replaced placeholder Dockerfiles with Python 3.13 API/worker images; the API image builds the Vite client and serves it through `LI_WEB_DIST`. Added a `.dockerignore` and a PostgreSQL18/migrate/API/worker Compose skeleton with loopback-only API and no published DB port.
+- Validated `docker compose config` with synthetic env values. Images were not built/started; release/recovery acceptance remains open.
+
+## 2026-12-13 - OC-FINAL-VERIFY-002 post-static/deploy checkpoint (ready_for_review)
+- Added optional API-hosted built UI (`LI_WEB_DIST`) with SPA fallback, safe root confinement and tests.
+- Replaced placeholder deployment files with Python 3.13 API/worker images, a Vite build stage, PostgreSQL18 Compose, a one-shot migration service and no published DB port; `docker compose config` passed with synthetic env values.
+- Full backend suite at `92231f5` on isolated PostgreSQL18: **630 passed, 8 skipped, 23 subtests passed**. Database dropped and temp directories cleaned.

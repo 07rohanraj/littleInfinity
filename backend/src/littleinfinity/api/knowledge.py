@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from littleinfinity.api.security import CSRF_HEADER_NAME, SESSION_COOKIE_NAME, validate_csrf, validate_session
+from littleinfinity.api.security import CSRF_HEADER_NAME, SESSION_COOKIE_NAME
 from littleinfinity.intelligence.statements import read_statement
 from littleinfinity.privacy.derivatives import reject_artifact
 from littleinfinity.retrieval.knowledge import find_statements
@@ -57,9 +57,10 @@ router = APIRouter(prefix='/api/v1/knowledge', tags=['knowledge'])
 def _owner(request: Request, response: Response, *, write: bool = False):
     response.headers['Cache-Control'] = 'no-store'
     sid = request.cookies.get(SESSION_COOKIE_NAME)
-    if validate_session(sid) is None:
+    auth = request.app.state.auth
+    if auth.validate_session(sid) is None:
         raise HTTPException(401, detail='Not authenticated')
-    if write and not validate_csrf(sid, request.headers.get(CSRF_HEADER_NAME)):
+    if write and not auth.validate_csrf(sid, request.headers.get(CSRF_HEADER_NAME)):
         raise HTTPException(403, detail='CSRF validation failed')
 
 

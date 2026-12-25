@@ -86,7 +86,7 @@ def test_relationships_are_scoped_attributed_one_hop_candidates(vault_engine):
 def test_owner_knowledge_api_inspection_and_csrf_rejection(vault_engine,monkeypatch):
     from fastapi.testclient import TestClient
     from littleinfinity.api.app import create_app
-    from littleinfinity.api.security import issue_session, SESSION_COOKIE_NAME
+    from littleinfinity.api.security import SESSION_COOKIE_NAME
     from littleinfinity.storage import database
     aid,person,hit=seed(vault_engine)
     with Session(vault_engine) as s,s.begin():
@@ -96,11 +96,12 @@ def test_owner_knowledge_api_inspection_and_csrf_rejection(vault_engine,monkeypa
             expected_policy_epoch=account.policy_epoch,expected_corpus_epoch=account.corpus_epoch)
     monkeypatch.setattr(database,'_engine',vault_engine)
     monkeypatch.setattr(database,'_session_factory',None)
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    app=create_app()
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         params={'account_id':aid}
         endpoint=f'/api/v1/knowledge/{artifact}'
         assert client.get('/api/v1/knowledge',params=params).status_code==401
-        token=issue_session();client.cookies.set(SESSION_COOKIE_NAME,token.session_id)
+        token=app.state.auth.issue_session();client.cookies.set(SESSION_COOKIE_NAME,token.session_id)
         result=client.get('/api/v1/knowledge',params={**params,'kind':'preference'})
         assert result.status_code==200 and result.headers['cache-control']=='no-store'
         assert result.json()['items'][0]['interpretation'] is True

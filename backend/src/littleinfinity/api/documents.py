@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from typing import Literal
 from sqlalchemy import select
 
-from littleinfinity.api.security import SESSION_COOKIE_NAME, validate_session
+from littleinfinity.api.security import SESSION_COOKIE_NAME
 from littleinfinity.retrieval.documents import open_document, search_documents
 from littleinfinity.retrieval.document_lexical import search_lexical
 from littleinfinity.storage.database import db_session
@@ -50,7 +50,8 @@ router = APIRouter(prefix="/api/v1", tags=["documents"])
 
 def _owner(req: Request, resp: Response) -> None:
     resp.headers["Cache-Control"] = "no-store"
-    if validate_session(req.cookies.get(SESSION_COOKIE_NAME)) is None:
+    auth = req.app.state.auth
+    if auth.validate_session(req.cookies.get(SESSION_COOKIE_NAME)) is None:
         raise HTTPException(401, detail="Not authenticated", headers={"Cache-Control": "no-store"})
 
 

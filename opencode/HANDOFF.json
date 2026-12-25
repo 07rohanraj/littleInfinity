@@ -1,18 +1,23 @@
 {
-  "task_id": "OC-FULL-SUITE-TAKEOVER-001",
+  "task_id": "OC-FINAL-VERIFY-002",
   "status": "ready_for_review",
+  "branch": "opencode/development",
   "changed_paths": [
+    "README.md",
     "opencode/README.md",
+    "Docs/WHERE_WE_ARE.md",
+    "Docs/PROJECT_COMPLETION_ROADMAP.md",
+    "Docs/DURABLE_IMPORT_CONTRACT.md",
     "opencode/WORK_LOG.md",
     "opencode/HANDOFF.json"
   ],
   "checks": [
-    "Full backend suite on isolated PostgreSQL18 at 6d68f54 with matching LI_PG_BIN: 597 passed, 8 skipped, 23 subtests passed (18m20s)",
-    "Dropped the isolated takeover database; root's li_release_test_20261213 remained present and untouched",
-    "Removed temporary pytest directories created during verification"
+    "Full backend suite on isolated PostgreSQL18 at 92231f5 with LI_PG_BIN: 630 passed, 8 skipped, 23 subtests passed.",
+    "Static web serving tests and the Compose config validation are included in the current tree.",
+    "Dropped the isolated database and cleaned temporary pytest directories; root's li_release_test_20261213 remained untouched."
   ],
   "blockers": [
-    "This verifies Python/backend tests; the separate browser e2e journeys were not rerun in this pass.",
+    "Container images were not built/started; deployment/recovery acceptance remains open.",
     "No real Data/ source was inspected or processed."
   ]
 }

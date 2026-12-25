@@ -93,6 +93,16 @@ class NotionCsvTablePlan:
     def row_count(self) -> int:
         return len(self.rows)
 
+    def summary(self) -> dict[str, int | str]:
+        return {
+            "table_selector": self.table_selector,
+            "table_title": self.table_title,
+            "row_count": self.row_count,
+            "linked_row_count": self.linked_row_count,
+            "unlinked_row_count": self.unlinked_row_count,
+            "duplicate_row_count": self.duplicate_row_count,
+        }
+
 
 def _normalise_header(value: str) -> str:
     return " ".join(value.strip().lower().replace("_", " ").replace("-", " ").split())

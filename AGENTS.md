@@ -32,6 +32,9 @@ authority wins.
   `Docs/DECISIONS.md` or the relevant design document.
 - Keep the repository organized. Create modules or folders when real implementation needs them,
   not as speculative placeholders.
+- Keep `main` as the stable baseline, use `opencode/development` for ongoing integration,
+  and create `feature/<short-topic>` branches for isolated changes. Record the active task and
+  branch in `opencode/HANDOFF.json` and the evidence in `opencode/WORK_LOG.md`.
 
 ## Product and data boundaries
 

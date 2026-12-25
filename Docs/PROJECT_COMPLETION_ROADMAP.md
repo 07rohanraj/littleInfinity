@@ -1,24 +1,26 @@
 # Little Infinity: completion roadmap
 
-**Status checked:** 10 December 2026. **Purpose:** one ordered, checkable path from the current prototype to the planned releases. This is a delivery tracker, not permission to inspect `Data/`, import personal exports, use a cloud provider, delete an archive, or publish the app.
+**Status checked:** 13 December 2026. **Purpose:** one ordered, checkable path from the current prototype to the planned releases. This is a delivery tracker, not permission to inspect `Data/`, import personal exports, use a cloud provider, delete an archive, or publish the app.
 
 Read this with the [master plan](PROJECT_MASTER_PLAN.md), [56-package backlog](../opencode/archive/TASK_BACKLOG.md), [R1a briefs](../opencode/archive/R1A_TASK_SPECS.md), [R1b–R4 briefs](../opencode/archive/R1B_R4_TASK_SPECS.md), [feature handoff](FEATURE_ARCHITECTURE_HANDOFF.md), and [SDLC gates](SDLC_PLAYBOOK.md). The package IDs below retain those documents' scope and dependencies. OpenCode may split or reorder a package for a useful independent slice, record why in `opencode/WORK_LOG.md`, and continue without a separate agent assignment or review gate. A checked box here requires evidence and acceptance, not merely a handoff flag.
 
 ## Audit: what exists and what remains
 
-The repository has an Instagram read-only preview, verifier and bundle writer; a v2 canonical contract; synthetic fixtures; a Python API and React scaffold; SQLAlchemy/Alembic and jobs drafts. OpenCode's latest handoff is `OC-JOBS-SERVICE-EDGE-TESTS-001`, marked `working`, with the PostgreSQL gate blocked. The React app currently shows API health only. Job creation returns HTTP 503, and import upload/status return HTTP 501. A PostgreSQL integration test exists but is skipped without an isolated PostgreSQL URL. These are useful slices, not an imported, searchable personal vault.
+The repository now has a working synthetic backend/API/web foundation: canonical v1-v3 records, bounded capture adapters, PostgreSQL migrations and a vault, checkpointed durable document import, exact/lexical retrieval, typed knowledge/history, identity/processing, privacy primitives, bounded owner authentication, a connected owner knowledge/search UI, a read-only MCP POC and an offline embedding pilot. The latest full PostgreSQL18 run at `92231f5` passed **630 tests, 23 subtests and 8 expected skips**; a real browser/API/PostgreSQL synthetic journey also passed.
+
+This is still not a personal-data release. No real export has been imported into a durable vault. Source-specific save/like/collection and message/comment persistence, full multi-record reconciliation, encrypted independent backup, the chosen erasure modes, remote access, semantic production indexing and release acceptance remain open.
 
 | Work range | Audit state | What would change the state |
 | --- | --- | --- |
-| 1–7, preview and canonical contract | Delivered for review; acceptance not independently re-run in this audit | Review against the package briefs, run focused checks, close any defects, record acceptance. |
-| 8–11, runtime, security, schema and jobs | Partial scaffolds | Reproducible runtime, completed security checks, isolated PostgreSQL migrations, real committed worker effects and recovery checks. |
-| 12–29, durable import through R1a release | Not delivered as an integrated product | Implement and prove each acceptance gate below. A read-only parser or 501 route does not count. |
-| 30–52, R1b–R3 | Planned | Implement after the applicable earlier release and evaluate against real usefulness. |
-| 53–56, R4 | Optional experiment, not started | Rohan elects to build it after R3 and accepts its separate quality/privacy gate. |
+| 1-7, preview and canonical contract | Implemented drafts with synthetic coverage; acceptance not recorded | Review against each brief, close defects, record acceptance. |
+| 8-11, runtime, security, schema and jobs | Largely implemented and PostgreSQL-tested; release/runtime acceptance remains open | Reproducible install/upgrade drill, final security review, migration/recovery acceptance. |
+| 12-29, durable import through R1a release | Partial: document import/search and some source tooling exist; source libraries, messages, full intake, backup/erasure and release remain | Complete multi-record/source-specific persistence, generic intake, privacy/recovery and integrated acceptance. |
+| 30-52, R1b-R3 | Partially prototyped (embeddings, knowledge views); mostly planned | Implement after the applicable release gates and evaluate usefulness. |
+| 53-56, R4 | Optional experiment, not started | Rohan elects to build it after R3 and accepts its separate quality/privacy gate. |
 
-**Audit limits:** I read project documentation, OpenCode handoff/work log, file inventory and relevant code paths. I did not read `Data/`. I attempted `py -3 -m pytest -q tests/unit`; it could not start because this shell reports “No installed Python found.” I did not run a database, migrations, the web build or end-to-end checks. Existing pass claims remain OpenCode's claims until independently reproduced. The worktree contains many uncommitted files, so preserve them during implementation and review.
+**Audit limit:** this tracker records engineering state, not an independent acceptance review. Test counts are not a product-completion percentage. Real-data and release claims still require the gates below.
 
-**Next execution sequence:** (1) finish and prove `CORE-DB-JOBS-C1` on isolated PostgreSQL, including a real registered handler and truthful job API; (2) independently review/accept the delivered preview and canonical packages 1–7; (3) close runtime/security/schema gates 8–10; (4) build durable import and generic intake 12–13; (5) deliver the saved-library pilot at 14–16; (6) continue the numbered list and release gates. If one gate is blocked by a tool, service or owner choice, OpenCode can work on an independent synthetic package and record the reason. No new confirmation is needed for ordinary local setup or synthetic development.
+**Next execution sequence:** (1) finish multi-record ingestion/reconciliation for ChatGPT/CSV without flattening them into documents; (2) persist the first source-specific saved-post/library journey; (3) add message/comment text only after the retained-field and third-party choices; (4) close generic intake, privacy/erasure and encrypted recovery; (5) run integrated R1a acceptance and the local release decision. Independent synthetic work may proceed when a gate needs an owner choice.
 
 ## Ordered work, one package at a time
 
