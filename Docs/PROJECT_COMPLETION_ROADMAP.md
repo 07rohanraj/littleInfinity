@@ -100,6 +100,18 @@ This is still not a personal-data release. No real export has been imported into
 55. [ ] **`R4-TWIN-002`** — Show cutoff, sources, evidence, uncertainty and a clear hypothetical label in the UI.
 56. [ ] **`R4-QA-001`** — Run adversarial support, privacy, cost, recovery and rollback checks; Rohan decides whether this experiment ships. A recorded decision to omit R4 closes this optional branch without marking it implemented.
 
+## Owner-requested roadmap extensions (30 December 2026)
+
+The existing 56 baseline package IDs and release gates remain intact. Add these explicit child work items as planned, not accepted, without duplicating the timeline, Knowledge Engine or intake:
+
+- [ ] **CHRONICLE-001 (R1b/R2 pilot)** — Build monthly corpus inventory, deterministic coverage and versioned personal-life dossiers on the durable timeline and scoped jobs.
+- [ ] **CHRONICLE-002 (R2)** — Evaluate separately enabled evidence-backed emotional/context and personal-growth interpretation, support verification, corrections and incremental invalidation.
+- [ ] **CHRONICLE-003 (R2)** — Show click-through monthly chronicles and long-term trends with gaps, attribution and evidence.
+- [ ] **ASSESSMENT-001 (R1b or after intake/privacy gates)** — Add a source-neutral assessment history import/entry contract and preview, starting with historic 16Personalities reports and genuine retakes.
+- [ ] **ASSESSMENT-002 (R2)** — Compare compatible reported scores/categories across years and link dated assessments into the timeline.
+
+See [Personal Life Chronicle and Self-Assessment History](LIFE_CHRONICLE_AND_SELF_ASSESSMENT.md) for input/output, data boundaries, dependencies and acceptance examples. No change to the current implementation checkpoint; no personal data import or processing authorized by this roadmap.
+
 ## Research that shapes the implementation
 
 This research was checked on 10 December 2026 against primary documentation. It supports implementation choices; it does not prove this application's performance or security. Recheck versions and prices when installing or releasing.
