@@ -10,6 +10,8 @@ Build the Knowledge Engine as a set of modules inside the existing Python applic
 
 Start with classification metadata, explicit statements, conservative consolidation and invalidation. Ship one useful Notion/project knowledge view before adding broad belief inference, community graphs or an automatically generated personal profile. Search must remain useful when extraction is disabled or incomplete.
 
+**Owner-requested extension, 30 December 2026:** The [Personal Life Chronicle and Self-Assessment History](LIFE_CHRONICLE_AND_SELF_ASSESSMENT.md) defines monthly, evidence-backed historical dossiers, emotional/context trends and dated assessment comparisons. A full month-by-month backfill is an owner-selected scope with measured costs, bounded jobs and privacy/evidence gates, not an automatic default. Reuse this engine's versioned claims, summaries, temporal support and dependency mechanisms; keep self-reports separate from interpretation and preserve unknown coverage.
+
 ### Existing decisions versus new recommendations
 
 | Status | Requirement or proposal | Authority/consequence |

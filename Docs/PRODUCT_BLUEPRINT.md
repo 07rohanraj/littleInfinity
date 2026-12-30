@@ -29,6 +29,13 @@ The feature IDs match the existing specification. Examples below are illustrativ
 
 A first useful engineering slice precedes R1: one synthetic source → canonical record → evidence search → timeline. R1 then supports the initial source set and a small set of useful discoveries. Later feature pages appear only when implemented, rather than presenting nonfunctional controls.
 
+## Owner-requested extensions (30 December 2026)
+
+- **Personal Life Chronicle and Emotional Timeline (F03/F04/F05/F07/F08/F09/F10):** Create and retain a versioned, evidence-backed monthly account from all eligible available records, including activities, changes, achievements, challenges, new experiences and explicitly reported emotions. Distinguish self-reports from inferences, track coverage and unknowns, and show drill-down trends over time with context and evidence.
+- **Personality and Self-Assessment History (F03/F10):** Allow the owner to import dated historic 16Personalities results from multiple years, alongside later retakes and other assessments, and inspect comparable reported outcomes over time. Results are self-assessments, not clinical diagnoses or fixed facts.
+
+See [the detailed requirements and proposed work items](LIFE_CHRONICLE_AND_SELF_ASSESSMENT.md). These additions extend the existing feature IDs; sensitive interpretation and real-data processing remain separately gated, and no implementation or provider enablement is implied.
+
 ## R1a and R1b: revised first-release scope
 
 Following the [design review](DESIGN_REVIEW.md), R1a is a smaller proof: two contrasting sources, import reconciliation, evidence search, timeline, one narrow descriptive insight, correction/exclusion/deletion, and backup/restore. Semantic retrieval is evaluated on this small scope. R1b adds broader source coverage, resurfacing, richer interests, and optional generated chat. The feature table's R1 entries describe the combined outcome, not a promise that every R1 feature ships in R1a.

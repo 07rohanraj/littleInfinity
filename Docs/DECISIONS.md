@@ -4,6 +4,12 @@ This file records decisions that have been explicitly agreed for the project. Id
 
 ## Confirmed
 
+### 2026-12-30 — Monthly life chronicle and historical self-assessments
+
+**Owner requirement:** In addition to the existing chronological record timeline, retain a monthly evidence-backed account of recorded activities, achievements, challenges, new experiences, changes and emotional context from available eligible data. Make longer-term patterns and individual periods explorable with the underlying evidence. Also support importing historical 16Personalities self-assessment results from multiple past years and viewing/comparing later retakes.
+
+**Scope:** Product planning only. The [feature design and roadmap extensions](LIFE_CHRONICLE_AND_SELF_ASSESSMENT.md) specify proposed delivery slices, explicit uncertainty and distinction between self-report and inference, coverage, provenance and sensitive-data controls. The owner has not supplied any actual results or authorized live account access, specific retention fields, external AI processing, spending, or bulk historical inference. Implementation and those decisions remain subject to the existing gates.
+
 ### 2026-12-13 - Retire Codex and consolidate engineering under OpenCode
 
 **Decision from Rohan:** Codex is retired as a separate agent. OpenCode owns engineering implementation, task selection, self-review, and agent notes under `opencode/`. Former Codex planning, work orders, reviews, and handoffs moved to `opencode/archive/` as historical context; they are not a separate queue or acceptance gate. Rohan remains the final authority on product, privacy, and release choices.
