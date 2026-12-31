@@ -44,7 +44,7 @@ Alternatively, with `LI_ALLOW_DESTRUCTIVE_DB_TESTS=1` set:
 & .\scripts\run_jobs_postgres_gate.ps1 -DatabaseUrl $env:LI_TEST_DATABASE_URL
 ```
 
-The script prefers `backend/.venv` Python (or `LI_PYTHON`), runs Alembic upgrade/downgrade/upgrade, then runs the gate and concurrency tests. Verified with 6 passed on an isolated PostgreSQL18 database.
+The script prefers `backend/.venv` Python (or `LI_PYTHON`), runs Alembic upgrade/downgrade/upgrade, then runs the jobs gate, concurrency, document-replay and cursor/identity freshness tests. It uses an explicit pytest basetemp and deselects SQLite-only parameter variants, so the run is PostgreSQL-focused. Current verified result: **20 passed, 14 deselected**.
 
 Expected coverage: Alembic upgrade/downgrade/upgrade, idempotency uniqueness, claim/lease/token
 fencing, expired-lease reclaim, cancel terminalization, and a two-session claim race where the

@@ -473,5 +473,43 @@ class CanonicalV3RecordContractTests(unittest.TestCase):
         self.assertEqual(document.source_extension["li.synthetic.nested"], expected)
 
 
+    def test_bundle_document_and_table_row_accessors(self) -> None:
+        bundle = self.parsed_v3_bundle()
+        self.assertEqual(len(bundle.documents), 1)
+        self.assertEqual(bundle.documents[0].record_id, "rec_v3_document_001")
+        self.assertEqual(len(bundle.table_rows), 2)
+        self.assertEqual(
+            [record.record_id for record in bundle.table_rows],
+            ["rec_v3_phone_row_001", "rec_v3_task_row_001"],
+        )
+        v2 = Bundle.from_dict(self.load_v2_fixture())
+        self.assertEqual(v2.documents, ())
+        self.assertEqual(v2.table_rows, ())
+
+
+    def test_bundle_summary_counts_kinds_and_measurements(self) -> None:
+        summary = self.parsed_v3_bundle().summary()
+        self.assertEqual(summary["evidence_count"], 4)
+        self.assertEqual(summary["record_count"], 4)
+        self.assertEqual(summary["event_count"], 1)
+        self.assertEqual(summary["document_count"], 1)
+        self.assertEqual(summary["table_row_count"], 2)
+        self.assertEqual(summary["measurement_count"], 2)
+        self.assertEqual(summary["collection_snapshot_count"], 0)
+        self.assertEqual(summary["collection_membership_count"], 0)
+
+
+    def test_dashed_page_key_is_normalized(self) -> None:
+        raw = self.load_v3_fixture()
+        raw["records"][1]["page_key"] = "01234567-89AB-CDEF-0123-456789ABCDEF"
+        bundle = Bundle.from_dict(raw)
+        row = self.record_by_id(bundle, "rec_v3_phone_row_001")
+        self.assertEqual(row.page_key, "0123456789abcdef0123456789abcdef")
+        self.assertEqual(
+            bundle.to_dict()["records"][1]["page_key"],
+            "0123456789abcdef0123456789abcdef",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

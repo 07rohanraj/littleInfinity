@@ -1,37 +1,61 @@
-# Minimal scaffold only (not production-ready). Services will be refined in later tasks.
-# Do not commit secrets; use env files/.env outside Git if needed.
+# Local-only deployment skeleton. Set POSTGRES_PASSWORD and LI_OWNER_PASSPHRASE_HASH
+# in the invoking environment or an untracked env file. No database port is published.
 services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: li
+      POSTGRES_USER: li
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U li -d li"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    command: ["python", "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment:
+      LI_DATABASE_URL: postgresql+psycopg://li:${POSTGRES_PASSWORD}@db:5432/li
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.api
     environment:
-      - APP_ENV=local
+      LI_DATABASE_URL: postgresql+psycopg://li:${POSTGRES_PASSWORD}@db:5432/li
+      LI_OWNER_PASSPHRASE_HASH: ${LI_OWNER_PASSPHRASE_HASH:?set LI_OWNER_PASSPHRASE_HASH}
+      LI_SESSION_COOKIE_SECURE: "0"
+      LI_ENABLE_JOB_CREATION: "0"
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      - db
-    # volumes: add for dev hot-reload in a later task if desired
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   worker:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.worker
     environment:
-      - APP_ENV=local
+      LI_DATABASE_URL: postgresql+psycopg://li:${POSTGRES_PASSWORD}@db:5432/li
+      LI_ENABLE_DOCUMENT_IMPORT_HANDLER: "0"
+      LI_ENABLE_HEALTH_PING_HANDLER: "0"
     depends_on:
-      - db
-
-  db:
-    image: postgres:16
-    environment:
-      POSTGRES_DB: littleinfinity
-      POSTGRES_USER: littleinfinity
-      POSTGRES_PASSWORD: littleinfinity_dev_placeholder
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports:
-      - "127.0.0.1:5432:5432"
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:

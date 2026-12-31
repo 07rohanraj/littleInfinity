@@ -62,7 +62,14 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Running Postgres-gated integration tests..."
 $tests = @(
   (Join-Path $repoRoot "tests/integration/test_core_db_jobs_postgres_gate.py"),
-  (Join-Path $repoRoot "tests/integration/test_job_concurrency_postgres.py")
+  (Join-Path $repoRoot "tests/integration/test_job_concurrency_postgres.py"),
+  (Join-Path $repoRoot "tests/integration/test_document_unit_replay.py"),
+  (Join-Path $repoRoot "tests/integration/test_processing_cursor_freshness.py"),
+  (Join-Path $repoRoot "tests/integration/test_identity_view_freshness.py")
 )
-& $python @pythonArgs -m pytest -q @tests
-exit $LASTEXITCODE
+$baseTemp = Join-Path ([System.IO.Path]::GetTempPath()) "opencode\pytest-gate-$PID"
+New-Item -ItemType Directory -Path $baseTemp -Force | Out-Null
+& $python @pythonArgs -m pytest -q -k "not sqlite" --basetemp=$baseTemp @tests
+$testExit = $LASTEXITCODE
+Remove-Item -LiteralPath $baseTemp -Recurse -Force -ErrorAction SilentlyContinue
+exit $testExit

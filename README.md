@@ -18,6 +18,7 @@ facts.
 - Retained-document import and scoped exact/lexical search with provenance.
 - Typed knowledge and evolution links that respect rejection and exclusion.
 - A React + TypeScript owner interface with a saved-document knowledge view.
+- Bounded owner authentication, capped API request bodies, configurable Secure cookies, and defensive response headers.
 - A default-disabled, read-only MCP surface over authenticated, bounded read services.
 - An optional offline embedding pilot; it does not enable cloud AI.
 - Synthetic and isolated-PostgreSQL regression coverage across these paths.
@@ -71,10 +72,32 @@ npm test
 npm run build
 ```
 
+Or run the committed wrapper from the repository root:
+
+```powershell
+./scripts/run_web_checks.ps1
+```
+
+To serve the built UI from the API process, build `apps/web` and set
+`LI_WEB_DIST` to its `dist` directory. API routes keep precedence; unknown
+non-API paths fall back to the SPA index.
+
 API and worker entry points are `littleinfinity-api` and `littleinfinity-worker` (or
 `python -m littleinfinity.api.run` / `python -m littleinfinity.jobs.worker` with
 `PYTHONPATH=backend/src`). Database configuration uses `LI_DATABASE_URL`; migrations live in
 `backend/migrations/` and are applied with Alembic.
+
+Validate a synthetic canonical bundle with:
+
+```powershell
+python scripts/validate_canonical_bundle.py contracts/examples/canonical_bundle_v3.json
+```
+
+Preview a synthetic Notion-style CSV with redacted row identities:
+
+```powershell
+python scripts/preview_notion_csv.py path/to/synthetic.csv
+```
 
 The PostgreSQL verification procedure and destructive-test guard are documented in
 [opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md](opencode/CORE_DB_JOBS_C1_POSTGRES_RUNBOOK.md).
@@ -109,7 +132,7 @@ Use an isolated synthetic database and never point tests at personal data.
 
 ## Verification snapshot
 
-The post-takeover full backend run at `6d68f54` passed **597 tests with 23 subtests and 8 expected
+The full backend run at `92231f5` passed **630 tests with 23 subtests and 8 expected
 skips** on isolated PostgreSQL 18. Focused jobs, import, retrieval, replay, and freshness checks
 are also recorded in the work log. Browser end-to-end journeys have separate evidence and should
 be rerun before a release claim.
