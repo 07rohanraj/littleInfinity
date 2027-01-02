@@ -36,6 +36,13 @@ authority wins.
   and create `feature/<short-topic>` branches for isolated changes. Record the active task and
   branch in `opencode/HANDOFF.json` and the evidence in `opencode/WORK_LOG.md`.
 
+## Completed task timeline
+
+Follow [the task timeline](Docs/TASK_TIMELINE.md) after each verified feature or fix.
+Use the project-local `git-commit` skill when available. Make one scoped commit and
+publish the reviewed feature branch using the documented helper within authorized scope.
+Record the commit, checks and confirmed remote status or blocker in the handoff.
+
 ## Product and data boundaries
 
 - littleInfinity is a private, local-first personal information application.
